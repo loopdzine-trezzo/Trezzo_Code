@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/lin_parent"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginLeft="15dp"
+    android:layout_marginRight="15dp"
+    android:orientation="vertical">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="8dp">
+
+        <LinearLayout
+            android:layout_toLeftOf="@+id/predict_code"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="2dp"
+            android:layout_centerInParent="true"
+            android:orientation="horizontal">
+
+
+            <RelativeLayout
+                android:id="@+id/icon_front"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fillAfter="false"
+                android:layout_centerInParent="true"
+                android:fillEnabled="false">
+
+
+                <ImageView
+                    android:id="@+id/img_winner"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:visibility="gone"
+                    android:background="@drawable/winnericon" />
+
+                <ImageView
+                    android:id="@+id/img_profile"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:visibility="visible"
+                    android:background="@drawable/circle_button"
+                    android:backgroundTint="#5E35B1" />
+
+
+                <TextView
+                    android:id="@+id/icon_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:maxLength="1"
+                    android:fontFamily="@font/ankmedium"
+                    android:textAllCaps="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="15sp" />
+
+            </RelativeLayout>
+
+            <LinearLayout
+                android:id="@+id/item_click"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_centerInParent="true"
+                android:layout_marginLeft="8dp"
+                android:orientation="vertical">
+
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/username_dot"
+                        android:layout_width="0dp"
+                        android:layout_height="0dp" />
+
+                    <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+                        xmlns:app="http://schemas.android.com/apk/res-auto"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+                        <!-- This view does not move or change size. -->
+                        <View
+                            android:id="@+id/firstView"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:background="@android:color/holo_red_dark"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent">
+
+                        </View>
+
+                        <!-- This view's width is dynamic and changes size based on it's text length.
+                         If the length of text is too long to fit, it uses an ellipsize. -->
+                        <TextView
+                            android:id="@+id/username"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="@color/black"
+                            android:textSize="14sp"
+                            android:text=""
+                            android:fontFamily="@font/trupaysemibold"
+                            app:layout_constrainedWidth="true"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintHorizontal_bias="0"
+                            app:layout_constraintHorizontal_chainStyle="packed"
+                            app:layout_constraintStart_toEndOf="@id/firstView"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                        <!-- This view is pinned to the end of textView. -->
+
+
+                        <View
+                            android:id="@+id/thirdView"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:background="@android:color/holo_orange_dark"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+                </LinearLayout>
+                <TextView
+                    android:id="@+id/you_won"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/anksemibold"
+                    android:layout_gravity="left"
+                    android:gravity="left"
+                    android:visibility="gone"
+                    android:text="Winner"
+                    android:textColor="#E3A837"
+                    android:textSize="12sp" />
+
+            </LinearLayout>
+
+
+        </LinearLayout>
+
+
+
+        <TextView
+            android:id="@+id/predict_code"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/digb"
+            android:layout_alignParentRight="true"
+            android:text=""
+            android:layout_centerInParent="true"
+            android:gravity="center|right"
+            android:textColor="@color/black"
+            android:textSize="14sp" />
+
+
+    </RelativeLayout>
+
+
+
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#25FFB300"
+        android:layout_marginTop="10dp"></View>
+
+</LinearLayout>

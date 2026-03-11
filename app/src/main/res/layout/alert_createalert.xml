@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:card_view="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/alert_calimShow"
+    android:layout_width="match_parent"
+    android:visibility="gone"
+    android:clickable="true"
+    android:layout_height="match_parent"
+    android:background="#AD000000">
+
+
+    <RelativeLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:layout_marginLeft="24dp"
+        android:layout_marginTop="100dp"
+        android:layout_marginRight="24dp">
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="60dp"
+            android:foreground="?android:attr/selectableItemBackground"
+            card_view:cardBackgroundColor="#ffffff"
+            card_view:cardCornerRadius="4dp"
+            card_view:cardElevation="0dp"
+            card_view:cardUseCompatPadding="false">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/cardback_new_succ2"
+                android:orientation="vertical"
+                android:padding="15dp">
+
+                <TextView
+                    android:id="@+id/sellsuccess_txt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="80dp"
+                    android:fontFamily="@font/trupayextrabold"
+                    android:gravity="center"
+                    android:text="Create Giveaway"
+                    android:textColor="@color/black"
+                    android:textSize="30sp" />
+
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="5dp"
+                    android:fontFamily="@font/trupayregular"
+                    android:gravity="center"
+                    android:lineSpacingExtra="3dp"
+                    android:text="Launch your first giveaway on ✨TrezzoApp✨\n🎁We'll sponsor the winner's prize🏆"
+                    android:textColor="@color/black"
+                    android:textSize="15sp" />
+
+
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/predictvaluehide"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    card_view:cardCornerRadius="3dp"
+                    card_view:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:background="#FDEDF3">
+
+                        <RelativeLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="#FDEDF3"
+                            android:layout_marginTop="3dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center"
+                                android:gravity="left"
+                                android:lineSpacingExtra="1dp"
+                                android:padding="5dp"
+                                android:layout_marginLeft="5dp"
+                                android:text="*This offer is only one time per channel"
+                                android:textColor="#F473A0"
+                                android:textSize="10sp" />
+
+                            <ImageView
+                                android:id="@+id/downarrowimage"
+                                android:layout_alignParentRight="true"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:rotation="180"
+                                android:layout_marginRight="5dp"
+                                android:visibility="visible"
+                                android:layout_centerInParent="true"
+                                android:src="@drawable/baseline_expand_less_24"
+                                card_view:tint="#F473A0"></ImageView>
+
+                            <ImageView
+                                android:id="@+id/uparrowimage"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_alignParentRight="true"
+                                android:layout_centerInParent="true"
+                                android:rotation="0"
+                                android:layout_marginRight="5dp"
+                                android:visibility="gone"
+                                android:src="@drawable/baseline_expand_less_24"
+                                card_view:tint="#F473A0"></ImageView>
+
+                        </RelativeLayout>
+
+
+
+                        <LinearLayout
+                            android:id="@+id/pinned_info"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="10dp"
+                            android:layout_marginRight="10dp"
+                            android:layout_marginTop="5dp"
+                            android:layout_marginBottom="12dp"
+                            android:padding="5dp"
+                            android:background="#F473A0"
+                            android:visibility="gone"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="From the second giveaway onward, creators are required to distribute prizes to the winners."
+                                android:gravity="left"
+                                android:layout_marginLeft="6dp"
+                                android:layout_marginBottom="8dp"
+                                android:layout_gravity="left"
+                                android:fontFamily="@font/ankatinregular"
+                                android:textColor="#DDFFFFFF"
+                                android:textSize="12sp"/>
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="5dp"
+                                android:layout_marginLeft="6dp"
+                                android:layout_marginRight="6dp"
+                                android:background="@drawable/dotted_line2" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Prizes must be distributed only after the giveaway has been successfully completed, not before."
+                                android:gravity="left"
+                                android:layout_marginLeft="6dp"
+                                android:layout_marginTop="5dp"
+                                android:layout_marginBottom="5dp"
+                                android:layout_gravity="left"
+                                android:fontFamily="@font/ankatinregular"
+                                android:textColor="#DDFFFFFF"
+                                android:textSize="12sp"/>
+
+                            <View
+                                android:id="@+id/pinned_info_lin3"
+                                android:layout_width="match_parent"
+                                android:layout_height="5dp"
+                                android:layout_marginTop="3dp"
+                                android:layout_marginLeft="6dp"
+                                android:layout_marginRight="6dp"
+                                android:background="@drawable/dotted_line2" />
+
+                            <TextView
+                                android:id="@+id/pinned_info_txt3"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Creators are not required to pay or reward anyone until the targeted follower count has been reached."
+                                android:gravity="left"
+                                android:layout_marginLeft="6dp"
+                                android:layout_marginTop="5dp"
+                                android:layout_marginBottom="5dp"
+                                android:layout_gravity="left"
+                                android:fontFamily="@font/ankatinregular"
+                                android:textColor="#DDFFFFFF"
+                                android:textSize="12sp"/>
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="5dp"
+                                android:layout_marginTop="3dp"
+                                android:layout_marginLeft="6dp"
+                                android:layout_marginRight="6dp"
+                                android:background="@drawable/dotted_line2" />
+
+                            <TextView
+                                android:id="@+id/pinned_info_txt4"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Trezzo giveaway platform is absolutely free for all creators &amp; users"
+                                android:gravity="left"
+                                android:layout_marginLeft="6dp"
+                                android:layout_marginTop="5dp"
+                                android:layout_gravity="left"
+                                android:fontFamily="@font/ankatinregular"
+                                android:textColor="#DDFFFFFF"
+                                android:textSize="12sp"/>
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+
+
+                </androidx.cardview.widget.CardView>
+
+
+                <RelativeLayout
+                    android:id="@+id/alert_calimShow_Click"
+                    android:layout_width="match_parent"
+                    android:layout_height="45dp"
+                    android:layout_marginTop="20dp"
+                    android:background="@drawable/corner_button"
+                    android:backgroundTint="#FB8C00"
+                    android:visibility="visible">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerInParent="true"
+                        android:layout_marginLeft="10dp"
+                        android:fontFamily="@font/trupaysemibold"
+                        android:text="Okay"
+                        android:textColor="@color/white"
+                        android:textSize="18sp" />
+                </RelativeLayout>
+
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <ImageView
+            android:layout_width="150dp"
+            android:layout_height="150dp"
+            android:layout_centerHorizontal="true"
+            android:src="@drawable/launchclaim" />
+
+    </RelativeLayout>
+
+
+</RelativeLayout>

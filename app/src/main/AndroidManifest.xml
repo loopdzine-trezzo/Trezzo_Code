@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+
+    <queries>
+        <package android:name="com.onewhistle.whistle" />
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.App.Starting">
+        <activity
+            android:name=".views.activity.QRScannerActivity"
+            android:exported="true"
+            android:theme="@style/Base.Theme.Winzy">
+
+        </activity>
+        <activity
+            android:name=".views.activity.CreatorGiveaway"
+            android:exported="false"
+            android:theme="@style/Base.Theme.Winzy" />
+        <activity
+            android:name=".views.activity.JoinedGiveaway"
+            android:exported="false"
+            android:theme="@style/Base.Theme.Winzy" />
+        <activity
+            android:name=".views.activity.EnquiryActivity"
+            android:exported="false"
+            android:theme="@style/Base.Theme.Winzy" />
+        <activity
+            android:name=".views.activity.OwnGiveaway"
+            android:exported="false"
+            android:theme="@style/Base.Theme.Winzy" />
+        <activity
+            android:name=".views.activity.LinkPreview"
+            android:exported="false"
+            android:theme="@style/Base.Theme.Winzy" />
+        <activity
+            android:name=".views.activity.creategiveaway.CreateGiveawayActivity"
+            android:exported="false"
+            android:theme="@style/Base.Theme.Winzy"
+            android:windowSoftInputMode="stateHidden|adjustPan" />
+        <activity
+            android:name=".views.activity.creategiveaway.CreateActivity"
+            android:exported="false"
+            android:theme="@style/Base.Theme.Winzy" />
+        <activity
+            android:name=".views.activity.detailpage.DetailStaticCompleted"
+            android:exported="false"
+            android:theme="@style/Base.Theme.Winzy" />
+        <activity
+            android:name=".views.activity.detailpage.DetailActivityStatic"
+            android:exported="false"
+            android:theme="@style/Base.Theme.Winzy" />
+        <activity
+            android:name=".views.activity.TestingActvity"
+            android:exported="true"
+            android:theme="@style/Base.Theme.Winzy" />
+        <activity
+            android:name=".views.activity.auth.LoginActivity"
+            android:exported="false"
+            android:theme="@style/Base.Theme.Winzy" />
+        <activity
+            android:name=".views.activity.SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.App.Starting">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".views.activity.detailpage.DetailActivityCompleted"
+            android:exported="false"
+            android:theme="@style/Base.Theme.Winzy" />
+        <activity
+            android:name=".views.activity.detailpage.DetailActivity"
+            android:exported="false"
+            android:theme="@style/Base.Theme.Winzy"></activity>
+        <activity
+            android:name=".views.activity.auth.RegisterActivity"
+            android:exported="false"
+            android:theme="@style/Base.Theme.Winzy" />
+        <activity
+            android:name=".views.activity.MainActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:theme="@style/Base.Theme.Winzy">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+
+                <data
+                    android:scheme="https"
+                    android:host="mytrezzo.com"
+                    android:pathPrefix="/giveaway/" />
+
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".views.activity.auth.AuthenticationActivity"
+            android:exported="true"
+            android:theme="@style/Base.Theme.Winzy" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/provider_path" />
+        </provider>
+
+        <service
+            android:name=".notification.MyFirebaseMessagingService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" /> <!-- Facebook ADS -->
+        <meta-data
+            android:name="com.facebook.sdk.ApplicationId"
+            android:value="@string/facebook_app_id" />
+        <meta-data
+            android:name="com.facebook.sdk.ClientToken"
+            android:value="@string/facebook_client_token" />
+        <!-- Sample AdMob app ID: ca-app-pub-3940256099942544~3347511713 -->
+        <!-- LIVE AdMob app ID: ca-app-pub-8376765688517987~9313077023 -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713" />
+    </application>
+
+</manifest>

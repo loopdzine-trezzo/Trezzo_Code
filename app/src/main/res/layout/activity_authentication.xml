@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".views.activity.auth.AuthenticationActivity">
+
+    <!-- Background Image -->
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:src="@drawable/splashback"
+        android:scaleType="centerCrop"/>
+
+
+    <!-- Center Image -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="15dp"
+        android:layout_above="@+id/bottom_content">
+
+        <ImageView
+            android:id="@+id/img_icon"
+            android:layout_width="320dp"
+            android:layout_height="320dp"
+            android:layout_centerInParent="true"
+            android:src="@drawable/giveaway2"/>
+    </RelativeLayout>
+
+
+    <!-- Bottom Layout -->
+    <RelativeLayout
+        android:id="@+id/bottom_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="6dp"
+        android:layout_marginRight="6dp"
+        android:layout_alignParentBottom="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/card_view"
+            android:paddingTop="25dp"
+            android:paddingLeft="20dp"
+            android:paddingRight="20dp"
+            android:paddingBottom="35dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txt_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Earn money &amp; rewards through app downloads."
+                android:layout_above="@+id/layout_gsiginauth"
+                android:gravity="center"
+                android:textSize="28dp"
+                android:fontFamily="@font/ankextrabold"
+                android:layout_marginBottom="10dp"
+                android:textColor="@color/themeblack" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="The more you find, the more chances you get to win coupons &amp; exclusive prizes."
+                android:gravity="center"
+                android:layout_marginTop="2dp"
+                android:textSize="18sp"
+                android:fontFamily="@font/ankatinregular"
+                android:textColor="@color/themeblack"
+                android:lineSpacingExtra="5dp"/>
+
+
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/textInputEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                app:boxBackgroundColor="#F2F2F7"
+                android:layout_marginTop="30dp"
+                android:visibility="visible"
+                app:hintTextColor="@color/editcolor1"
+                android:textColorHint="@color/editcolor2"
+                android:hint="Enter Email Id">
+
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/edit_emailId"
+                    android:layout_width="match_parent"
+                    android:layout_height="55dp"
+                    android:inputType="text"
+                    android:gravity="left"
+                    android:text="joinedtest4@gmail.com"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/trupaymedium"
+                    android:textColor="@color/themeblack2"
+                    android:hint="" />
+
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+
+
+
+            <ProgressBar
+                android:id="@+id/progress_loading"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:indeterminateTint="@color/apptheme"
+                android:minWidth="25dp"
+                android:minHeight="25dp"
+                android:layout_marginTop="40dp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/btn_googlesignin"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:layout_marginTop="30dp"
+                android:gravity="center"
+                android:background="@drawable/corner_button"
+                android:backgroundTint="@color/themeblack"
+                android:orientation="horizontal"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/googleicon"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Google Signup"
+                    android:textSize="18sp"
+                    android:fontFamily="@font/ankmedium"
+                    android:layout_marginLeft="10dp"
+                    android:textColor="@color/white" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btn_phonesignin"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:layout_marginTop="15dp"
+                android:gravity="center"
+                android:background="@drawable/corner_button"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                android:clickable="true"
+                android:focusable="true">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Login"
+                    android:textSize="18sp"
+                    android:fontFamily="@font/anksemibold"
+                    android:textColor="@color/white" />
+            </LinearLayout>
+
+
+
+        </LinearLayout>
+
+    </RelativeLayout>
+
+
+    <include
+        android:id="@+id/alertError"
+        layout="@layout/alert_error"/>
+
+    <include
+        android:id="@+id/alertBlock"
+        layout="@layout/alert_signupblock"/>
+
+
+</RelativeLayout>

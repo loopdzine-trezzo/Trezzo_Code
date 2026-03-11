@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "262184482868",
+    "project_id": "trezzo-app-bc8bb",
+    "storage_bucket": "trezzo-app-bc8bb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:262184482868:android:a8b69f540d785552a3b261",
+        "android_client_info": {
+          "package_name": "com.trezzo.giveaway"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "262184482868-1qiqklppthgmhh49b6hgn1ojltpph7uo.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.trezzo.giveaway",
+            "certificate_hash": "cb9e3e8134c274af3b0fc76fa9ec89780d49f565"
+          }
+        },
+        {
+          "client_id": "262184482868-vidvig7e6v2e5p48ja4bkvv40ij9ilk5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.trezzo.giveaway",
+            "certificate_hash": "1519e30df456cfe21eda3db25e93aef48c5df77c"
+          }
+        },
+        {
+          "client_id": "262184482868-02c28da5mijldk0t0p6ate3v60d0ui82.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDJ3PwTtbaqBhKONvrhdL1JW-nqWNA5nr8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "262184482868-02c28da5mijldk0t0p6ate3v60d0ui82.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

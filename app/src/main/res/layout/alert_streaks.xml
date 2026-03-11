@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <FrameLayout
+        android:id="@+id/streak_hme_layout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#88000000"
+        android:visibility="gone">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginBottom="-10dp"
+            android:clickable="true">
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignParentBottom="true"
+                android:layout_gravity="center"
+                android:layout_marginBottom="-10dp"
+                app:cardElevation="15dp"
+                app:cardCornerRadius="15dp">
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="470dp"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:scaleType="centerCrop"
+                        android:background="@drawable/streakback"/>
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+
+
+
+                        <androidx.cardview.widget.CardView
+                            android:id="@+id/predictvaluehide"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="120dp"
+                            app:cardCornerRadius="15dp"
+                            android:layout_marginLeft="20dp"
+                            android:layout_marginRight="20dp"
+                            app:cardElevation=".5dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="#65a3e5"
+                                android:orientation="vertical">
+
+                                <FrameLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content">
+
+                                    <androidx.cardview.widget.CardView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        app:cardCornerRadius="15dp"
+                                        android:layout_marginBottom="8dp"
+                                        android:layout_marginRight="8dp"
+                                        app:cardElevation=".5dp">
+
+
+
+                                        <LinearLayout
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:background="@drawable/corner_circle"
+                                            android:orientation="vertical">
+
+
+                                            <LinearLayout
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:orientation="horizontal"
+                                                android:layout_gravity="center"
+                                                android:layout_marginTop="45dp">
+
+                                                <TextView
+                                                    android:id="@+id/txt_streakvalue"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:layout_gravity="center"
+                                                    android:fontFamily="@font/digb"
+                                                    android:gravity="center"
+                                                    android:text="90-Days"
+                                                    android:textColor="#fa6100"
+                                                    android:textSize="40sp" />
+
+                                            </LinearLayout>
+
+                                            <TextView
+
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:layout_gravity="center"
+                                                android:fontFamily="@font/sfhvy"
+                                                android:gravity="center"
+                                                android:textSize="20sp"
+                                                android:layout_marginTop="-10dp"
+                                                android:text=" Golden Streak Challenge!"
+                                                android:textColor="#2a55b9" />
+
+
+                                            <RelativeLayout
+                                                android:layout_width="match_parent"
+                                                android:layout_height="100dp"
+                                                android:layout_marginBottom="10dp">
+
+
+
+                                                <FrameLayout
+                                                    android:layout_width="match_parent"
+                                                    android:layout_height="wrap_content"
+                                                    android:layout_centerInParent="true">
+
+                                                    <androidx.cardview.widget.CardView
+                                                        android:layout_width="match_parent"
+                                                        android:layout_height="wrap_content"
+                                                        android:layout_marginTop="15dp"
+                                                        app:cardCornerRadius="10dp"
+                                                        android:layout_marginLeft="15dp"
+                                                        android:layout_marginRight="15dp"
+                                                        android:layout_marginBottom="15dp"
+                                                        app:cardElevation=".5dp">
+
+                                                        <RelativeLayout
+                                                            android:layout_width="match_parent"
+                                                            android:layout_height="wrap_content">
+
+
+                                                            <LinearLayout
+                                                                android:layout_width="match_parent"
+                                                                android:layout_height="wrap_content"
+                                                                android:background="@drawable/iphone_fradient"
+                                                                android:padding="5dp"
+                                                                android:orientation="vertical">
+
+                                                                <TextView
+                                                                    android:layout_width="wrap_content"
+                                                                    android:layout_height="wrap_content"
+                                                                    android:layout_gravity="left"
+                                                                    android:fontFamily="@font/trupaysemibold"
+                                                                    android:gravity="left"
+                                                                    android:textSize="14sp"
+                                                                    android:layout_marginLeft="5dp"
+                                                                    android:text="Stay consistent"
+                                                                    android:textColor="#fff" />
+
+                                                                <TextView
+                                                                    android:layout_width="wrap_content"
+                                                                    android:layout_height="wrap_content"
+                                                                    android:layout_gravity="left"
+                                                                    android:fontFamily="@font/winzybitalic"
+                                                                    android:gravity="left"
+                                                                    android:layout_marginLeft="5dp"
+                                                                    android:layout_marginRight="5dp"
+                                                                    android:textSize="14sp"
+                                                                    android:text="To grab your iPhone 17!"
+                                                                    android:textColor="#FDD835" />
+
+                                                            </LinearLayout>
+
+
+
+                                                        </RelativeLayout>
+
+                                                    </androidx.cardview.widget.CardView>
+
+
+                                                </FrameLayout>
+
+
+                                                <FrameLayout
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:layout_centerInParent="true"
+                                                    android:layout_marginTop="-10dp"
+                                                    android:layout_alignParentRight="true">
+
+
+                                                    <ImageView
+                                                        android:layout_width="100dp"
+                                                        android:layout_height="100dp"
+                                                        android:layout_marginRight="20dp"
+                                                        android:layout_centerHorizontal="true"
+                                                        android:background="@drawable/winiphone"/>
+
+                                                </FrameLayout>
+
+
+                                            </RelativeLayout>
+
+                                            <LinearLayout
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:orientation="vertical"
+                                                android:layout_marginTop="10dp">
+
+                                                <TextView
+                                                    android:layout_width="match_parent"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="Log in daily during Golden Hour (8:00–9:00 PM) ⏰"
+                                                    android:gravity="center"
+                                                    android:fontFamily="@font/winzyitalic"
+                                                    android:textSize="12sp"
+                                                    android:layout_gravity="center"
+                                                    android:textColor="#00897B"
+                                                    android:lineSpacingExtra="5dp"/>
+
+                                                <TextView
+                                                    android:id="@+id/streak_blink"
+                                                    android:layout_width="match_parent"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="Uninstall/Miss a login? Your streak resets to Day 1 🔄"
+                                                    android:gravity="center"
+                                                    android:layout_marginTop="5dp"
+                                                    android:fontFamily="@font/winzyitalic"
+                                                    android:textSize="12sp"
+                                                    android:layout_marginLeft="15dp"
+                                                    android:layout_marginRight="15dp"
+                                                    android:layout_marginBottom="15dp"
+                                                    android:layout_gravity="center"
+                                                    android:textColor="#ff3131"
+                                                    android:lineSpacingExtra="5dp"/>
+
+                                            </LinearLayout>
+
+                                        </LinearLayout>
+
+                                    </androidx.cardview.widget.CardView>
+                                </FrameLayout>
+
+
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
+
+
+                    </FrameLayout>
+
+                    <ImageView
+                        android:id="@+id/streak_image"
+                        android:layout_width="150dp"
+                        android:layout_height="150dp"
+                        android:layout_centerHorizontal="true"
+                        android:layout_marginTop="15dp"
+                        android:background="@drawable/streakfilre"/>
+
+
+                    <ImageView
+                        android:id="@+id/streak_hme_close"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                      android:layout_marginTop="20dp"
+                        android:layout_gravity="right"
+                        android:layout_marginRight="20dp"
+                        android:layout_alignParentRight="true"
+                        android:src="@drawable/baseline_cancel_24" />
+                </RelativeLayout>
+            </androidx.cardview.widget.CardView>
+
+        </RelativeLayout>
+    </FrameLayout>
+
+</RelativeLayout>

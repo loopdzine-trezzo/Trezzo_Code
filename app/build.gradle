@@ -1,0 +1,130 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.google.gms)
+    alias(libs.plugins.google.crashlytics)
+}
+
+def keystorePropsFile = rootProject.file("key.properties")
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystoreProps.load(new FileInputStream(keystorePropsFile))
+}
+
+android {
+
+    signingConfigs {
+        release {
+            storeFile file('/Users/loopdzine/Documents/trezzo.jks')
+            storePassword 'Trezzo@123'
+            keyAlias 'trezzo'
+            keyPassword 'Trezzo@123'
+        }
+    }
+    
+    namespace 'com.trezzo.giveaway'
+    compileSdk 36
+
+    defaultConfig {
+
+        applicationId "com.trezzo.giveaway"
+        minSdk 24
+        targetSdk 36
+        versionCode 33
+        versionName "4.3"
+        buildConfigField("String","PRODUCATIONURL", PRODUCATIONURL)
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+    }
+
+    buildFeatures {
+        viewBinding true
+        buildConfig true
+    }
+
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            buildConfigField("boolean", "ENABLE_FEATURE", "true")
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+
+    implementation libs.appcompat
+    implementation libs.material
+    implementation libs.activity
+    implementation libs.constraintlayout
+    testImplementation libs.junit
+    androidTestImplementation libs.ext.junit
+    androidTestImplementation libs.espresso.core
+
+    //CUSTOM LIBRARY
+    implementation "androidx.core:core-splashscreen:1.0.0"
+
+    //Google Auth
+    implementation 'com.google.firebase:firebase-auth:23.0.0'
+    implementation("com.google.android.gms:play-services-auth:21.0.0")
+
+    // Gson & Retrofit API
+    implementation 'com.google.code.gson:gson:2.10.1'
+    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+
+    //Playstore Install
+    implementation "com.android.installreferrer:installreferrer:2.2"
+
+    //Page Indicator
+    implementation 'com.github.Foysalofficial:PageIndicatorView:16.0'
+
+    //Circle Image
+    implementation 'de.hdodenhof:circleimageview:3.1.0'
+
+    //OTP
+    implementation 'com.github.appsfeature:otp-view:1.0'
+
+    //Glide
+    implementation 'com.github.bumptech.glide:glide:4.12.0'
+
+    implementation "com.airbnb.android:lottie:3.4.0"
+
+    implementation("com.facebook.shimmer:shimmer:0.5.0")
+
+    implementation 'com.google.firebase:firebase-crashlytics:18.6.2'
+    implementation 'com.google.firebase:firebase-analytics:22.0.2'
+    implementation 'com.google.firebase:firebase-inappmessaging-display:21.0.0'
+    implementation 'com.google.firebase:firebase-messaging:23.0.0'
+
+    implementation 'com.facebook.android:facebook-android-sdk:16.0.0'
+
+    implementation 'com.google.android.gms:play-services-ads:24.7.0'
+    implementation 'com.github.Dimezis:BlurView:version-2.0.6'
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+
+    implementation 'com.madgag.spongycastle:core:1.58.0.0'
+    implementation 'com.madgag.spongycastle:prov:1.58.0.0'
+    implementation 'com.itextpdf:itextg:5.5.10'
+    implementation 'com.unity3d.ads:unity-ads:4.12.3'
+    implementation 'com.hbb20:ccp:2.7.3'
+
+    implementation 'com.github.defhlt:Android-Link-Preview:1.1'
+    implementation 'com.android.volley:volley:1.2.1'
+    implementation 'com.google.android.gms:play-services-location:21.0.1'
+
+        implementation 'com.github.yuriy-budiyev:code-scanner:2.3.0'
+
+
+
+    //ToolTip
+
+
+    def work_version = "2.9.0" // check latest stable version
+    implementation libs.work.runtime
+}

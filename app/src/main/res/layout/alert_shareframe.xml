@@ -1,0 +1,229 @@
+<FrameLayout android:id="@+id/alert_userLimit_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#88000000"
+    android:visibility="gone"
+    android:clickable="true"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        app:cardElevation="10dp"
+        android:layout_marginBottom="-15dp"
+        app:cardCornerRadius="15dp">
+
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/white"></FrameLayout>
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_gravity="center"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="20dp"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="20dp"
+            android:gravity="center">
+
+
+
+
+            <RelativeLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="left"
+                android:layout_marginBottom="5dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Unlock Multiple Contest Entries"
+                    android:layout_gravity="left"
+                    android:fontFamily="@font/digb"
+                    android:layout_alignParentLeft="true"
+                    android:layout_centerVertical="true"
+                    android:textSize="20sp"
+                    android:textColor="@color/themeblack" />
+
+                <ImageButton
+                    android:id="@+id/alert_userlimit_close"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/outline_close_24"
+                    android:layout_centerVertical="true"
+                    android:layout_alignParentRight="true"
+                    android:background="@android:color/transparent"
+                    android:layout_gravity="right"
+                    app:tint="@color/themeblack2" />
+
+            </RelativeLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="left"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ankatinregular"
+                    android:layout_centerVertical="true"
+                    android:text="➢"
+                    android:layout_marginRight="5dp"
+                    android:textColor="@color/themeblack"
+                    android:gravity="left"
+                    android:layout_gravity="left"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ankatinregular"
+                    android:layout_centerVertical="true"
+                    android:lineSpacingExtra="3dp"
+                    android:text="Share with 5 friends/groups on WhatsApp to join with more predictions"
+                    android:textColor="@color/themeblack"
+                    android:gravity="left"
+                    android:layout_gravity="left"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="left"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ankatinregular"
+                    android:layout_centerVertical="true"
+                    android:text="➢"
+                    android:layout_marginRight="5dp"
+                    android:textColor="@color/themeblack"
+                    android:gravity="left"
+                    android:layout_gravity="left"
+                    android:layout_marginTop="8dp"
+                    android:textSize="14sp" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/ankatinregular"
+                        android:text="Once shared 5 people/groups on"
+                        android:textColor="@color/themeblack"
+                        android:gravity="left"
+                        android:layout_gravity="left"
+                        android:layout_marginTop="3dp"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/anksemibold"
+                        android:text="WhatsApp -> take screenshot -> upload it below"
+                        android:textColor="@color/themeblack"
+                        android:gravity="left"
+                        android:layout_gravity="left"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="0dp"
+                android:fontFamily="@font/anksemibold"
+                android:layout_centerVertical="true"
+                android:text="Note: Repeated same post may removed by Facebook for identified as spam, so check it before copy &amp; paste fb link to verify"
+                android:textColor="@color/editcolor1"
+                android:gravity="center"
+                android:textStyle="italic"
+                android:padding="3dp"
+                android:background="#F4F4F4"
+                android:textSize="12sp" />
+
+
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="25dp"
+                android:weightSum="2">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <RelativeLayout
+                        android:id="@+id/alert_userlimit_share"
+                        android:layout_width="match_parent"
+                        android:layout_height="45dp"
+                        android:layout_centerInParent="true"
+                        android:gravity="center"
+                        android:background="@drawable/corner_button"
+                        android:backgroundTint="#21BA5A">
+
+                        <ImageView
+                            android:id="@+id/imgwh"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_centerVertical="true"
+                            android:src="@drawable/whatsapp"/>
+                        <TextView
+                            android:layout_toRightOf="@+id/imgwh"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerInParent="true"
+                            android:fontFamily="@font/anksemibold"
+                            android:gravity="center"
+                            android:layout_centerVertical="true"
+                            android:layout_marginLeft="5dp"
+                            android:text="Share On WhatsApp"
+                            android:textColor="#fff"
+                            android:textSize="15dp"></TextView>
+
+                    </RelativeLayout>
+                </LinearLayout>
+
+            </LinearLayout>
+
+
+            <TextView
+                android:id="@+id/alert_shareupload"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:fontFamily="@font/anksemibold"
+                android:text="Upload Screenshot"
+                android:textColor="@color/bluecolor"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:textSize="15sp" />
+
+
+        </LinearLayout>
+
+
+
+    </androidx.cardview.widget.CardView>
+
+</FrameLayout>

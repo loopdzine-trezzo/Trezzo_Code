@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<eightbitlab.com.blurview.BlurView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/alert_insta_upload"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:visibility="gone"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:blurOverlayColor="#540D0D0D">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:src="@drawable/instascreen"
+            android:layout_marginTop="30dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:gravity="center"
+            android:paddingRight="20dp"
+            android:paddingLeft="20dp"
+            android:orientation="vertical"
+            android:background="@color/black">
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                android:layout_marginBottom="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Upload Steps"
+                    android:layout_gravity="left"
+                    android:fontFamily="@font/digb"
+                    android:textSize="20sp"
+                    android:gravity="left"
+                    android:textColor="@color/white" />
+
+                <ImageButton
+                    android:id="@+id/alert_insta_upload_close"
+                    android:layout_width="50dp"
+                    android:layout_height="25dp"
+                    android:layout_alignParentRight="true"
+                    android:src="@drawable/outline_close_24"
+                    android:background="@android:color/transparent"
+                    android:layout_gravity="right"
+                    app:tint="@color/white" />
+
+            </RelativeLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height=".5dp"
+                android:layout_marginBottom="10dp"
+                android:background="#D1D1D1"/>
+
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="left"
+                android:layout_marginTop="5dp"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ankatinregular"
+                    android:layout_centerVertical="true"
+                    android:text="➢"
+                    android:layout_marginRight="5dp"
+                    android:textColor="@color/white"
+                    android:gravity="left"
+                    android:layout_gravity="left"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ankatinregular"
+                    android:layout_centerVertical="true"
+                    android:text="Upload Screenshot like above taken from Instagram profile screen
+"
+                    android:textColor="@color/white"
+                    android:gravity="left"
+                    android:layout_gravity="left"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="left"
+                android:layout_marginBottom="20dp"
+                android:layout_marginTop="5dp"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ankatinregular"
+                    android:layout_centerVertical="true"
+                    android:text="➢"
+                    android:layout_marginRight="5dp"
+                    android:textColor="@color/white"
+                    android:gravity="left"
+                    android:layout_gravity="left"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ankatinregular"
+                    android:layout_centerVertical="true"
+                    android:text="Note you must take screenshot after you follow"
+                    android:textColor="@color/white"
+                    android:gravity="left"
+                    android:layout_gravity="left"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <RelativeLayout
+                android:id="@+id/alert_insta_upload_share"
+                android:layout_width="match_parent"
+                android:layout_height="45dp"
+                android:layout_marginBottom="20dp"
+                android:layout_centerInParent="true"
+                android:gravity="center"
+                android:background="@drawable/corner_button">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:fontFamily="@font/anksemibold"
+                    android:gravity="center"
+                    android:layout_centerVertical="true"
+                    android:layout_marginLeft="5dp"
+                    android:text="Upload ScreenShot"
+                    android:textColor="#fff"
+                    android:textSize="15dp"></TextView>
+
+            </RelativeLayout>
+        </LinearLayout>
+
+
+    </RelativeLayout>
+</eightbitlab.com.blurview.BlurView>

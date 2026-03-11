@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Background -->
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <corners android:radius="10dp" />
+            <stroke android:color="#4843A047"
+                android:width=".1dp"/>
+            <solid android:color="#DCFFDD"/> <!-- light gray background -->
+        </shape>
+    </item>
+
+    <!-- Progress (filled part) -->
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <corners android:radius="10dp" />
+                <solid android:color="#43A047"/> <!-- your progress color -->
+            </shape>
+        </clip>
+    </item>
+</layer-list>

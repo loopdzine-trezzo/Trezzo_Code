@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="padding">4dp</dimen>
+    <dimen name="radius">2dp</dimen>
+    <dimen name="text_size">12sp</dimen>
+    <dimen name="tool_tip_margin_left_right">16dp</dimen>
+</resources>

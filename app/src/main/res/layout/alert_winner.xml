@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/alert_winner_layout"
+    android:layout_width="match_parent"
+    android:visibility="gone"
+    android:clickable="true"
+    android:layout_height="match_parent"
+    android:background="#AD000000">
+
+
+    <RelativeLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="24dp"
+        android:layout_marginRight="24dp"
+        android:layout_centerInParent="true">
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:foreground="?android:attr/selectableItemBackground"
+            app:cardBackgroundColor="#ffffff"
+            app:cardCornerRadius="4dp"
+            app:cardElevation="0dp"
+            app:cardUseCompatPadding="false" >
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:layout_marginTop="25dp"
+                android:padding="15dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/trupayextrabold"
+                    android:gravity="center"
+                    android:text="Congratulations"
+                    android:textColor="@color/black"
+                    android:textSize="30sp" />
+
+
+                <TextView
+                    android:id="@+id/windesctxt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="You’ve won with a correct prediction! You can claim your prize below."
+                    android:gravity="center"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/trupayregular"
+                    android:textSize="16sp"
+                    android:layout_gravity="center"
+                    android:textColor="@color/black" />
+
+                <LinearLayout
+                    android:id="@+id/winnersubhide"
+                    android:layout_width="wrap_content"
+                    android:background="#113949AB"
+                    android:layout_marginTop="12dp"
+                    android:layout_height="wrap_content">
+                    <TextView
+                        android:id="@+id/winnersubtxt"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="If there are multiple winners, the prize will be equally shared among all."
+                        android:gravity="center"
+                        android:layout_marginLeft="5dp"
+                        android:layout_marginRight="5dp"
+                        android:layout_marginTop="3dp"
+                        android:layout_marginBottom="3dp"
+                        android:fontFamily="@font/winzyitalic"
+                        android:textSize="12sp"
+                        android:layout_gravity="center"
+                        android:textColor="#3949AB" />
+                </LinearLayout>
+
+
+
+
+                <RelativeLayout
+                    android:id="@+id/alert_winner_click"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="20dp"
+                    android:visibility="visible"
+                    android:background="@drawable/corner_button"
+                    android:backgroundTint="@color/themeblack">
+
+                    <TextView
+                        android:id="@+id/winbtnname"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Claim"
+                        android:fontFamily="@font/trupaysemibold"
+                        android:textSize="18sp"
+                        android:layout_centerInParent="true"
+                        android:layout_marginLeft="10dp"
+                        android:textColor="@color/white" />
+                </RelativeLayout>
+
+
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/animationView"
+            android:layout_width="195dp"
+            android:layout_height="195dp"
+            android:visibility="gone"
+            android:layout_gravity="center"
+            android:layout_centerHorizontal="true"
+            app:lottie_rawRes="@raw/giftanim"
+            app:lottie_autoPlay="true"
+            app:lottie_loop="true"/>
+
+
+        <ImageButton
+            android:id="@+id/alert_winner_close"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_alignParentRight="true"
+            android:src="@drawable/com_facebook_close"
+            android:background="@android:color/transparent"
+            android:layout_gravity="right" />
+    </RelativeLayout>
+</RelativeLayout>

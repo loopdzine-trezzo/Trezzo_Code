@@ -1,0 +1,47 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.Winzy" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+        <item name="colorPrimary">@color/apptheme</item>
+        <item name="colorPrimaryVariant">@color/apptheme</item>
+        <!-- status bar color (android: and plain) -->
+
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:windowIsTranslucent">true</item>
+
+
+    </style>
+
+    <style name="Theme.Winzy" parent="Base.Theme.Winzy">
+    </style>
+
+
+
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen.IconBackground">
+        <!-- Set the splash screen background to black -->
+        <item name="windowSplashScreenBackground">@color/white</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/trezlog</item>
+
+        <!-- Set the theme of the Activity that follows your splash screen. -->
+        <item name="windowSplashScreenAnimationDuration">2000</item>
+        <item name="postSplashScreenTheme">@style/Theme.Winzy</item>
+
+
+    </style>
+
+    <style name="tabStyle2" parent="TextAppearance.Design.Tab">
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@font/trupaybold</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
+    <style name="tabStyle3" parent="TextAppearance.Design.Tab">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/sfmed</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
+
+
+
+</resources>

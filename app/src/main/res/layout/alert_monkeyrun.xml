@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--No UPI ALERT-->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:card_view="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/alert_monkeyrun"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:visibility="gone"
+    android:clickable="true"
+    android:background="#AD000000">
+
+
+
+
+    <RelativeLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="100dp"
+        android:layout_alignParentBottom="true">
+
+
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="-10dp"
+            android:foreground="?android:attr/selectableItemBackground"
+            card_view:cardBackgroundColor="#ffffff"
+            card_view:cardCornerRadius="20dp"
+            card_view:cardElevation="0dp"
+            card_view:cardUseCompatPadding="false" >
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/mrunback"
+                android:scaleType="centerCrop"/>
+
+
+
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/mrun_gradient" />
+
+            <ImageView
+                android:id="@+id/alert_monkeyrun_close"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_margin="15dp"
+                android:layout_gravity="right"
+                android:src="@drawable/mrun_close" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="15dp"
+                android:orientation="vertical">
+
+
+                <ImageView
+                    android:layout_width="180dp"
+                    android:layout_height="35dp"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="15dp"
+                    android:src="@drawable/mruntitle" />
+
+
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center">
+
+
+                    <TextView
+                        android:id="@+id/mrunTxt1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginLeft="3dp"
+                        android:layout_marginTop="3dp"
+                        android:fontFamily="@font/anton"
+                        android:gravity="center"
+                        android:letterSpacing=".05"
+                        android:lineSpacingExtra="-5dp"
+                        android:text="PLAY &amp; SCORE 2500pts to\nwin 500"
+                        android:textColor="#7c2a13"
+                        android:textSize="30sp" />
+
+                    <TextView
+                        android:id="@+id/mrunTxt2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:fontFamily="@font/anton"
+                        android:gravity="center"
+                        android:letterSpacing=".05"
+                        android:lineSpacingExtra="-7dp"
+                        android:text="PLAY &amp; SCORE 2500pts to\nwin 500"
+                        android:textColor="#fee600"
+                        android:textSize="30sp" />
+
+
+                </FrameLayout>
+
+
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="15dp"
+                    android:layout_marginRight="8dp"
+                    android:layout_marginBottom="8dp"
+                    card_view:cardCornerRadius="10dp"
+                    card_view:cardElevation=".5dp">
+
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/mrun_rectangle"
+                        android:orientation="vertical">
+
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="15dp"
+
+                            android:layout_marginBottom="15dp"
+                            android:orientation="horizontal">
+
+
+                            <TextView
+                                android:id="@+id/mrunTxt3"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_centerVertical="true"
+                                android:layout_gravity="left"
+                                android:layout_marginLeft="12dp"
+                                android:layout_marginRight="12dp"
+                                android:fontFamily="@font/digsb"
+                                android:gravity="center"
+                                android:lineSpacingExtra="5dp"
+                                android:text="📱Open monkey run app | 🎮 Play game | 🎯 Score 2500pts | 👈 Return back to 'Trezzo' App | 💸 Claim &amp; withdraw ₹500"
+                                android:textColor="#fff9cd"
+                                android:textSize="16sp" />
+
+                        </LinearLayout>
+
+
+                    </LinearLayout>
+
+
+                </androidx.cardview.widget.CardView>
+
+
+                <TextView
+                    android:id="@+id/moneky_contact"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/trupaysemibold"
+                    android:gravity="center"
+                    android:lineSpacingExtra="5dp"
+                    android:text="💌 Any issues? contact.trezzo@gmail.com"
+                    android:textColor="#fff9cd"
+                    android:textSize="16sp" />
+
+
+                <LinearLayout
+                    android:id="@+id/alert_monketrun_click"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginBottom="15dp"
+                    android:background="@drawable/corner_button2"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/anksemibold"
+                        android:text="Play Now"
+                        android:textColor="@color/white"
+                        android:textSize="20sp" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+
+        </androidx.cardview.widget.CardView>
+
+
+    </RelativeLayout>
+</RelativeLayout>
+
+    <!--No UPI ALERT-->

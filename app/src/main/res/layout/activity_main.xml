@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+
+    tools:context=".views.activity.MainActivity">
+
+    <RelativeLayout
+        android:id="@+id/btm_holder"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        tools:context=".MainActivity">
+
+        <FrameLayout
+            android:id="@+id/flFragment"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:layout_alignParentBottom="true">
+
+            <!-- Bottom Navigation -->
+            <com.google.android.material.bottomnavigation.BottomNavigationView
+                android:id="@+id/bottomNavigationView"
+                android:layout_width="match_parent"
+                android:layout_height="70dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/bottombar_background"
+                app:menu="@menu/bottom_nav_menu"
+                app:labelVisibilityMode="unlabeled"
+                app:itemIconSize="26dp"
+                app:itemIconTint="@color/bottom_nav_color_selector"
+                app:itemActiveIndicatorStyle="@null" />
+
+            <!-- Center Floating Button -->
+            <RelativeLayout
+                android:id="@+id/create_giveaway"
+                android:layout_width="35dp"
+                android:layout_height="35dp"
+                android:layout_gravity="center"
+                android:background="@drawable/circle_button5"
+                android:elevation="8dp">
+
+                <ImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_centerInParent="true"
+                    android:src="@drawable/outline_add_24" />
+            </RelativeLayout>
+
+        </FrameLayout>
+
+
+
+    </RelativeLayout>
+
+    <include
+        layout="@layout/alert_error"/>
+
+    <include
+        layout="@layout/alert_update"/>
+
+    <include
+        layout="@layout/alert_notification"/>
+
+    <include
+        layout="@layout/alert_claimreward"/>
+
+    <include
+        layout="@layout/alert_streak_layout"/>
+
+    <include
+        layout="@layout/alert_monkeyrun"/>
+
+    <include
+        layout="@layout/alert_streaks"/>
+
+
+
+    <FrameLayout
+        android:id="@+id/deeploading"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:visibility="gone"
+        android:background="#7E000000">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:layout_gravity="center">
+
+            <ProgressBar
+                android:id="@+id/progress_circular"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:visibility="visible"
+                android:layout_gravity="center"
+                android:indeterminateTint="@color/ic_launcher_background"/>
+
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/ankatinregular"
+                android:layout_centerVertical="true"
+                android:layout_marginTop="10dp"
+                android:text="Please wait loading..."
+                android:textColor="@color/white"
+                android:gravity="center"
+                android:layout_gravity="center"
+                android:textSize="14sp" />
+
+        </LinearLayout>
+
+
+
+    </FrameLayout>
+</RelativeLayout>

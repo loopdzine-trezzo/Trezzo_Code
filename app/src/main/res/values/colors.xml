@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <color name="themeblack">#222936</color>
+    <color name="themeblack2">#12161D</color>
+    <color name="apptheme">#4d43fe</color>
+    <color name="statuscolor">#544aff</color>
+    <color name="editcolor1">#AEAEB2</color>
+    <color name="editcolor2">#AEAEB2</color>
+
+    <color name="checkbox">#1D1D1F</color>
+    <color name="unchecked">#CDCDCD</color>
+
+    <color name="checkboxcamp">#623A23</color>
+    <color name="uncheckedcamp">#623A23</color>
+
+    <color name="checkboxcampspl">#177CBD</color>
+    <color name="uncheckedcampspl">#177CBD</color>
+
+    <color name="errorColor">#F2780F</color>
+
+    <color name="backgroundDark">#BB000000</color>
+
+    <color name="black2">#9F9EAF</color>
+    <color name="btmnav">#5B52FF</color>
+
+    <color name="uncricleinc">#979797</color>
+
+    <color name="redcolor">#EA3C21</color>
+    <color name="greencolor">#019B53</color>
+    <color name="bluecolor">#006BCD</color>
+
+    <color name="tooglebtn">#EAEAEA</color>
+
+    <color name="black3">#878699</color>
+
+    <color name="shimmerback">#D8D8DC</color>
+    <color name="shimmerback2">#E1E1E6</color>
+
+    <color name="tabindicator">#07E099</color>
+    <color name="instred">#FE303E</color>
+    <color name="instred2">#0DFE303E</color>
+
+
+    <color name="color1">#e84e40</color>
+    <color name="color2">#ec407a</color>
+    <color name="color3">#ab47bc</color>
+    <color name="color4">#7e57c2</color>
+    <color name="color5">#5c6bc0</color>
+    <color name="color6">#738ffe</color>
+    <color name="color7">#29b6f6</color>
+    <color name="color8">#26c6da</color>
+    <color name="color9">#26a69a</color>
+    <color name="color10">#2baf2b</color>
+    <color name="color50">#0E2BAF2B</color>
+    <color name="color11">#9ccc65</color>
+    <color name="color12">#d4e157</color>
+    <color name="color13">#ffee58</color>
+    <color name="color15">#ffa726</color>
+    <color name="color16">#ff7043</color>
+    <color name="color160">#0DFF7043</color>
+    <color name="color17">#8d6e63</color>
+    <color name="color18">#bdbdbd</color>
+    <color name="color19">#465962</color>
+    <color name="color21">#E73536</color>
+
+    <integer-array name="androidcolors">
+        <item>@color/color1</item>
+        <item>@color/color2</item>
+        <item>@color/color3</item>
+        <item>@color/color4</item>
+        <item>@color/color5</item>
+        <item>@color/color6</item>
+        <item>@color/color7</item>
+        <item>@color/color8</item>
+        <item>@color/color9</item>
+        <item>@color/color10</item>
+        <item>@color/color11</item>
+        <item>@color/color12</item>
+        <item>@color/color13</item>
+        <item>@color/color15</item>
+        <item>@color/color16</item>
+        <item>@color/color17</item>
+        <item>@color/color18</item>
+        <item>@color/color19</item>
+    </integer-array>
+
+    <color name="cardshadow">#604D43FE</color>
+
+
+</resources>

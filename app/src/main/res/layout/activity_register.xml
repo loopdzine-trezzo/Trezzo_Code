@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#FFFFFF"
+    tools:context=".views.activity.auth.RegisterActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginLeft="20dp"
+        android:layout_marginRight="20dp"
+        android:layout_marginTop="50dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Create New\nAccount"
+            android:gravity="left"
+            android:fontFamily="@font/ankextrabold"
+            android:textSize="40dp"
+            android:textColor="@color/themeblack"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Welcome to Trezzo, enter your details so lets get prediction and get rewards."
+            android:layout_above="@+id/layout_gsiginauth"
+            android:gravity="left"
+            android:fontFamily="@font/ankatinregular"
+            android:textSize="18sp"
+            android:layout_marginTop="5dp"
+            android:textColor="@color/themeblack"
+            android:lineSpacingExtra="5dp"/>
+
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="50dp"
+            style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+            app:boxBackgroundColor="#F6F7FA"
+            app:hintTextColor="#9D9FA0">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                app:boxBackgroundColor="#F2F2F7"
+                app:hintTextColor="@color/editcolor1"
+                android:textColorHint="@color/editcolor2">
+
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/edit_email"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:inputType="text"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:cursorVisible="false"
+                    android:longClickable="false"
+                    android:gravity="left"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/trupaymedium"
+                    android:textColor="@color/editcolor2"
+                    android:hint="Email Id" />
+
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="25dp"
+            style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+            app:boxBackgroundColor="#F6F7FA"
+            app:hintTextColor="#9D9FA0">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                app:boxBackgroundColor="#F2F2F7"
+                app:hintTextColor="@color/editcolor1"
+                android:textColorHint="@color/editcolor2">
+
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/edit_teamname"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:inputType="text"
+                    android:text=""
+                    android:gravity="left"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/trupaymedium"
+                    android:textColor="@color/black"
+                    android:hint="User Name" />
+
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+
+        <TextView
+            android:id="@+id/txt_errorname"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Enter correct name, cannot edit later"
+            android:layout_above="@+id/layout_gsiginauth"
+            android:layout_gravity="right"
+            android:fontFamily="@font/trupayregular"
+            android:textSize="13sp"
+            android:layout_marginTop="5dp"
+            android:textColor="@color/black2"
+            android:lineSpacingExtra="5dp"/>
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/confirmHolder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="visible"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="20dp"
+            app:cardCornerRadius="5dp"
+            app:cardElevation="0dp">
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="10dp">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_toLeftOf="@+id/location1"
+                    android:layout_marginRight="10dp"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/creator_img_profile"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:visibility="visible"
+                        android:background="@drawable/circle_button"
+                        android:backgroundTint="#E4E4E4" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="15dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/giveaway_title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Location Permission"
+                            android:gravity="left"
+                            android:layout_gravity="left"
+                            android:fontFamily="@font/trupaybold"
+                            android:textColor="#222936"
+                            android:textSize="16sp"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="To claim your welcome bonus, please enable location access."
+                            android:gravity="left"
+                            android:layout_gravity="left"
+                            android:fontFamily="@font/trupayregular"
+                            android:textColor="#222936"
+                            android:textSize="12sp"/>
+
+                    </LinearLayout>
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/location1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentRight="true"
+                    android:layout_centerInParent="true" />
+
+
+            </RelativeLayout>
+
+        </androidx.cardview.widget.CardView>
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginRight="5dp"
+            android:layout_marginTop="0dp"
+            android:background="#F6F7FA"
+            android:gravity="center">
+
+            <com.hbb20.CountryCodePicker
+                android:id="@+id/signin_code_picker"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                app:ccp_countryAutoDetectionPref="NETWORK_LOCALE"
+                app:ccp_autoDetectCountry="true"
+                app:ccp_showArrow="true"
+                android:layout_alignParentLeft="true"
+                app:ccp_showNameCode="false"
+                app:ccp_showFullName="true"
+                app:ccp_textGravity="LEFT"
+                app:ccp_showPhoneCode="false"
+                android:textColor="@color/themeblack"
+                app:ccp_textSize="16sp" />
+
+        </RelativeLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/lay_invitecode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+            app:boxBackgroundColor="#F2F2F7"
+            android:visibility="gone"
+            app:hintTextColor="#9D9FA0">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                app:boxBackgroundColor="#F6F7FA"
+                app:hintTextColor="@color/editcolor1"
+                android:textColorHint="@color/editcolor2">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/edit_invitecode"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:inputType="text"
+                    android:text=""
+                    android:gravity="left"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/trupaymedium"
+                    android:textColor="@color/black"
+                    android:hint="Invite Code" />
+
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+
+        <TextView
+            android:id="@+id/btn_invcode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Have an Invite Code"
+            android:layout_above="@+id/layout_gsiginauth"
+            android:layout_gravity="right"
+            android:fontFamily="@font/ankmedium"
+            android:textSize="15sp"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp"
+            android:layout_marginTop="15dp"
+            android:textColor="#B89602"
+            android:lineSpacingExtra="5dp"/>
+
+        <LinearLayout
+            android:id="@+id/btn_register"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="25dp"
+            android:background="@drawable/corner_button"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/txt_register"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/ankmedium"
+                android:text="Register"
+                android:textColor="#fff"
+                android:textSize="18sp" />
+
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/progress_loading"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center"
+            android:indeterminateTint="@color/apptheme"
+            android:minWidth="25dp"
+            android:minHeight="25dp"
+            android:layout_marginTop="30dp"
+            android:visibility="gone" />
+
+
+    </LinearLayout>
+
+    <include
+        android:id="@+id/alertError"
+        layout="@layout/alert_error"/>
+
+    <include
+        android:id="@+id/alertRegisterError"
+        layout="@layout/alert_signupblock"/>
+
+
+
+
+
+</RelativeLayout>

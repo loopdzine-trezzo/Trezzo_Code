@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--No UPI ALERT-->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:card_view="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/directLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:visibility="gone"
+    android:clickable="true"
+    android:background="#AD000000">
+
+
+    <RelativeLayout
+        android:id="@+id/alert_dwitdraw_page"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="100dp"
+        android:layout_alignParentBottom="true">
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="-10dp"
+            android:foreground="?android:attr/selectableItemBackground"
+            card_view:cardBackgroundColor="#ffffff"
+            card_view:cardCornerRadius="10dp"
+            card_view:cardElevation="0dp"
+            card_view:cardUseCompatPadding="false" >
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/trupaybold"
+                            android:gravity="left"
+                            android:text="Assured Giveaways"
+                            android:textColor="@color/black"
+                            android:textSize="24sp" />
+                        <ImageView
+                            android:id="@+id/directClose"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:visibility="gone"
+                            android:src="@drawable/outline_close_24"
+                            android:layout_alignParentRight="true"
+                            android:layout_centerVertical="true"/>
+
+                    </RelativeLayout>
+
+
+
+
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="If the creator does not send the reward to the winners within 12 hours, Trezzo will take responsibility for completing the process."
+                        android:gravity="left"
+                        android:lineSpacingExtra="1dp"
+                        android:layout_marginTop="15dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textSize="14sp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+
+
+
+
+
+                    <RelativeLayout
+                        android:id="@+id/directOkay"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="25dp"
+                        android:layout_marginBottom="5dp"
+                        android:visibility="visible"
+                        android:background="@drawable/corner_button">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Okay"
+                            android:fontFamily="@font/trupaysemibold"
+                            android:textSize="18sp"
+                            android:layout_centerInParent="true"
+                            android:layout_marginLeft="10dp"
+                            android:textColor="@color/white" />
+                    </RelativeLayout>
+
+
+
+                </LinearLayout>
+            </ScrollView>
+        </androidx.cardview.widget.CardView>
+
+
+    </RelativeLayout>
+</RelativeLayout>
+
+    <!--No UPI ALERT-->

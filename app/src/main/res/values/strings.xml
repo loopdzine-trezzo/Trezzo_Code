@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">Trezzo</string>
+
+    <string name="error_api">Something went wrong. Please refresh the page and try again.</string>
+    <string name="msg_token_fmt">FCM Token: %s</string>
+
+    <string name="facebook_app_id">4441129869448521</string>
+    <string name="facebook_client_token">d49de8e1d1743ad6606456137a9b47b0</string>
+
+
+    <string name="test_rewarded_ad">ca-app-pub-3940256099942544/5224354917</string>
+    <string name="test_bannerads">ca-app-pub-3940256099942544/6300978111</string>
+    <string name="test_interstital_ad">ca-app-pub-3940256099942544/1033173712</string>
+
+    <!-- <string name="test_interstital_ad">ca-app-pub-3940256099942544/1033173712</string>  -->
+
+
+    <!-- <string name="live_bannerads">ca-app-pub-8376765688517987/5059907172</string> -->
+
+    <string name="live_interstital_ad">ca-app-pub-8376765688517987/7678223853</string>
+    <string name="live_rewarded_ad">ca-app-pub-8376765688517987/5118858754</string>
+
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+
+
+</resources>

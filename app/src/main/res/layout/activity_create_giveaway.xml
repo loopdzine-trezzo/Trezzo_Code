@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#FFFFFF"
+    tools:context=".views.activity.creategiveaway.CreateGiveawayActivity">
+
+
+
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/cardLayout"
+        android:layout_alignParentTop="true"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        app:cardElevation="5dp">
+
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/tabLayout"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:tabGravity="fill"
+                app:tabIndicatorFullWidth="true"
+                app:tabIndicator="@color/color15"
+                app:tabTextColor="#ADADAD"
+                app:tabSelectedTextColor="@color/white"
+                app:tabTextAppearance="@style/tabStyle2"
+                app:tabBackground="@color/themeblack"
+                android:backgroundTint="@color/white"
+                app:tabIndicatorColor="@color/color15"
+                app:tabIndicatorHeight="2.5dp"
+                android:layout_gravity="left"
+                app:tabInlineLabel="true"
+                app:tabMode="fixed"
+                app:tabRippleColor="@null"/>
+
+        </RelativeLayout>
+
+    </androidx.cardview.widget.CardView>
+
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPager"
+        android:layout_below="@+id/cardLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+
+    <include
+        android:id="@+id/assuredinfo"
+        layout="@layout/alert_assuredinfo"/>
+
+    <include
+        android:id="@+id/directinfo"
+        layout="@layout/alert_directnfo"/>
+
+    <include
+        android:id="@+id/giveawaySuccess"
+        layout="@layout/alert_createalert"/>
+
+    <include
+        android:id="@+id/twoXinfo"
+        layout="@layout/alert_2xinfo"/>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <include
+            android:id="@+id/shopinfo"
+            layout="@layout/alert_shopinfo"/>
+    </FrameLayout>
+
+
+
+</RelativeLayout>

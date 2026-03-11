@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<RelativeLayout android:id="@+id/error_notify"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_alignParentBottom="true"
+    android:visibility="visible"
+    android:layout_gravity="bottom"
+    android:clickable="true"
+    android:background="@drawable/corner_button_grad"
+    android:layout_marginRight="12dp"
+    android:layout_marginLeft="12dp"
+    android:layout_marginBottom="15dp"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <ImageView
+        android:id="@+id/handImage"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:src="@drawable/trophyhang"
+        android:layout_alignParentLeft="true"
+        android:layout_centerInParent="true"
+        android:layout_marginRight="5dp"
+        android:layout_marginLeft="10dp"/>
+
+    <LinearLayout
+        android:layout_toRightOf="@+id/handImage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginRight="20dp"
+        android:layout_marginTop="5dp"
+        android:layout_marginBottom="5dp"
+        android:layout_toLeftOf="@+id/handClick">
+
+        <TextView
+            android:id="@+id/hang_txt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Reward Status"
+            android:fontFamily="@font/ankextrabold"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"/>
+
+        <TextView
+            android:id="@+id/hang_message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="No repoMyProfile found. Please try again later."
+            android:fontFamily="@font/ankatinregular"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"/>
+
+    </LinearLayout>
+
+
+    <ImageView
+        android:id="@+id/handClick"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+       android:src="@drawable/outline_arrow_forward_ios_24"
+        android:layout_alignParentRight="true"
+        android:layout_centerInParent="true"
+        android:layout_marginRight="10dp"/>
+
+
+
+</RelativeLayout>

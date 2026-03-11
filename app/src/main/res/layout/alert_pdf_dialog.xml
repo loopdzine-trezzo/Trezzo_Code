@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <FrameLayout
+        android:id="@+id/pdfdownload_alert"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#88000000"
+        android:visibility="gone">
+
+        <RelativeLayout
+
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginBottom="-10dp"
+            android:clickable="true">
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignParentBottom="true"
+                android:layout_gravity="center"
+                android:layout_marginBottom="-10dp"
+                app:cardElevation="15dp"
+                app:cardCornerRadius="15dp">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@color/white">
+
+                    <ImageButton
+                        android:id="@+id/cancelled_match_close"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_margin="15dp"
+                        android:layout_gravity="right"
+                        android:src="@drawable/outline_close_24"
+                        android:background="@android:color/transparent" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginBottom="25dp"
+                    android:layout_marginLeft="15dp"
+                    android:layout_marginRight="15dp">
+
+
+                    <ImageView
+                        android:layout_width="35dp"
+                        android:layout_height="35dp"
+                        android:scaleType="centerCrop"
+                        android:layout_marginTop="15dp"
+                        android:layout_marginBottom="5dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/pdf_down"/>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="PDF Downloaded"
+                        android:gravity="center"
+                        android:layout_marginBottom="20dp"
+                        android:fontFamily="@font/trupaybold"
+                        android:textSize="16sp"
+                        android:textColor="@color/themeblack" />
+
+
+
+
+
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:weightSum="2"
+                        android:visibility="visible"
+                        android:layout_marginTop="5dp"
+                        android:layout_marginBottom="5dp"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:id="@+id/viewpdf_btn"
+                            android:layout_width="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_height="38dp"
+                            android:layout_marginRight="8dp"
+                            app:cardCornerRadius="5dp"
+                            android:background="@drawable/corner_button"
+                            android:backgroundTint="@color/red">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_centerInParent="true"
+                                android:gravity="center"
+                                android:layout_marginLeft="10dp"
+                                android:layout_marginTop="5dp"
+                                android:layout_marginRight="10dp"
+                                android:layout_marginBottom="5dp"
+                                android:fontFamily="@font/ankmedium"
+                                android:layout_gravity="center"
+                                android:text="View PDF   "
+                                android:textColor="#fff"
+                                android:textSize="14dp"></TextView>
+
+                        </LinearLayout>
+
+
+                        <LinearLayout
+                            android:id="@+id/openfolder_btn"
+                            android:layout_width="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_height="38dp"
+                            app:cardCornerRadius="5dp"
+                            android:layout_marginLeft="8dp"
+                            android:background="@drawable/corner_button5">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_centerInParent="true"
+                                android:layout_marginLeft="10dp"
+                                android:layout_marginTop="5dp"
+                                android:gravity="center"
+                                android:layout_marginRight="10dp"
+                                android:layout_marginBottom="5dp"
+                                android:fontFamily="@font/ankmedium"
+                                android:layout_gravity="center"
+                                android:text="Open Folder"
+                                android:textColor="@color/red"
+                                android:textSize="14dp"></TextView>
+
+                        </LinearLayout>
+
+
+                    </LinearLayout>
+
+
+                    <TextView
+                        android:id="@+id/telegramclick"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="View on telegram"
+                        android:gravity="left"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="15dp"
+                        android:layout_marginBottom="5dp"
+                        android:textSize="14sp"
+                        android:fontFamily="@font/winzybitalic"
+                        android:textColor="#039BE5" />
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+        </RelativeLayout>
+    </FrameLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

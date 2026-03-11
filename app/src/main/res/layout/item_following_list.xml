@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lin_parent"
+    android:layout_width="match_parent"
+    android:layout_height="52dp"
+    android:layout_marginBottom="5dp"
+    android:background="#fff"
+    android:orientation="vertical">
+
+
+
+    <LinearLayout
+        android:id="@+id/profileClick"
+        android:layout_toLeftOf="@+id/followHolder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="15dp"
+        android:layout_centerInParent="true"
+        android:orientation="horizontal">
+
+
+
+        <RelativeLayout
+            android:id="@+id/icon_front"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fillAfter="false"
+            android:layout_centerInParent="true"
+            android:fillEnabled="false">
+
+
+            <ImageView
+                android:id="@+id/img_winner"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:visibility="gone"
+                android:src="@drawable/winnericon" />
+
+            <ImageView
+                android:id="@+id/img_profile"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:visibility="visible"
+                android:background="@drawable/circle_button"
+                android:backgroundTint="#E4E4E4" />
+
+
+            <TextView
+                android:id="@+id/icon_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:maxLength="1"
+                android:fontFamily="@font/sfbld"
+                android:textAllCaps="true"
+                android:textColor="@android:color/white"
+                android:textSize="13sp" />
+
+        </RelativeLayout>
+
+        <TextView
+            android:id="@+id/username"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:layout_marginLeft="10dp"
+            android:layout_gravity="center"
+            android:textColor="#0c1014"
+            android:textSize="14sp"
+            android:text=""
+            android:fontFamily="@font/sfsmb"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintHorizontal_chainStyle="packed"
+            app:layout_constraintStart_toEndOf="@id/firstView"
+            app:layout_constraintTop_toTopOf="parent" />
+
+
+
+    </LinearLayout>
+
+
+    <LinearLayout
+        android:id="@+id/followHolder"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentRight="true"
+        android:layout_centerInParent="true"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/followBtn"
+            android:layout_width="100dp"
+            android:layout_alignParentRight="true"
+            android:layout_height="28dp"
+            android:gravity="center"
+            android:visibility="visible"
+            android:background="@drawable/follow_background_small"
+            android:backgroundTint="#f0f2f5"
+            android:orientation="horizontal"
+            android:layout_centerInParent="true"
+            android:layout_marginRight="15dp"
+            android:clickable="true"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
+            android:paddingLeft="3dp"
+            android:paddingRight="3dp"
+            android:focusable="true">
+
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Unfollow"
+                android:textSize="14sp"
+                android:fontFamily="@font/sfsmb"
+                android:textColor="#0c1014" />
+
+        </LinearLayout>
+
+
+        <LinearLayout
+            android:id="@+id/followingBtn"
+            android:layout_width="wrap_content"
+            android:layout_alignParentRight="true"
+            android:layout_height="28dp"
+            android:gravity="center"
+            android:visibility="gone"
+            android:background="@drawable/follow_background_small"
+            android:backgroundTint="#0D4A5DF9"
+            android:orientation="horizontal"
+            android:layout_centerInParent="true"
+            android:layout_marginRight="15dp"
+            android:clickable="true"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
+            android:paddingLeft="8dp"
+            android:paddingRight="8dp"
+            android:focusable="true">
+
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Following You"
+                android:textSize="14sp"
+                android:fontFamily="@font/sfsmb"
+                android:textColor="#4a5df9" />
+
+        </LinearLayout>
+
+
+        <LinearLayout
+            android:id="@+id/profileviewBtn"
+            android:layout_width="100dp"
+            android:layout_alignParentRight="true"
+            android:layout_height="28dp"
+            android:gravity="center"
+            android:visibility="gone"
+            android:background="@drawable/follow_background_small"
+            android:backgroundTint="#f0f2f5"
+            android:orientation="horizontal"
+            android:layout_centerInParent="true"
+            android:layout_marginRight="15dp"
+            android:clickable="true"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
+            android:paddingLeft="5dp"
+            android:paddingRight="5dp"
+            android:focusable="true">
+
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="View Profile"
+                android:textSize="14sp"
+                android:fontFamily="@font/sfsmb"
+                android:textColor="#0c1014" />
+
+        </LinearLayout>
+
+
+
+    </LinearLayout>
+
+</RelativeLayout>

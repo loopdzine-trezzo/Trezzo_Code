@@ -1,0 +1,2220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#FFFFFF"
+    tools:context=".views.activity.auth.RegisterActivity">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Create Your Giveaway"
+                android:visibility="gone"
+                android:gravity="left"
+                android:fontFamily="@font/ankextrabold"
+                android:textSize="0dp"
+                android:textColor="@color/themeblack"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="0dp"
+                android:visibility="gone"
+                android:text="Welcome to Trezzo, enter your details to create a giveaway."
+                android:layout_above="@+id/layout_gsiginauth"
+                android:gravity="left"
+                android:fontFamily="@font/ankatinregular"
+                android:textSize="18sp"
+                android:layout_marginTop="0dp"
+                android:textColor="@color/themeblack"
+                android:lineSpacingExtra="5dp"/>
+
+
+
+            <!--radio group-->
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/screencapture"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="visible"
+            app:cardElevation="2dp">
+
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/white"
+                android:paddingTop="15dp"
+                android:paddingBottom="15dp"
+                android:paddingLeft="15dp"
+                android:orientation="vertical">
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:scrollbars="none"
+                    android:visibility="visible"
+                    android:layout_marginBottom="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:id="@+id/filter3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginRight="15dp"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp"
+                            android:paddingLeft="10dp"
+                            android:paddingRight="10dp"
+                            android:orientation="horizontal"
+                            android:background="@drawable/circle_button_create"
+                            android:backgroundTint="#FFB300">
+
+                            <ImageView
+                                android:id="@+id/filter3img"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center"
+                                android:layout_marginRight="5dp"
+                                android:src="@drawable/qrscan"
+                                app:tint="#FFFFFF" />
+
+                            <TextView
+                                android:id="@+id/filter3txt"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Shop QR"
+                                android:gravity="left"
+                                android:textSize="16dp"
+                                android:fontFamily="@font/ankmedium"
+                                android:textColor="#FFFFFF" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/filter4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingTop="8dp"
+                            android:layout_marginRight="15dp"
+                            android:paddingBottom="8dp"
+                            android:paddingLeft="10dp"
+                            android:paddingRight="10dp"
+                            android:orientation="horizontal"
+                            android:background="@drawable/circle_button_create"
+                            android:backgroundTint="#11D81B60">
+
+                            <ImageView
+                                android:id="@+id/filter4img"
+                                android:layout_width="20dp"
+                                android:layout_height="16dp"
+                                android:layout_gravity="center"
+                                android:layout_marginRight="5dp"
+                                android:src="@drawable/announcement"
+                                app:tint="#D81B60" />
+
+                            <TextView
+                                android:id="@+id/filter4txt"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/ankmedium"
+                                android:gravity="left"
+                                android:text="Promotion"
+                                android:textColor="#D81B60"
+                                android:textSize="16dp" />
+                        </LinearLayout>
+
+
+                        <LinearLayout
+                            android:id="@+id/filter2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp"
+                            android:paddingLeft="10dp"
+                            android:paddingRight="10dp"
+                            android:orientation="horizontal"
+                            android:background="@drawable/circle_button_create"
+                            android:backgroundTint="#11039BE5">
+
+                            <ImageView
+                                android:id="@+id/filter2img"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center"
+                                android:layout_marginRight="3dp"
+                                android:src="@drawable/xfollow"
+                                app:tint="#039BE5" />
+
+                            <TextView
+                                android:id="@+id/filter2txt"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Followers"
+                                android:gravity="left"
+                                android:textSize="16dp"
+                                android:fontFamily="@font/ankmedium"
+                                android:textColor="#039BE5" />
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </HorizontalScrollView>
+
+
+                <LinearLayout
+                    android:id="@+id/filter1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="15dp"
+                    android:layout_marginRight="10dp"
+                    android:background="@drawable/circle_button_create"
+                    android:backgroundTint="#1143A047"
+                    android:orientation="horizontal"
+                    android:paddingLeft="10dp"
+                    android:paddingTop="8dp"
+                    android:paddingRight="10dp"
+                    android:paddingBottom="8dp">
+
+                    <ImageView
+                        android:id="@+id/filter1img"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_marginRight="5dp"
+                        android:src="@drawable/timebasedfill"
+                        app:tint="#43A047" />
+
+                    <TextView
+                        android:id="@+id/filter1txt"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/ankmedium"
+                        android:gravity="left"
+                        android:text="Time Based"
+                        android:textColor="#43A047"
+                        android:textSize="16dp" />
+                </LinearLayout>
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+
+
+
+
+            <HorizontalScrollView
+                android:id="@+id/horizontalScrollView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                android:scrollbars="none">
+
+                <RadioGroup
+                    android:id="@+id/idRadioGroup"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+
+                    android:layout_marginBottom="15dp"
+                    android:gravity="center">
+
+                    <!-- Radio Button 1 -->
+                    <RadioButton
+                        android:id="@+id/idBtnJavaRadio"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Assured"
+                        android:visibility="gone"
+                        android:layout_marginRight="2dp"
+                        android:fontFamily="@font/trupaymedium"
+                        android:textSize="16sp" />
+
+                    <ImageView
+                        android:id="@+id/assuredInfo"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginRight="10dp"
+                        android:src="@drawable/infoicon"
+                        android:visibility="gone"
+                        app:tint="#9E9E9E" />
+
+                    <!-- Radio Button 2 -->
+                    <RadioButton
+                        android:id="@+id/idBtnKotlinRadio"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Time Based"
+                        android:layout_marginRight="2dp"
+                        android:fontFamily="@font/trupaymedium"
+                        app:buttonTint="@color/radio_selector"
+                        android:textSize="16sp"/>
+
+                    <ImageView
+                        android:id="@+id/directInfo"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginRight="10dp"
+                        android:src="@drawable/infoicon"
+                        app:tint="#9E9E9E" />
+
+                    <!-- Radio Button 3 -->
+                    <RadioButton
+                        android:id="@+id/idBtn2X"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginRight="2dp"
+                        android:fontFamily="@font/trupaymedium"
+                        android:text="2x Followers"
+                        app:buttonTint="@color/radio_selector"
+                        android:textSize="16sp" />
+
+                    <ImageView
+                        android:id="@+id/twoxInfo"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginRight="10dp"
+                        android:src="@drawable/infoicon"
+                        app:tint="#9E9E9E" />
+
+                    <RadioButton
+                        android:id="@+id/idBtn3X"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginRight="2dp"
+                        android:fontFamily="@font/trupaymedium"
+                        android:text="Shop QR"
+                        app:buttonTint="@color/radio_selector"
+                        android:textSize="16sp" />
+
+                    <ImageView
+                        android:id="@+id/shopInfo"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:src="@drawable/infoicon"
+                        app:tint="#9E9E9E" />
+
+
+                    <RadioButton
+                        android:id="@+id/idBtn4X"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginRight="2dp"
+                        android:fontFamily="@font/trupaymedium"
+                        android:text="Promotion"
+                        app:buttonTint="@color/radio_selector"
+                        android:textSize="16sp" />
+
+                    <ImageView
+                        android:id="@+id/promotionInfo"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:src="@drawable/infoicon"
+                        app:tint="#9E9E9E" />
+                </RadioGroup>
+
+
+
+
+            </HorizontalScrollView>
+
+
+            <LinearLayout
+                android:id="@+id/layoutHolder1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+
+                android:layout_marginRight="20dp"
+                android:layout_marginLeft="20dp"
+                android:orientation="vertical">
+
+                <RelativeLayout
+                    android:id="@+id/channelTypeRel"
+                    android:layout_width="match_parent"
+                    android:layout_height="55dp"
+                    android:layout_marginTop="15dp"
+                    android:background="#F2F2F7" >
+
+                    <Spinner
+                        android:id="@+id/channelType"
+                        android:layout_width="match_parent"
+                        android:layout_height="55dp"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="8dp"
+                        android:layout_centerInParent="true"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"/>
+
+                </RelativeLayout>
+
+
+
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/textInputName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                    app:boxBackgroundColor="#F2F2F7"
+                    android:layout_marginTop="15dp"
+                    app:hintTextColor="@color/editcolor1"
+                    android:textColorHint="@color/editcolor2"
+                    android:hint="Enter Channel Name">
+
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/edit_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="55dp"
+                        android:inputType="text"
+                        android:gravity="left"
+                        android:textSize="16sp"
+                        android:fontFamily="@font/trupaymedium"
+                        android:textColor="@color/themeblack2"
+                        android:hint="" />
+
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+
+
+                <LinearLayout
+                    android:id="@+id/timeHideHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:weightSum="2"
+                    android:layout_marginTop="15dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginRight="5dp"
+                        android:layout_weight="1">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                            app:boxBackgroundColor="#F6F7FA"
+                            app:hintTextColor="#9D9FA0">
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/textInputDate"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                                app:boxBackgroundColor="#F2F2F7"
+                                app:hintTextColor="@color/editcolor1"
+                                android:textColorHint="@color/editcolor2">
+
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/edit_date"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="55dp"
+                                    android:gravity="left"
+                                    android:textSize="16sp"
+                                    android:focusable="false"
+                                    android:focusableInTouchMode="false"
+                                    android:clickable="true"
+                                    android:inputType="none"
+                                    android:fontFamily="@font/trupaymedium"
+                                    android:textColor="@color/themeblack2"
+                                    android:hint="End Date" />
+
+
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+
+
+                    </LinearLayout>
+
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="5dp"
+                        android:layout_weight="1">
+
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                            app:boxBackgroundColor="#F6F7FA"
+                            app:hintTextColor="#9D9FA0">
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/textInputTime"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                                app:boxBackgroundColor="#F2F2F7"
+                                app:hintTextColor="@color/editcolor1"
+                                android:textColorHint="@color/editcolor2">
+
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/edit_time"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="55dp"
+                                    android:gravity="left"
+                                    android:textSize="16sp"
+                                    android:focusable="false"
+                                    android:focusableInTouchMode="false"
+                                    android:clickable="true"
+                                    android:inputType="none"
+                                    android:fontFamily="@font/trupaymedium"
+                                    android:textColor="@color/themeblack2"
+                                    android:hint="End Time" />
+
+
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+
+
+
+                    </LinearLayout>
+
+
+                </LinearLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/textInputPrize"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                    app:boxBackgroundColor="#F2F2F7"
+                    app:prefixText="₹"
+                    android:layout_marginTop="15dp"
+                    app:hintTextColor="@color/editcolor1"
+                    android:hint="Enter Prize Value"
+                    android:textColorHint="@color/editcolor2">
+
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/edit_prize"
+                        android:layout_width="match_parent"
+                        android:layout_height="55dp"
+                        android:inputType="number"
+                        android:gravity="left"
+                        android:textSize="16sp"
+                        android:fontFamily="@font/trupaymedium"
+                        android:textColor="@color/themeblack2"
+                        android:hint="" />
+
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/textInputTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                    app:boxBackgroundColor="#F2F2F7"
+                    android:layout_marginTop="15dp"
+                    android:visibility="gone"
+                    app:hintTextColor="@color/editcolor1"
+                    android:hint="Enter Prize Details"
+                    android:textColorHint="@color/editcolor2">
+
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/edit_Title"
+                        android:layout_width="match_parent"
+                        android:layout_height="55dp"
+                        android:inputType="text"
+                        android:gravity="left"
+                        android:textSize="16sp"
+                        android:fontFamily="@font/trupaymedium"
+                        android:textColor="@color/themeblack2"
+                        android:hint="" />
+
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+
+                <RelativeLayout
+                    android:id="@+id/languagerelative"
+                    android:layout_width="match_parent"
+                    android:layout_height="55dp"
+                    android:layout_marginTop="15dp"
+                    android:background="#F2F2F7" >
+
+                    <Spinner
+                        android:id="@+id/languagespinner"
+                        android:layout_width="match_parent"
+                        android:layout_height="55dp"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="8dp"
+                        android:layout_centerInParent="true"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"/>
+
+                </RelativeLayout>
+
+
+
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="15dp">
+
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                        app:boxBackgroundColor="#F6F7FA"
+                        app:hintTextColor="#9D9FA0">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/textInputChannelLink"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                            app:boxBackgroundColor="#F2F2F7"
+                            app:hintTextColor="@color/editcolor1"
+                            android:textColorHint="@color/editcolor2">
+
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/edit_channellink"
+                                android:layout_width="match_parent"
+                                android:layout_height="55dp"
+                                android:inputType="text"
+                                android:gravity="left"
+                                android:textSize="16sp"
+                                android:fontFamily="@font/trupaymedium"
+                                android:textColor="@color/themeblack2"
+                                android:hint="Add Channel Link" />
+
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <FrameLayout
+                        android:id="@+id/qrClick"
+                        android:visibility="gone"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"/>
+
+                    <ImageView
+                        android:id="@+id/qrScanner"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:visibility="gone"
+                        android:layout_gravity="right|center"
+                        android:layout_marginRight="10dp"
+                        android:src="@drawable/outline_qr_code_scanner_24"
+                        app:tint="#9E9E9E" />
+
+                </FrameLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/textInputLocation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                    app:boxBackgroundColor="#F2F2F7"
+                    android:layout_marginTop="15dp"
+                    app:hintTextColor="@color/editcolor1"
+                    android:hint="Enter Your Location"
+                    android:textColorHint="@color/editcolor2">
+
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/edit_location"
+                        android:layout_width="match_parent"
+                        android:layout_height="55dp"
+                        android:inputType="text"
+                        android:gravity="left"
+                        android:textSize="16sp"
+                        android:maxLength="15"
+                        android:fontFamily="@font/trupaymedium"
+                        android:textColor="@color/themeblack2"
+                        android:hint="" />
+
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+
+
+                <RelativeLayout
+                    android:id="@+id/showUploadImg"
+                    android:layout_width="match_parent"
+                    android:layout_height="55dp"
+                    android:layout_marginTop="15dp"
+                    android:visibility="gone"
+                    android:background="#F2F2F7">
+
+                    <TextView
+                        android:id="@+id/uploadImage"
+                        android:layout_width="match_parent"
+                        android:layout_toLeftOf="@+id/btn_imgupload"
+                        android:layout_height="wrap_content"
+                        android:hint="Add Shop Image"
+                        android:gravity="left"
+                        android:fontFamily="@font/trupaymedium"
+                        android:textSize="16sp"
+                        android:layout_marginRight="10dp"
+                        android:layout_centerInParent="true"
+                        android:layout_marginLeft="15dp"
+                        android:singleLine="true"
+                        android:layout_alignParentLeft="true"
+                        android:layout_marginTop="5dp"
+                        android:textColor="@color/editcolor2"
+                        android:lineSpacingExtra="5dp"/>
+
+                    <ProgressBar
+                        android:id="@+id/progressimg"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center"
+                        android:indeterminateTint="@color/red"
+                        android:minWidth="25dp"
+                        android:layout_marginRight="10dp"
+                        android:layout_alignParentRight="true"
+                        android:layout_centerInParent="true"
+                        android:minHeight="25dp"
+                        android:layout_marginTop="30dp"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/btn_imgupload"
+                        android:layout_width="wrap_content"
+                        android:layout_height="35dp"
+                        android:visibility="visible"
+                        android:layout_marginRight="10dp"
+                        android:layout_alignParentRight="true"
+                        android:layout_centerInParent="true"
+                        android:background="@drawable/corner_button"
+                        android:clickable="true"
+                        android:backgroundTint="#1E88E5"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/ankmedium"
+                            android:text="Upload Image"
+                            android:layout_marginLeft="10dp"
+                            android:layout_marginRight="10dp"
+                            android:textColor="#fff"
+                            android:textSize="14sp" />
+
+                    </LinearLayout>
+
+                </RelativeLayout>
+
+                <TextView
+                    android:id="@+id/showUploadTxt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Full view of storefront to avoid disqualification"
+                    android:layout_above="@+id/layout_gsiginauth"
+                    android:gravity="left"
+                    android:visibility="gone"
+                    android:fontFamily="@font/winzyitalic"
+                    android:textSize="12sp"
+                    android:layout_marginTop="5dp"
+                    android:textColor="#929292"
+                    android:lineSpacingExtra="5dp" />
+
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="55dp"
+                    android:layout_marginTop="15dp"
+                    android:background="#F2F2F7">
+
+                    <TextView
+                        android:id="@+id/pdfName"
+                        android:layout_width="match_parent"
+                        android:layout_toLeftOf="@+id/btn_addpdf"
+                        android:layout_height="wrap_content"
+                        android:hint="Create PDF File"
+                        android:gravity="left"
+                        android:fontFamily="@font/trupaymedium"
+                        android:textSize="16sp"
+                        android:layout_marginRight="10dp"
+                        android:layout_centerInParent="true"
+                        android:layout_marginLeft="15dp"
+                        android:singleLine="true"
+                        android:layout_alignParentLeft="true"
+                        android:layout_marginTop="5dp"
+                        android:textColor="@color/editcolor2"
+                        android:lineSpacingExtra="5dp"/>
+
+                    <ProgressBar
+                        android:id="@+id/progressPdf"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center"
+                        android:indeterminateTint="@color/red"
+                        android:minWidth="25dp"
+                        android:layout_marginRight="10dp"
+                        android:layout_alignParentRight="true"
+                        android:layout_centerInParent="true"
+                        android:minHeight="25dp"
+                        android:layout_marginTop="30dp"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/btn_addpdf"
+                        android:layout_width="100dp"
+                        android:layout_height="35dp"
+                        android:visibility="visible"
+                        android:layout_marginRight="10dp"
+                        android:layout_alignParentRight="true"
+                        android:layout_centerInParent="true"
+                        android:background="@drawable/corner_button"
+                        android:clickable="true"
+                        android:backgroundTint="@color/red"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/ankmedium"
+                            android:text="Generate PDF"
+                            android:textColor="#fff"
+                            android:textSize="14sp" />
+
+                    </LinearLayout>
+
+                </RelativeLayout>
+
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="You cannot open/view this Locked PDF"
+                    android:layout_above="@+id/layout_gsiginauth"
+                    android:gravity="left"
+                    android:fontFamily="@font/winzyitalic"
+                    android:textSize="12sp"
+                    android:layout_marginTop="5dp"
+                    android:textColor="#929292"
+                    android:lineSpacingExtra="5dp"/>
+
+                <LinearLayout
+                    android:id="@+id/qr_firsttime"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="visible"
+                    android:layout_marginTop="20dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Exclusive Promotion Campaigns"
+                        android:gravity="left"
+                        android:textSize="16dp"
+                        android:fontFamily="@font/trupaysemibold"
+                        android:textColor="@color/themeblack" />
+
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Choose one to create and start earning rewards"
+                        android:gravity="left"
+                        android:textSize="14dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textColor="@color/themeblack" />
+
+
+                    <com.google.android.material.card.MaterialCardView
+                   android:id="@+id/regular_creator"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:strokeWidth="0dp"
+                        android:layout_marginTop="15dp"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="15dp"
+                    android:outlineSpotShadowColor="@color/cardshadow">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:background="#FDF2EB">
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="235dp"
+                            app:strokeWidth="0dp"
+                            app:cardCornerRadius="10dp"
+                            app:cardElevation="15dp"
+                            android:outlineSpotShadowColor="@color/cardshadow">
+                            <ImageView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:src="@drawable/shopback"
+                                android:scaleType="centerCrop"/>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical">
+
+                                <LinearLayout
+                                    android:layout_toLeftOf="@+id/img_giftbox"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_centerInParent="true"
+                                    android:orientation="vertical"
+                                    android:layout_gravity="center"
+                                    android:gravity="center"
+                                    android:paddingLeft="15dp">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginBottom="5dp"
+                                        android:layout_marginTop="5dp"
+                                        android:orientation="horizontal">
+
+                                        <androidx.appcompat.widget.AppCompatCheckBox
+                                            android:id="@+id/checkbox_regular"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:gravity="center"
+                                            android:text=""
+                                            android:padding="0dp"
+                                            android:minWidth="0dp"
+                                            android:scaleX="1.0"
+                                            android:scaleY="1.0"
+                                            android:layout_gravity="center"
+                                            app:buttonTint="@color/checkbox_camp1"/>
+
+                                        <LinearLayout
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginLeft="5dp"
+                                            android:orientation="vertical">
+
+
+                                            <TextView
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="Regular Giveaway"
+                                                android:layout_alignParentLeft="true"
+                                                android:ellipsize="end"
+                                                android:gravity="left"
+                                                android:layout_marginTop="10dp"
+                                                android:fontFamily="@font/anksemibold"
+                                                android:lineHeight="14dp"
+                                                android:textSize="15sp"
+                                                android:layout_gravity="left"
+                                                android:textColor="#623A23" />
+
+                                            <TextView
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="This is promotion campaign - powered by trezzo"
+                                                android:layout_alignParentLeft="true"
+                                                android:ellipsize="end"
+                                                android:gravity="left"
+                                                android:fontFamily="@font/winzyitalic"
+                                                android:lineHeight="14dp"
+                                                android:textSize="12sp"
+                                                android:layout_gravity="left"
+                                                android:textColor="#AF5B1D" />
+                                        </LinearLayout>
+                                    </LinearLayout>
+
+
+                                </LinearLayout>
+
+                                <RelativeLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:layout_margin="10dp"
+                                    android:background="@drawable/shop_back">
+
+
+
+                                    <LinearLayout
+                                        android:layout_toLeftOf="@+id/img_giftbox"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:orientation="vertical">
+                                        <LinearLayout
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:orientation="horizontal"
+                                            android:layout_marginLeft="5dp"
+                                            android:layout_marginTop="10dp">
+
+                                            <TextView
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="🏆"
+                                                android:gravity="left"
+                                                android:fontFamily="@font/ankmedium"
+                                                android:textSize="14sp"
+                                                android:layout_marginLeft="5dp"
+                                                android:layout_centerVertical="true"
+                                                android:layout_gravity="left"
+                                                android:textColor="#623A23"
+                                                android:lineSpacingExtra="5dp"/>
+
+                                            <TextView
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="Winner Reward:"
+                                                android:gravity="center"
+                                                android:fontFamily="@font/anksemibold"
+                                                android:textSize="14sp"
+                                                android:layout_marginLeft="5dp"
+                                                android:layout_centerVertical="true"
+                                                android:layout_gravity="left"
+                                                android:textColor="#623A23"
+                                                android:lineSpacingExtra="5dp"/>
+
+                                            <TextView
+                                                android:id="@+id/qr_prizevalue"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text=""
+                                                android:gravity="center"
+                                                android:fontFamily="@font/anksemibold"
+                                                android:textSize="14sp"
+                                                android:layout_marginLeft="5dp"
+                                                android:layout_centerVertical="true"
+                                                android:layout_gravity="left"
+                                                android:textColor="#623A23"
+                                                android:lineSpacingExtra="5dp"/>
+
+                                        </LinearLayout>
+
+                                        <LinearLayout
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:orientation="horizontal"
+                                            android:layout_marginLeft="5dp"
+                                            android:layout_marginTop="10dp">
+
+                                            <TextView
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="👑"
+                                                android:gravity="left"
+                                                android:fontFamily="@font/anksemibold"
+                                                android:textSize="14sp"
+                                                android:layout_marginLeft="5dp"
+                                                android:layout_centerVertical="true"
+                                                android:layout_gravity="left"
+                                                android:textColor="#623A23"
+                                                android:lineSpacingExtra="5dp"/>
+
+                                            <TextView
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="Creator Reward:"
+                                                android:gravity="center"
+                                                android:fontFamily="@font/anksemibold"
+                                                android:textSize="14sp"
+                                                android:layout_marginLeft="5dp"
+                                                android:layout_centerVertical="true"
+                                                android:layout_gravity="left"
+                                                android:textColor="#623A23"
+                                                android:lineSpacingExtra="5dp"/>
+                                            <TextView
+                                                android:id="@+id/qr_creatorwinning"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text=""
+                                                android:gravity="center"
+                                                android:fontFamily="@font/anksemibold"
+                                                android:textSize="14sp"
+                                                android:layout_marginLeft="5dp"
+                                                android:layout_centerVertical="true"
+                                                android:layout_gravity="left"
+                                                android:textColor="#623A23"
+                                                android:lineSpacingExtra="5dp"/>
+
+                                        </LinearLayout>
+
+                                        <LinearLayout
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:orientation="horizontal"
+                                            android:layout_marginLeft="5dp"
+                                            android:layout_marginTop="10dp">
+
+                                            <TextView
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="👥"
+                                                android:gravity="left"
+                                                android:fontFamily="@font/ankmedium"
+                                                android:textSize="14sp"
+                                                android:layout_marginLeft="5dp"
+                                                android:layout_centerVertical="true"
+                                                android:layout_gravity="left"
+                                                android:textColor="#623A23"
+                                                android:lineSpacingExtra="5dp"/>
+                                            <TextView
+                                                android:id="@+id/qr_userlimit"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:visibility="gone"
+                                                android:text=""
+                                                android:gravity="left"
+                                                android:fontFamily="@font/anksemibold"
+                                                android:textSize="14sp"
+                                                android:layout_marginLeft="5dp"
+                                                android:layout_centerVertical="true"
+                                                android:layout_gravity="left"
+                                                android:textColor="#623A23"
+                                                android:lineSpacingExtra="5dp"/>
+
+                                            <TextView
+                                                android:id="@+id/qr_userlimit2"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="Max. 10 participants allowed"
+                                                android:gravity="left"
+                                                android:fontFamily="@font/anksemibold"
+                                                android:textSize="14sp"
+                                                android:layout_marginLeft="5dp"
+                                                android:layout_centerVertical="true"
+                                                android:layout_gravity="left"
+                                                android:textColor="#623A23"
+                                                android:lineSpacingExtra="5dp"/>
+
+                                        </LinearLayout>
+
+                                        <LinearLayout
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:orientation="horizontal"
+                                            android:layout_marginLeft="5dp"
+                                            android:layout_marginTop="10dp">
+
+                                            <TextView
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="🛡"
+                                                android:gravity="left"
+                                                android:fontFamily="@font/anksemibold"
+                                                android:textSize="14sp"
+                                                android:layout_marginLeft="5dp"
+                                                android:layout_centerVertical="true"
+                                                android:layout_gravity="center"
+                                                android:textColor="#623A23"
+                                                android:lineSpacingExtra="5dp"/>
+                                            <TextView
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="️Guaranteed rewards will be distributed by TrezzoApp"
+                                                android:gravity="left"
+                                                android:fontFamily="@font/anksemibold"
+                                                android:textSize="14sp"
+                                                android:layout_marginLeft="5dp"
+                                                android:layout_centerVertical="true"
+                                                android:layout_gravity="center"
+                                                android:textColor="#623A23" />
+
+                                        </LinearLayout>
+                                    </LinearLayout>
+
+                                    <ImageView
+                                        android:id="@+id/img_giftbox"
+                                        android:layout_width="80dp"
+                                        android:layout_height="80dp"
+                                        android:layout_alignParentBottom="true"
+                                        android:layout_marginRight="-10dp"
+                                        android:src="@drawable/reward_icon"
+                                        android:layout_alignParentRight="true"/>
+
+
+                                </RelativeLayout>
+
+                            </LinearLayout>
+
+
+                        </com.google.android.material.card.MaterialCardView>
+
+
+                    </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+
+                    <!--SPL GIVEAWAY-->
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/special_creator"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:strokeWidth="0dp"
+                        android:layout_marginTop="15dp"
+                        app:cardCornerRadius="20dp"
+                        app:cardElevation="15dp"
+                        android:outlineSpotShadowColor="@color/cardshadow">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:background="#CAE1EF">
+
+                            <com.google.android.material.card.MaterialCardView
+                                android:layout_width="match_parent"
+                                android:layout_height="235dp"
+                                app:strokeWidth="0dp"
+                                app:cardCornerRadius="10dp"
+                                app:cardElevation="15dp"
+                                android:outlineSpotShadowColor="@color/cardshadow">
+                                <ImageView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:src="@drawable/shopspcl"
+                                    android:scaleType="centerCrop"/>
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_centerInParent="true"
+                                        android:orientation="vertical"
+                                        android:layout_gravity="center"
+                                        android:gravity="center"
+                                        android:paddingLeft="15dp">
+
+                                        <LinearLayout
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginBottom="5dp"
+                                            android:layout_marginTop="5dp"
+                                            android:orientation="horizontal">
+
+                                            <androidx.appcompat.widget.AppCompatCheckBox
+                                                android:id="@+id/checkbox_special"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:gravity="center"
+                                                android:text=""
+                                                android:padding="0dp"
+                                                android:minWidth="0dp"
+                                                android:scaleX="1.0"
+                                                android:scaleY="1.0"
+                                                android:layout_gravity="center"
+                                                app:buttonTint="@color/checkbox_camp2"/>
+
+                                            <LinearLayout
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:layout_marginLeft="5dp"
+                                                android:orientation="vertical">
+
+
+                                                <TextView
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="Special Giveaway"
+                                                    android:layout_alignParentLeft="true"
+                                                    android:ellipsize="end"
+                                                    android:gravity="left"
+                                                    android:layout_marginTop="10dp"
+                                                    android:fontFamily="@font/anksemibold"
+                                                    android:lineHeight="14dp"
+                                                    android:textSize="15sp"
+                                                    android:layout_gravity="left"
+                                                    android:textColor="#177CBD" />
+
+                                                <TextView
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="This is promotion campaign - powered by trezzo"
+                                                    android:layout_alignParentLeft="true"
+                                                    android:ellipsize="end"
+                                                    android:gravity="left"
+                                                    android:fontFamily="@font/winzyitalic"
+                                                    android:lineHeight="14dp"
+                                                    android:textSize="12sp"
+                                                    android:layout_gravity="left"
+                                                    android:textColor="#3388BF" />
+                                            </LinearLayout>
+                                        </LinearLayout>
+
+
+                                    </LinearLayout>
+
+                                    <RelativeLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="match_parent"
+                                        android:layout_margin="10dp"
+                                        android:background="@drawable/shop_back_spcl">
+
+
+
+                                        <LinearLayout
+                                            android:layout_toLeftOf="@+id/img_giftbox_spcl"
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:orientation="vertical">
+                                            <LinearLayout
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:orientation="horizontal"
+                                                android:layout_marginLeft="5dp"
+                                                android:layout_marginTop="10dp">
+
+                                                <TextView
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="🏆"
+                                                    android:gravity="left"
+                                                    android:fontFamily="@font/ankmedium"
+                                                    android:textSize="14sp"
+                                                    android:layout_marginLeft="5dp"
+                                                    android:layout_centerVertical="true"
+                                                    android:layout_gravity="left"
+                                                    android:textColor="#623A23"
+                                                    android:lineSpacingExtra="5dp"/>
+
+                                                <TextView
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="Winner Reward:"
+                                                    android:gravity="center"
+                                                    android:fontFamily="@font/anksemibold"
+                                                    android:textSize="14sp"
+                                                    android:layout_marginLeft="5dp"
+                                                    android:layout_centerVertical="true"
+                                                    android:layout_gravity="left"
+                                                    android:textColor="#177CBD"
+                                                    android:lineSpacingExtra="5dp"/>
+
+                                                <TextView
+                                                    android:id="@+id/qr_prizevalue_spcl"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text=""
+                                                    android:gravity="center"
+                                                    android:fontFamily="@font/anksemibold"
+                                                    android:textSize="14sp"
+                                                    android:layout_marginLeft="5dp"
+                                                    android:layout_centerVertical="true"
+                                                    android:layout_gravity="left"
+                                                    android:textColor="#177CBD"
+                                                    android:lineSpacingExtra="5dp"/>
+
+                                            </LinearLayout>
+
+                                            <LinearLayout
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:orientation="horizontal"
+                                                android:layout_marginLeft="5dp"
+                                                android:layout_marginTop="10dp">
+
+                                                <TextView
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="👑"
+                                                    android:gravity="left"
+                                                    android:fontFamily="@font/anksemibold"
+                                                    android:textSize="14sp"
+                                                    android:layout_marginLeft="5dp"
+                                                    android:layout_centerVertical="true"
+                                                    android:layout_gravity="left"
+                                                    android:textColor="#177CBD"
+                                                    android:lineSpacingExtra="5dp"/>
+
+                                                <TextView
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="Creator Reward:"
+                                                    android:gravity="center"
+                                                    android:fontFamily="@font/anksemibold"
+                                                    android:textSize="14sp"
+                                                    android:layout_marginLeft="5dp"
+                                                    android:layout_centerVertical="true"
+                                                    android:layout_gravity="left"
+                                                    android:textColor="#177CBD"
+                                                    android:lineSpacingExtra="5dp"/>
+                                                <TextView
+                                                    android:id="@+id/qr_creatorwinning_spcl"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text=""
+                                                    android:gravity="center"
+                                                    android:fontFamily="@font/anksemibold"
+                                                    android:textSize="14sp"
+                                                    android:layout_marginLeft="5dp"
+                                                    android:layout_centerVertical="true"
+                                                    android:layout_gravity="left"
+                                                    android:textColor="#177CBD"
+                                                    android:lineSpacingExtra="5dp"/>
+
+                                            </LinearLayout>
+
+                                            <LinearLayout
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:orientation="horizontal"
+                                                android:layout_marginLeft="5dp"
+                                                android:layout_marginTop="10dp">
+
+                                                <TextView
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="👥"
+                                                    android:gravity="left"
+                                                    android:fontFamily="@font/ankmedium"
+                                                    android:textSize="14sp"
+                                                    android:layout_marginLeft="5dp"
+                                                    android:layout_centerVertical="true"
+                                                    android:layout_gravity="left"
+                                                    android:textColor="#177CBD"
+                                                    android:lineSpacingExtra="5dp"/>
+                                                <TextView
+                                                    android:id="@+id/qr_userlimit_spcl"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:visibility="gone"
+                                                    android:text=""
+                                                    android:gravity="left"
+                                                    android:fontFamily="@font/anksemibold"
+                                                    android:textSize="14sp"
+                                                    android:layout_marginLeft="5dp"
+                                                    android:layout_centerVertical="true"
+                                                    android:layout_gravity="left"
+                                                    android:textColor="#177CBD"
+                                                    android:lineSpacingExtra="5dp"/>
+
+                                                <TextView
+                                                    android:id="@+id/qr_userlimit2_spcl"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="Max. 10 participants allowed"
+                                                    android:gravity="left"
+                                                    android:fontFamily="@font/anksemibold"
+                                                    android:textSize="14sp"
+                                                    android:layout_marginLeft="5dp"
+                                                    android:layout_centerVertical="true"
+                                                    android:layout_gravity="left"
+                                                    android:textColor="#177CBD"
+                                                    android:lineSpacingExtra="5dp"/>
+
+                                            </LinearLayout>
+
+                                            <LinearLayout
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:orientation="horizontal"
+                                                android:layout_marginLeft="5dp"
+                                                android:layout_marginTop="10dp">
+
+                                                <TextView
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="🛡"
+                                                    android:gravity="left"
+                                                    android:fontFamily="@font/anksemibold"
+                                                    android:textSize="14sp"
+                                                    android:layout_marginLeft="5dp"
+                                                    android:layout_centerVertical="true"
+                                                    android:layout_gravity="center"
+                                                    android:textColor="#177CBD"
+                                                    android:lineSpacingExtra="5dp"/>
+                                                <TextView
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="️Guaranteed rewards will be distributed by TrezzoApp"
+                                                    android:gravity="left"
+                                                    android:fontFamily="@font/anksemibold"
+                                                    android:textSize="14sp"
+                                                    android:layout_marginLeft="5dp"
+                                                    android:layout_centerVertical="true"
+                                                    android:layout_gravity="center"
+                                                    android:textColor="#177CBD" />
+
+                                            </LinearLayout>
+                                        </LinearLayout>
+
+                                        <ImageView
+                                            android:id="@+id/img_giftbox_spcl"
+                                            android:layout_width="80dp"
+                                            android:layout_height="80dp"
+                                            android:layout_alignParentBottom="true"
+                                            android:layout_marginRight="-15dp"
+                                            android:src="@drawable/prize30"
+                                            android:layout_alignParentRight="true"/>
+
+
+                                    </RelativeLayout>
+
+                                </LinearLayout>
+
+
+                            </com.google.android.material.card.MaterialCardView>
+
+
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/hasttagLayout2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="15dp"
+                    android:visibility="gone"
+                    android:background="#147E57C2"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+
+                        <TextView
+                            android:id="@+id/shareTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Share &amp; verify Post?"
+                            android:gravity="left"
+                            android:fontFamily="@font/anksemibold"
+                            android:textSize="15sp"
+                            android:textColor="@color/themeblack"
+                            android:lineSpacingExtra="5dp"/>
+
+                        <ImageView
+                            android:id="@+id/verifyInfo"
+                            android:layout_alignParentRight="true"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:visibility="gone"
+                            android:src="@drawable/infoicon"
+                            app:tint="#4B4A4A" />
+
+                    </RelativeLayout>
+
+
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone"
+                        android:layout_marginTop="15dp"
+                        android:layout_marginBottom="10dp"
+                        android:background="#1D7E57C2">
+
+                        <TextView
+                            android:id="@+id/hasttagTxt"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="#Trezzo #verify_code"
+                            android:gravity="left"
+                            android:layout_centerVertical="true"
+                            android:layout_centerHorizontal="true"
+                            android:layout_marginLeft="10dp"
+                            android:layout_marginRight="10dp"
+                            android:layout_toLeftOf="@+id/copyTag"
+                            android:fontFamily="@font/ankmedium"
+                            android:textSize="14sp"
+                            android:textColor="@color/themeblack"
+                            android:lineSpacingExtra="5dp"/>
+
+                        <RelativeLayout
+                            android:id="@+id/copyTag"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:visibility="visible"
+                            android:layout_margin="5dp"
+                            android:layout_alignParentRight="true"
+                            android:layout_centerInParent="true"
+                            android:backgroundTint="@color/color4"
+                            android:background="@drawable/corner_button">
+
+                            <TextView
+                                android:id="@+id/btn_txt"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Copy Hashtag"
+                                android:layout_marginBottom="5dp"
+                                android:layout_marginTop="5dp"
+                                android:layout_marginRight="10dp"
+                                android:fontFamily="@font/trupaysemibold"
+                                android:textSize="12sp"
+                                android:layout_centerInParent="true"
+                                android:layout_marginLeft="10dp"
+                                android:textColor="@color/white" />
+                        </RelativeLayout>
+
+                    </RelativeLayout>
+
+
+                    <TextView
+                        android:id="@+id/shareContent"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Share a post on Instagram/YouTube with above tags in description, then verify the post link here"
+                        android:gravity="left"
+                        android:fontFamily="@font/winzyitalic"
+                        android:textSize="12sp"
+                        android:layout_marginBottom="3dp"
+                        android:textColor="#616060" />
+
+                    <LinearLayout
+                        android:id="@+id/shareLayout1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="left"
+                        android:orientation="horizontal">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/trupayregular"
+                            android:layout_centerVertical="true"
+                            android:text="➢"
+                            android:layout_marginRight="5dp"
+                            android:textColor="#616060"
+                            android:gravity="left"
+                            android:layout_gravity="left"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/shareSubContent"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/ankatinregular"
+                            android:layout_centerVertical="true"
+                            android:text="Tag us @trezzo_app"
+                            android:textColor="#616060"
+                            android:gravity="left"
+                            android:layout_gravity="left"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="left"
+                        android:orientation="horizontal">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/trupayregular"
+                            android:layout_centerVertical="true"
+                            android:text="➢"
+                            android:layout_marginRight="5dp"
+                            android:textColor="#616060"
+                            android:gravity="left"
+                            android:layout_gravity="left"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/shareSubContent1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/ankatinregular"
+                            android:layout_centerVertical="true"
+                            android:text="Our admin team will review the submission and may approve or reject it"
+                            android:textColor="#616060"
+                            android:gravity="left"
+                            android:layout_gravity="left"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="left"
+                        android:orientation="horizontal">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/trupayregular"
+                            android:layout_centerVertical="true"
+                            android:text="➢"
+                            android:layout_marginRight="5dp"
+                            android:textColor="#616060"
+                            android:gravity="left"
+                            android:layout_gravity="left"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/shareSubContent2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/ankatinregular"
+                            android:layout_centerVertical="true"
+                            android:text="Reward details may be adjusted based on your previous giveaways."
+                            android:textColor="#616060"
+                            android:gravity="left"
+                            android:layout_gravity="left"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+
+                    <ImageView
+                        android:id="@+id/shrImg"
+                        android:layout_width="match_parent"
+                        android:layout_height="120dp"
+                        android:visibility="gone"
+                        android:scaleType="centerCrop"
+                        android:layout_marginTop="10dp"
+                        android:src="@drawable/giveawaysha"/>
+
+                    <LinearLayout
+                        android:id="@+id/btn_postverify"
+                        android:layout_marginTop="10dp"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:visibility="visible"
+                        android:layout_alignParentRight="true"
+                        android:layout_centerInParent="true"
+                        android:background="@drawable/corner_button"
+                        android:clickable="true"
+                        android:backgroundTint="#43A047"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/ankmedium"
+                            android:text="Share Post"
+                            android:textColor="#fff"
+                            android:textSize="14sp" />
+
+                    </LinearLayout>
+
+                    <ProgressBar
+                        android:id="@+id/progressLink"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:layout_marginTop="10dp"
+                        android:visibility="gone"
+                        android:layout_marginBottom="10dp"
+                        android:layout_gravity="center"/>
+
+
+                    <RelativeLayout
+                        android:id="@+id/postVerifyLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="55dp"
+                        android:visibility="gone"
+                        android:layout_marginTop="15dp"
+                        android:layout_marginBottom="5dp"
+                        android:background="#F2F2F7">
+
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/textPostVerify"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                            app:boxBackgroundColor="#FFFFFF"
+                            app:hintTextColor="@color/editcolor1"
+                            android:textColorHint="@color/editcolor2"
+                            android:hint="Add Post Link">
+
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/edit_postverify"
+                                android:layout_width="match_parent"
+                                android:layout_height="55dp"
+                                android:inputType="text"
+                                android:gravity="left"
+                                android:textSize="16sp"
+                                android:fontFamily="@font/trupaymedium"
+                                android:textColor="@color/themeblack2"
+                                android:hint="" />
+
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+
+                        <TextView
+                            android:id="@+id/postVerify"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentRight="true"
+                            android:textSize="10sp"
+                            android:visibility="gone"
+                            android:layout_marginTop="5dp"
+                            android:layout_marginRight="10dp"
+                            android:textColor="@color/greencolor"
+                            android:text="Verified"/>
+                        <ProgressBar
+                            android:id="@+id/progressPost"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:layout_gravity="center"
+                            android:indeterminateTint="@color/themeblack"
+                            android:minWidth="25dp"
+                            android:layout_marginRight="10dp"
+                            android:layout_alignParentRight="true"
+                            android:layout_centerInParent="true"
+                            android:minHeight="25dp"
+                            android:layout_marginTop="30dp"
+                            android:visibility="gone" />
+
+                        <LinearLayout
+                            android:id="@+id/btn_postverify_dummy"
+                            android:layout_width="100dp"
+                            android:layout_height="35dp"
+                            android:visibility="visible"
+                            android:layout_marginRight="10dp"
+                            android:layout_alignParentRight="true"
+                            android:layout_centerInParent="true"
+                            android:background="@drawable/corner_button"
+                            android:clickable="true"
+                            android:backgroundTint="@color/themeblack"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/ankmedium"
+                                android:text="Verify Post"
+                                android:textColor="#fff"
+                                android:textSize="14sp" />
+
+                        </LinearLayout>
+
+                    </RelativeLayout>
+
+                </LinearLayout>
+
+
+
+                <LinearLayout
+                    android:id="@+id/hasttagLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:visibility="gone"
+                    android:background="#FAEFFF"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="⚠️ You must create a reels/shorts/post regarding this giveaway within 🕐 1 hour otherwise it be deleted."
+                        android:gravity="left"
+                        android:fontFamily="@font/ankmedium"
+                        android:textSize="13sp"
+                        android:textColor="#8E24AA" />
+
+
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="#FFFFFF"
+                        android:padding="8dp"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Note:"
+                            android:gravity="left"
+                            android:fontFamily="@font/anksemibold"
+                            android:textSize="12sp"
+                            android:textColor="#8E24AA"
+                            android:lineSpacingExtra="5dp"/>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="left"
+                            android:layout_marginTop="5dp"
+                            android:orientation="horizontal">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/trupayregular"
+                                android:layout_centerVertical="true"
+                                android:text="➢"
+                                android:layout_marginRight="5dp"
+                                android:textColor="#8E24AA"
+                                android:gravity="left"
+                                android:layout_gravity="left"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/ankatinregular"
+                                android:layout_centerVertical="true"
+                                android:text="Clearly explain about this giveaway on your video/post"
+                                android:textColor="#8E24AA"
+                                android:gravity="left"
+                                android:layout_gravity="left"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="left"
+                            android:orientation="horizontal">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/trupayregular"
+                                android:layout_centerVertical="true"
+                                android:text="➢"
+                                android:layout_marginRight="5dp"
+                                android:textColor="#8E24AA"
+                                android:gravity="left"
+                                android:layout_gravity="left"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/ankatinregular"
+                                android:layout_centerVertical="true"
+                                android:text="Add TrezzoApp link or Giveaway link on your Bio"
+                                android:textColor="#8E24AA"
+                                android:gravity="left"
+                                android:layout_gravity="left"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="left"
+                            android:layout_marginBottom="3dp"
+                            android:orientation="horizontal">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/trupayregular"
+                                android:layout_centerVertical="true"
+                                android:text="➢"
+                                android:layout_marginRight="5dp"
+                                android:textColor="#8E24AA"
+                                android:gravity="left"
+                                android:layout_gravity="left"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/ankatinregular"
+                                android:layout_centerVertical="true"
+                                android:text="The reward value may be modified or removed by the administrator based on your previous successful giveaways."
+                                android:textColor="#8E24AA"
+                                android:gravity="left"
+                                android:layout_gravity="left"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+
+                    <LinearLayout
+                        android:id="@+id/checkboxholder"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="left"
+                        android:layout_marginTop="15dp"
+                        android:layout_marginBottom="5dp"
+                        android:orientation="horizontal">
+
+                        <androidx.appcompat.widget.AppCompatCheckBox
+                            android:id="@+id/signup_ageverify_checkbox"
+                            android:layout_width="25dp"
+                            android:layout_height="25dp"
+                            android:gravity="center"
+                            android:text=""
+                            app:buttonTint="@color/checkbox_color"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerHorizontal="true"
+                            android:text="I understand"
+                            android:fontFamily="@font/trupayregular"
+                            android:lineSpacingExtra="5px"
+                            android:layout_gravity="center"
+                            android:gravity="center"
+                            android:linksClickable="true"
+                            android:layout_marginLeft="8dp"
+                            android:layout_marginBottom="2dp"
+                            android:textColor="@color/themeblack"
+                            android:textSize="15dp"/>
+
+                    </LinearLayout>
+
+
+                </LinearLayout>
+
+                <androidx.cardview.widget.CardView
+                    xmlns:app="http://schemas.android.com/apk/res-auto"
+                    android:id="@+id/congrats_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:visibility="gone"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="0dp">
+
+
+                    <LinearLayout
+                        android:id="@+id/pdf_background"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingLeft="10dp"
+                        android:paddingRight="8dp"
+                        android:paddingTop="5dp"
+                        android:background="@drawable/success_card_back"
+                        android:paddingBottom="5dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginRight="5dp"
+                            android:layout_marginTop="3dp"
+                            android:layout_marginBottom="3dp"
+                            android:lineSpacingExtra="0dp"
+                            android:text="🎁 Congratulations! This giveaway is approved for Trezzo Sponsorship. We’ll cover the winner rewards so you don’t have to spend."
+                            android:textColor="#DD05995B"
+                            android:textSize="14sp"
+                            android:fontFamily="@font/trupayregular"/>
+
+
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+
+
+                <LinearLayout
+                    android:id="@+id/btn_creategiveawy"
+                    android:layout_width="match_parent"
+                    android:layout_height="55dp"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginBottom="30dp"
+                    android:background="@drawable/corner_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/txt_register"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/ankmedium"
+                        android:text="Create Now"
+                        android:textColor="#fff"
+                        android:textSize="18sp" />
+
+                </LinearLayout>
+
+                <ProgressBar
+                    android:id="@+id/progress_loading"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center"
+                    android:indeterminateTint="@color/apptheme"
+                    android:minWidth="25dp"
+                    android:minHeight="25dp"
+                    android:layout_marginTop="30dp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+
+
+
+        </LinearLayout>
+
+    </androidx.core.widget.NestedScrollView>
+
+
+
+    <include
+        android:id="@+id/alertLink"
+        layout="@layout/alert_imagepreview"/>
+
+
+    <include
+        android:id="@+id/alertSuGiv"
+        layout="@layout/alert_successgiveway"/>
+
+    <include
+        android:id="@+id/alertaddChannel"
+        layout="@layout/alert_channellink"/>
+
+    <include
+        android:id="@+id/alertError"
+        layout="@layout/alert_error"/>
+
+    <include
+        android:id="@+id/alertverifyInfo"
+        layout="@layout/alert_verifyinfo"/>
+
+
+
+    <RelativeLayout
+        android:id="@+id/trigger_qrcode"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <com.budiyev.android.codescanner.CodeScannerView
+                android:id="@+id/scanner_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:autoFocusButtonColor="@android:color/white"
+                app:autoFocusButtonVisible="true"
+                app:flashButtonColor="@android:color/white"
+                app:flashButtonVisible="true"
+                app:frameColor="@android:color/white"
+                app:frameCornersSize="50dp"
+                app:frameCornersRadius="0dp"
+                app:frameAspectRatioWidth="1"
+                app:frameAspectRatioHeight="1"
+                app:frameSize="0.75"
+                app:frameThickness="2dp"
+                app:frameVerticalBias="0.5"
+                app:maskColor="#A7000000"/>
+
+        </FrameLayout>
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="65dp"
+            android:layout_alignParentBottom="true">
+
+            <ProgressBar
+                android:id="@+id/progress_circular"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:visibility="gone"
+                android:layout_gravity="center"
+                android:indeterminateTint="@color/color13"/>
+
+            <TextView
+                android:id="@+id/qr_scan_txt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/white"
+                android:gravity="center"
+                android:layout_marginTop="20dp"
+                android:fontFamily="@font/arial"
+                android:layout_gravity="center"
+                android:text="Scan the QR code to\nparticipate in the giveaway."/>
+
+            <TextView
+                android:id="@+id/qr_scan_cancel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#9CFFFFFF"
+                android:gravity="center"
+                android:padding="5dp"
+                android:layout_marginTop="30dp"
+                android:fontFamily="@font/arial"
+                android:layout_gravity="center"
+                android:text="Cancel"/>
+
+        </LinearLayout>
+
+    </RelativeLayout>
+
+
+    <LinearLayout
+        android:id="@+id/layout_loading"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:background="#AD000000">
+
+        <ProgressBar
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center"
+            android:indeterminateTint="@color/white"
+            android:minWidth="25dp"
+            android:layout_marginRight="10dp"
+            android:minHeight="25dp"
+            android:layout_marginTop="30dp"
+            android:visibility="visible" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#FFFFFF"
+            android:gravity="center"
+            android:padding="5dp"
+            android:textSize="14sp"
+            android:layout_marginTop="10dp"
+            android:fontFamily="@font/arial"
+            android:layout_gravity="center"
+            android:text="Giveaway creating..."/>
+
+    </LinearLayout>
+
+
+</RelativeLayout>

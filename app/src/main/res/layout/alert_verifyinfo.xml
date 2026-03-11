@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<eightbitlab.com.blurview.BlurView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/alert_verify"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:visibility="gone"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:blurOverlayColor="#540D0D0D">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#F0F0F0">
+
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:src="@drawable/verifyinfo"
+            android:layout_marginTop="30dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:gravity="center"
+            android:paddingRight="20dp"
+            android:paddingLeft="20dp"
+            android:orientation="vertical"
+            android:background="@color/black">
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                android:layout_marginBottom="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="How to verify Post?"
+                    android:layout_gravity="left"
+                    android:fontFamily="@font/digb"
+                    android:textSize="20sp"
+                    android:gravity="left"
+                    android:textColor="@color/white" />
+
+
+            </RelativeLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height=".5dp"
+                android:layout_marginBottom="10dp"
+                android:background="#D1D1D1"/>
+
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="left"
+                android:layout_marginTop="5dp"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ankatinregular"
+                    android:layout_centerVertical="true"
+                    android:text="➢"
+                    android:layout_marginRight="5dp"
+                    android:textColor="@color/white"
+                    android:gravity="left"
+                    android:layout_gravity="left"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ankatinregular"
+                    android:layout_centerVertical="true"
+                    android:text="⁠Create a post/Insta reels/YouTube shorts about your giveaway"
+                    android:textColor="@color/white"
+                    android:gravity="left"
+                    android:layout_gravity="left"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="left"
+                android:layout_marginTop="5dp"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ankatinregular"
+                    android:layout_centerVertical="true"
+                    android:text="➢"
+                    android:layout_marginRight="5dp"
+                    android:textColor="@color/white"
+                    android:gravity="left"
+                    android:layout_gravity="left"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ankatinregular"
+                    android:layout_centerVertical="true"
+                    android:text="In description copy &amp; paste Hashtags from Trezzo(along with your own details)"
+                    android:textColor="@color/white"
+                    android:gravity="left"
+                    android:layout_gravity="left"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="left"
+                android:layout_marginTop="5dp"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ankatinregular"
+                    android:layout_centerVertical="true"
+                    android:text="➢"
+                    android:layout_marginRight="5dp"
+                    android:textColor="@color/white"
+                    android:gravity="left"
+                    android:layout_gravity="left"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ankatinregular"
+                    android:layout_centerVertical="true"
+                    android:text="Once posted copy that  'post link' from Insta/YouTube"
+                    android:textColor="@color/white"
+                    android:gravity="left"
+                    android:layout_gravity="left"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="left"
+                android:layout_marginBottom="20dp"
+                android:layout_marginTop="5dp"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ankatinregular"
+                    android:layout_centerVertical="true"
+                    android:text="➢"
+                    android:layout_marginRight="5dp"
+                    android:textColor="@color/white"
+                    android:gravity="left"
+                    android:layout_gravity="left"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ankatinregular"
+                    android:layout_centerVertical="true"
+                    android:text="Add post link on Trezzo and verify"
+                    android:textColor="@color/white"
+                    android:gravity="left"
+                    android:layout_gravity="left"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+
+            <RelativeLayout
+                android:id="@+id/alert_verify_close"
+                android:layout_width="match_parent"
+                android:layout_height="45dp"
+                android:layout_marginBottom="20dp"
+                android:layout_centerInParent="true"
+                android:gravity="center"
+                android:background="@drawable/corner_button">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:fontFamily="@font/anksemibold"
+                    android:gravity="center"
+                    android:layout_centerVertical="true"
+                    android:layout_marginLeft="5dp"
+                    android:text="Okay"
+                    android:textColor="#fff"
+                    android:textSize="15dp"></TextView>
+
+            </RelativeLayout>
+        </LinearLayout>
+
+
+    </RelativeLayout>
+</eightbitlab.com.blurview.BlurView>
