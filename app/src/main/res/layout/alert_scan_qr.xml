@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:card_view="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/alert_scannow"
+    android:layout_width="match_parent"
+    android:visibility="gone"
+    android:clickable="true"
+    android:layout_height="match_parent"
+    android:background="#AD000000">
+
+
+    <RelativeLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="24dp"
+        android:layout_marginRight="24dp"
+        android:layout_centerInParent="true">
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+
+            android:foreground="?android:attr/selectableItemBackground"
+            card_view:cardBackgroundColor="#ffffff"
+            card_view:cardCornerRadius="4dp"
+            card_view:cardElevation="0dp"
+            card_view:cardUseCompatPadding="false" >
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:padding="15dp">
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        android:id="@+id/instaTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_centerInParent="true"
+                        android:fontFamily="@font/trupayextrabold"
+                        android:gravity="left"
+                        android:text="Scan the QR Code\nat the Shop"
+                        android:textColor="@color/black"
+                        android:textSize="26sp" />
+
+                    <ImageButton
+                        android:id="@+id/alert_scannow_close"
+                        android:layout_width="50dp"
+                        android:layout_height="50dp"
+                        android:layout_alignParentRight="true"
+                        android:src="@drawable/com_facebook_close"
+                        android:background="@android:color/transparent"
+                        android:layout_gravity="right" />
+
+                </RelativeLayout>
+
+
+
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="10dp"
+                    android:orientation="horizontal">
+
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="➢"
+                        android:gravity="left"
+                        android:lineSpacingExtra="1dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textSize="14sp"
+                        android:layout_marginRight="5dp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="To join, please scan any UPI QR code available at this shop."
+                        android:gravity="left"
+                        android:lineSpacingExtra="1dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textSize="14sp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+                </LinearLayout>
+
+
+
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:orientation="horizontal">
+
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="➢"
+                        android:gravity="left"
+                        android:lineSpacingExtra="1dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textSize="14sp"
+                        android:layout_marginRight="5dp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Scanning is not for payment — it’s only to join the giveaway"
+                        android:gravity="left"
+                        android:lineSpacingExtra="1dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textSize="14sp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:orientation="horizontal">
+
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="➢"
+                        android:gravity="left"
+                        android:lineSpacingExtra="1dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textSize="14sp"
+                        android:layout_marginRight="5dp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="You get one free entry per day without scanning, and you’ve already used it today. Scan to continue, or comeback tomorrow"
+                        android:gravity="left"
+                        android:lineSpacingExtra="1dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textSize="14sp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+                </LinearLayout>
+
+
+
+                <RelativeLayout
+                    android:id="@+id/alert_scannow_btn"
+                    android:layout_width="match_parent"
+                    android:layout_height="45dp"
+                    android:layout_marginTop="15dp"
+                    android:layout_marginBottom="5dp"
+                    android:visibility="visible"
+                    android:background="@drawable/insta_btn"
+                    android:backgroundTint="@color/themeblack2">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Scan Now"
+                        android:fontFamily="@font/trupaysemibold"
+                        android:textSize="16sp"
+                        android:layout_centerInParent="true"
+                        android:layout_marginLeft="10dp"
+                        android:textColor="@color/white" />
+                </RelativeLayout>
+
+
+
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+
+    </RelativeLayout>
+</RelativeLayout>

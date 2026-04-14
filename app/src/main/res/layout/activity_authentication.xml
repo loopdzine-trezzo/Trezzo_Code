@@ -82,7 +82,7 @@
                 style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
                 app:boxBackgroundColor="#F2F2F7"
                 android:layout_marginTop="30dp"
-                android:visibility="visible"
+                android:visibility="gone"
                 app:hintTextColor="@color/editcolor1"
                 android:textColorHint="@color/editcolor2"
                 android:hint="Enter Email Id">
@@ -94,7 +94,7 @@
                     android:layout_height="55dp"
                     android:inputType="text"
                     android:gravity="left"
-                    android:text="joinedtest4@gmail.com"
+                    android:text="devendrapal2633@gmail.com"
                     android:textSize="16sp"
                     android:fontFamily="@font/trupaymedium"
                     android:textColor="@color/themeblack2"
@@ -121,7 +121,7 @@
                 android:id="@+id/btn_googlesignin"
                 android:layout_width="match_parent"
                 android:layout_height="55dp"
-                android:layout_marginTop="30dp"
+                android:layout_marginTop="20dp"
                 android:gravity="center"
                 android:background="@drawable/corner_button"
                 android:backgroundTint="@color/themeblack"
@@ -144,6 +144,8 @@
                     android:textColor="@color/white" />
             </LinearLayout>
 
+
+
             <LinearLayout
                 android:id="@+id/btn_phonesignin"
                 android:layout_width="match_parent"
@@ -165,6 +167,33 @@
                     android:textColor="@color/white" />
             </LinearLayout>
 
+            <LinearLayout
+                android:id="@+id/btn_shortcut"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:layout_marginTop="15dp"
+                android:gravity="center"
+                android:background="@drawable/corner_button_shortcut"
+                android:backgroundTint="#1DA480"
+                android:orientation="horizontal"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    app:tint="#FFFFFF"
+                    android:src="@drawable/outline_qr_code_scanner_24"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Merchant Shortcut"
+                    android:textSize="18sp"
+                    android:fontFamily="@font/ankmedium"
+                    android:layout_marginLeft="10dp"
+                    android:textColor="@color/white" />
+            </LinearLayout>
 
 
         </LinearLayout>

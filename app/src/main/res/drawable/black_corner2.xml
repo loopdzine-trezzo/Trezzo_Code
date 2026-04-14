@@ -2,8 +2,8 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
 
     <corners android:radius="100dp"/>
-   <solid android:color="#29FDD835"/>
-    <stroke android:color="#FDD835"
+   <solid android:color="#1DFFA000"/>
+    <stroke android:color="#FFA000"
         android:width=".5dp"/>
 
 </shape>

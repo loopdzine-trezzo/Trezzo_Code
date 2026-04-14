@@ -2,6 +2,7 @@ package com.trezzo.giveaway.views.activity.detailpage;
 
 import static android.content.ContentValues.TAG;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.DownloadManager;
@@ -78,6 +79,8 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.budiyev.android.codescanner.CodeScanner;
+import com.budiyev.android.codescanner.DecodeCallback;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.request.target.CustomTarget;
@@ -98,6 +101,7 @@ import com.google.mlkit.vision.text.Text;
 import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
+import com.google.zxing.Result;
 import com.leocardz.link.preview.library.LinkPreviewCallback;
 import com.leocardz.link.preview.library.SourceContent;
 import com.leocardz.link.preview.library.TextCrawler;
@@ -109,6 +113,8 @@ import com.trezzo.giveaway.adapter.AdapterParticipantOwn;
 import com.trezzo.giveaway.adapter.AdapterParticipantOwnLive;
 import com.trezzo.giveaway.adapter.AdapterRefferal;
 import com.trezzo.giveaway.controllers.APIClaimSend;
+import com.trezzo.giveaway.controllers.APIFollowRequest;
+import com.trezzo.giveaway.controllers.APIGiveawayByLink;
 import com.trezzo.giveaway.controllers.APIPdfClick;
 import com.trezzo.giveaway.controllers.APIProfile;
 import com.trezzo.giveaway.controllers.APIReferrals;
@@ -116,6 +122,7 @@ import com.trezzo.giveaway.controllers.APIRewardRequest;
 import com.trezzo.giveaway.controllers.ApiUpdateProfile;
 import com.trezzo.giveaway.helper.AESHelper;
 import com.trezzo.giveaway.helper.OnWinnerListener;
+import com.trezzo.giveaway.repository.RepoGiveawayByLink;
 import com.trezzo.giveaway.repository.RepoParticipantAll;
 import com.trezzo.giveaway.repository.RepoParticipantOwn;
 import com.trezzo.giveaway.databinding.ActivityDetailBinding;
@@ -126,7 +133,9 @@ import com.trezzo.giveaway.repository.RepoReferral;
 import com.trezzo.giveaway.views.activity.LinkPreview;
 import com.trezzo.giveaway.views.activity.MainActivity;
 import com.trezzo.giveaway.views.activity.OwnGiveaway;
+import com.trezzo.giveaway.views.activity.QRGenerator;
 import com.trezzo.giveaway.views.activity.QRScannerActivity;
+import com.trezzo.giveaway.views.activity.QRScannerActivity2;
 import com.trezzo.giveaway.views.activity.TestingActvity;
 import com.unity3d.ads.IUnityAdsInitializationListener;
 import com.unity3d.ads.IUnityAdsLoadListener;
@@ -158,6 +167,8 @@ import java.util.regex.Pattern;
 public class DetailActivity extends AppCompatActivity implements IUnityAdsInitializationListener , AdapterView.OnItemSelectedListener{
 
     ActivityDetailBinding binding;
+    SharedPreferences prefs;
+    String todayDate;
     boolean isLoading = false;
     int currentPage = 0,currentPage2 = 0,limitValue=0 ;
     ApiPartcipantAll apiPartcipantAll;
@@ -165,7 +176,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
     public CountDownTimer countDownTimer;
 
     ApiGiveawayJoin apiGiveawayJoin;
-    String getOTP,saveduserID,savedinviteCode,giveawayId,giveawayName,giveawayPdf, giveawayHint,joinedCount,uniquejoinedCount;
+    String getOTP,saveduserID,savedinviteCode,saveduserName,giveawayId,giveawayName,giveawayPdf, giveawayHint,joinedCount,uniquejoinedCount;
     AdapterParticipantOwnLive adapterLeaderBoardOwn;
     AdapterParticipantAll adapterLeaderBoard;
     Animation slideDown;
@@ -191,7 +202,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
     private  APIPdfClick apiPdfClick;
 
-    String giveawayType,channelType,winTitle;
+    String giveawayType,channelType,winTitle,creatorQRValidation;
 
     Boolean pdfOpen = false;
 
@@ -211,7 +222,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
     private static final int REQUEST_CODE_WRITE_EXTERNAL_STORAGE = 1;
     private static final int REQUEST_CODE_OPEN_DOCUMENT = 1001;
 
-    String team1Name,team2Name,team1Image,team2Image,winInviter,joinedCountSpcl;
+    String team1Name,team2Name,team1Image,team2Image,winInviter,joinedCountSpcl,userLimit;
 
     private static final String FILE_PROVIDER_AUTHORITY = "com.trezzo.giveaway.fileprovider"; //
 
@@ -225,7 +236,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
     String referValue,referValue2,referValue3,referValue4,referValue5;
     String clueValue,clueValue2,clueValue3,clueValue4,clueValue5;
 
-    String  pageTitle,pageLink, pageImage, language,createdbyID,creatorStatus,postLink,qrClicked;
+    String  pageTitle,pageLink, pageImage, language,createdbyID,creatorStatus,postLink,qrClicked,qrClickedShop,conditions,distanceKm,latitude,longitude,accessDate;
 
     boolean checkClue = false;
 
@@ -254,7 +265,18 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
     private int[] androidColors;
     private Random random;
 
+    String conditionPoint1,conditionPoint2,conditionPoint3,conditionPoint4,conditionPoint5,visitorLimit,visitorJoined;   // "shop" or "shops"
+
+
     Spinner spin;
+
+    private CodeScanner mCodeScanner;
+
+    String accessVisitorCreator ="0";
+
+    private ActivityResultLauncher<String> cameraPermissionLauncher;
+
+    private ActivityResultLauncher<String> cameraPermissionLauncher2;
 
     private BroadcastReceiver onDownloadComplete = new BroadcastReceiver() {
         @Override
@@ -502,21 +524,24 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 //        });
 
 
+
         textCrawler = new TextCrawler();
 
         // ********* SHARED PREFERENCE *********
         SharedPreferences sharedPref = getApplicationContext().getSharedPreferences("saveUserId", Context.MODE_PRIVATE);
         saveduserID = sharedPref.getString("userid", "");
         savedinviteCode = sharedPref.getString("inviteCode", "");
+        saveduserName = sharedPref.getString("userName", "");
 
 
 
         SharedPreferences sharedAds = getApplicationContext().getSharedPreferences("adsDecider", Context.MODE_PRIVATE);
 
         //   adsChooser  = sharedAds.getString("adsdecide", "");
-      // adsChooser  = sharedAds.getString("adsdecide", "");
 
-      adsChooser  = "1";
+       adsChooser  = sharedAds.getString("adsdecide", "");
+
+        //adsChooser  = "1";
 
         //UNITY ADS
 
@@ -598,8 +623,6 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 }
 
 
-
-
             }
         });
 
@@ -642,6 +665,125 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
         creatorWinAmount = intent.getStringExtra("creatorWinAmount");
         joinedCountSpcl = intent.getStringExtra("joinedCountSpcl");
         qrClicked = intent.getStringExtra("qrClick");
+        userLimit = intent.getStringExtra("userLimit");
+        conditions = intent.getStringExtra("conditions");
+        distanceKm = intent.getStringExtra("distanceKm");
+        latitude = intent.getStringExtra("latitude");
+        longitude = intent.getStringExtra("longitude");
+        accessDate = intent.getStringExtra("accessDate");
+        qrClickedShop = intent.getStringExtra("qrClicked");
+        accessVisitorCreator = intent.getStringExtra("accessVisitor");
+        visitorLimit = intent.getStringExtra("visitor_limit");
+        visitorJoined = intent.getStringExtra("visitor_joined");
+
+        if (accessVisitorCreator != null && !accessVisitorCreator.isEmpty()) {
+            accessVisitorCreator = accessVisitorCreator;
+        }else{
+            accessVisitorCreator = "0";
+        }
+
+        if("20".equals(giveawayType)){
+
+            String[] parts = conditions.split("@");
+
+            String getLength = String.valueOf(parts.length);
+
+            if (parts.length ==1) {
+                conditionPoint1 = parts[0];   // "shop" or "shops"
+            }else  if (parts.length ==2) {
+                conditionPoint1 = parts[0];   // "shop" or "shops"
+                conditionPoint2 = parts[1];
+            }else  if (parts.length ==3) {
+                conditionPoint1 = parts[0];   // "shop" or "shops"
+                conditionPoint2 = parts[1];
+                conditionPoint3 = parts[2];
+            }else  if (parts.length ==4) {
+                conditionPoint1 = parts[0];   // "shop" or "shops"
+                conditionPoint2 = parts[1];
+                conditionPoint3 = parts[2];
+                conditionPoint4 = parts[3];
+
+            }else  if (parts.length ==5) {
+                conditionPoint1 = parts[0];   // "shop" or "shops"
+                conditionPoint2 = parts[1];
+                conditionPoint3 = parts[2];
+                conditionPoint4 = parts[3];
+                conditionPoint5 = parts[4];
+            }else{
+
+            }
+
+//        String conditionPoint1 = parts[0];   // "shop" or "shops"
+//        String conditionPoint2 = parts[1];
+//        String conditionPoint3 = parts[2];
+//        String conditionPoint4 = parts[3];
+//        String conditionPoint5 = parts[4];
+
+            binding.conditionTxt1.setText(conditionPoint1);
+
+            binding.sponDstnc.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    double latitudeGm = Double.parseDouble(latitude);
+                    double longitudeGm = Double.parseDouble(longitude);
+
+                    String uri = "geo:" + latitudeGm + "," + longitudeGm + "?q=" + latitudeGm + "," + longitudeGm;
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
+
+                    intent.setPackage("com.google.android.apps.maps"); // opens Google Maps app
+                    startActivity(intent);
+                }
+            });
+
+            if(conditionPoint2==null||conditionPoint2.isEmpty()){
+                binding.showCondition2.setVisibility(View.GONE);
+            }else{
+                binding.conditionTxt2.setText(conditionPoint2);
+                binding.showCondition2.setVisibility(View.VISIBLE);
+            }
+
+            if(conditionPoint3==null||conditionPoint3.isEmpty()){
+                binding.showCondition3.setVisibility(View.GONE);
+            }else{
+                binding.conditionTxt3.setText(conditionPoint3);
+                binding.showCondition3.setVisibility(View.VISIBLE);
+
+            }
+
+            if(conditionPoint4==null||conditionPoint4.isEmpty()){
+                binding.showCondition4.setVisibility(View.GONE);
+            }else{
+                binding.conditionTxt4.setText(conditionPoint3);
+                binding.showCondition4.setVisibility(View.VISIBLE);
+
+            }
+
+            if(conditionPoint5==null||conditionPoint5.isEmpty()){
+                binding.showCondition5.setVisibility(View.GONE);
+            }else{
+                binding.conditionTxt5.setText(conditionPoint5);
+                binding.showCondition5.setVisibility(View.VISIBLE);
+
+            }
+
+        }else{
+
+            binding.sponDstnc.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    double latitudeGm = Double.parseDouble(latitude);
+                    double longitudeGm = Double.parseDouble(longitude);
+
+                    String uri = "geo:" + latitudeGm + "," + longitudeGm + "?q=" + latitudeGm + "," + longitudeGm;
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
+
+                    intent.setPackage("com.google.android.apps.maps"); // opens Google Maps app
+                    startActivity(intent);
+                }
+            });
+        }
+
+
 
         if(giveawayType.equals("15")){
             callCreatedProfile(createdbyID);
@@ -653,20 +795,62 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
             }
         }
 
+        if(giveawayType.equals("20")){
+            callCreatedProfile(createdbyID);
+            binding.conditionsLayout.setVisibility(View.VISIBLE);
+
+            binding.giveawayTc.setVisibility(View.VISIBLE);
+
+            binding.twentyOr.setVisibility(View.VISIBLE);
+            binding.twentyCount.setVisibility(View.VISIBLE);
+            binding.progressVisitor.setVisibility(View.VISIBLE);
+
+
+        }
+
         if(giveawayType.equals("16")){
             callCreatedProfile(createdbyID);
 
-            if(creatorStatus.equals("2")){
+            if(creatorStatus.equals("0")){
 
                 binding.creatorStatus.setText("Check");
                 binding.giveawaytimer.setVisibility(View.GONE);
                 binding.progressHolder.setVisibility(View.VISIBLE);
 
 
-                double getCount = Double.parseDouble(contestTypeNine);
+                double getCount = Double.parseDouble(userLimit);
                 String getTotalCount = formatNumberIndia2(getCount);
 
-                int count = Integer.parseInt(contestTypeNine);
+                int count = Integer.parseInt(userLimit);
+
+                binding.joinedUser.setText(uniquejoinedCount+" filled");
+                binding.joinedUserFill.setText(getTotalCount);
+
+                binding.progressBar2.setMax(count);
+                binding.progressBar2.setProgress(Integer.parseInt(uniquejoinedCount));
+                binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
+
+
+            }else{
+                binding.creatorStatus.setText("Un-Verified");
+            }
+        }
+
+
+        if(giveawayType.equals("17")){
+            callCreatedProfile(createdbyID);
+
+            if(creatorStatus.equals("0")){
+
+                binding.creatorStatus.setText("Check");
+                binding.giveawaytimer.setVisibility(View.GONE);
+                binding.progressHolder.setVisibility(View.VISIBLE);
+
+
+                double getCount = Double.parseDouble(userLimit);
+                String getTotalCount = formatNumberIndia2(getCount);
+
+                int count = Integer.parseInt(userLimit);
 
                 binding.joinedUser.setText(uniquejoinedCount+" filled");
                 binding.joinedUserFill.setText(getTotalCount);
@@ -681,7 +865,6 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 binding.creatorStatus.setText("Un-Verified");
             }
         }
-
 
 
         if(giveawayType.equals("18")){
@@ -696,39 +879,10 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 binding.progressHolder.setVisibility(View.VISIBLE);
 
 
-                double getCount = Double.parseDouble(contestTypeNine);
+                double getCount = Double.parseDouble(userLimit);
                 String getTotalCount = formatNumberIndia2(getCount);
 
-                int count = Integer.parseInt(contestTypeNine);
-
-                binding.joinedUser.setText(uniquejoinedCount+" filled");
-                binding.joinedUserFill.setText(getTotalCount);
-
-                binding.progressBar2.setMax(count);
-                binding.progressBar2.setProgress(Integer.parseInt(uniquejoinedCount));
-                binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
-
-
-
-            }else{
-                binding.creatorStatus.setText("Un-Verified");
-            }
-        }else  if(giveawayType.equals("17")){
-            callCreatedProfile(createdbyID);
-            binding.giveawaytimer.setVisibility(View.GONE);
-            if(creatorStatus.equals("1")){
-                binding.creatorStatus.setText("Verified");
-            }else if(creatorStatus.equals("2")){
-
-                binding.creatorStatus.setText("Check");
-                binding.giveawaytimer.setVisibility(View.GONE);
-                binding.progressHolder.setVisibility(View.VISIBLE);
-
-
-                double getCount = Double.parseDouble(contestTypeNine);
-                String getTotalCount = formatNumberIndia2(getCount);
-
-                int count = Integer.parseInt(contestTypeNine);
+                int count = Integer.parseInt(userLimit);
 
                 binding.joinedUser.setText(uniquejoinedCount+" filled");
                 binding.joinedUserFill.setText(getTotalCount);
@@ -743,6 +897,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 binding.creatorStatus.setText("Un-Verified");
             }
         }
+
 
 
         if (postLink == null || postLink.isEmpty()) {
@@ -888,7 +1043,13 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
         binding.joinedspclGiveaway.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                binding.alertspclgiveaway.spclgiveaway.setVisibility(View.VISIBLE);
+                if(giveawayType.equals("18") ){
+                    binding.alertspclgiveaway.spclgiveaway.setVisibility(View.VISIBLE);
+
+                }else{
+                    showErrorMessage("Unique individual users joined in this giveaway");
+                }
+
             }
         });
 
@@ -1261,9 +1422,10 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
             binding.uptoClick.setVisibility(View.GONE);
 
         }else if(giveawayType.equals("15")){
-
+            binding.giveawaytimer.setVisibility(View.VISIBLE);
             binding.bannerimg.setVisibility(View.GONE);
             binding.userProfile.setVisibility(View.VISIBLE);
+            binding.sponLink.setVisibility(View.VISIBLE);
 
             binding.countTimer.setVisibility(View.VISIBLE);
             binding.txtDate.setVisibility(View.VISIBLE);
@@ -1282,7 +1444,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                         getApplicationContext(),
                         R.drawable.cardback_yt
                 );
-              //  binding.framebackground.setBackground(drawable);
+                //  binding.framebackground.setBackground(drawable);
 
                 binding.sponLink.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0000")));
 
@@ -1348,11 +1510,16 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
                 }else{
 
+                    if(winTitle== null || winTitle.isEmpty()){
+                        binding.giveawayTitle.setText("Subscribe & Win ₹" + contestTypeNine);
+                        binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    }else{
+                       binding.giveawayTitle.setText("Win " + winTitle);
+                        binding.giveawayDesc.setText("Rewards Worth ₹"+contestTypeNine);
+
+                    }
 
 
-
-                    binding.giveawayTitle.setText("Follow & Win " + winTitle);
-                    binding.giveawayDesc.setText("Win Rewards Worth ₹"+contestTypeNine);
 
                     binding.sponTypeInfo.setVisibility(View.VISIBLE);
 
@@ -1388,7 +1555,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                         getApplicationContext(),
                         R.drawable.cardback_ins
                 );
-              //  binding.framebackground.setBackground(drawable);
+                //  binding.framebackground.setBackground(drawable);
 
 //                binding.giveawayTitle.setText("Predict & Win \n"+winTitle);
 //                binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
@@ -1441,8 +1608,14 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                         binding.sponSubTitle.setTextColor(color);
                     }
 
-                    binding.giveawayTitle.setText("Follow & Win " + winTitle);
-                    binding.giveawayDesc.setText("Win Rewards Worth ₹"+contestTypeNine);
+                    if(winTitle== null || winTitle.isEmpty()){
+                        binding.giveawayTitle.setText("Follow & Win ₹" + contestTypeNine);
+                        binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    }else{
+                        binding.giveawayTitle.setText("Win " + winTitle);
+                        binding.giveawayDesc.setText("Rewards Worth ₹"+contestTypeNine);
+
+                    }
 
                     binding.sponTypeInfo.setVisibility(View.VISIBLE);
 
@@ -1521,6 +1694,9 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
         }else if(giveawayType.equals("16")){
 
+            binding.sponLink.setVisibility(View.VISIBLE);
+            binding.giveawaytimer.setVisibility(View.GONE);
+
             binding.bannerimg.setVisibility(View.GONE);
             binding.userProfile.setVisibility(View.VISIBLE);
 
@@ -1589,19 +1765,30 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 //
 //                    int color = ContextCompat.getColor(this, R.color.greencolor);
 //                    binding.sponSubTitle.setTextColor(color);
+                    if(winTitle== null || winTitle.isEmpty()){
+                        binding.giveawayTitle.setText("Subscribe & Win " + contestTypeNine);
+                        binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    }else{
+                        binding.giveawayTitle.setText("Win " + winTitle);
+                        binding.giveawayDesc.setText("Rewards Worth ₹"+contestTypeNine);
+                    }
 
-                    binding.giveawayTitle.setText("Subscribe & Win ₹" + winTitle);
-                    binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
+
 
                     binding.sponTypeInfo.setVisibility(View.GONE);
 
                     binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#019B53")));
 
-                }else if(creatorStatus.equals("2")){
+                }else if(creatorStatus.equals("0")){
 
 
-                    binding.giveawayTitle.setText("Follow & Win " + winTitle);
-                    binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    if(winTitle== null || winTitle.isEmpty()){
+                        binding.giveawayTitle.setText("Subscribe & Win " + contestTypeNine);
+                        binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    }else{
+                        binding.giveawayTitle.setText("Win " + winTitle);
+                        binding.giveawayDesc.setText("Rewards Worth ₹"+contestTypeNine);
+                    }
 
                     binding.sponTypeInfo.setVisibility(View.VISIBLE);
 
@@ -1610,8 +1797,8 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
 
 
-                    binding.giveawayTitle.setText("Follow & Win " + winTitle);
-                    binding.giveawayDesc.setText("Win Rewards Worth ₹"+contestTypeNine);
+                    binding.giveawayTitle.setText("Subscribe & Win " + winTitle);
+                    binding.giveawayDesc.setText("Rewards Worth ₹"+contestTypeNine);
 
                     binding.sponTypeInfo.setVisibility(View.VISIBLE);
 
@@ -1633,12 +1820,12 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 int randomAndroidColor = androidColors[randomIndex];
                 String colorCode = String.format("#%06x", randomAndroidColor);
 
-//                binding.progressHolder.setVisibility(View.GONE);
-//                binding.progressBar2.setProgress(Integer.parseInt(joinedCount));
-//                binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
-//                binding.joinedUser.setText(joinedCount+" filled");
-//                binding.joinedUserFill.setText("5,000");
-//                binding.progressBar2.setMax(5000);
+                binding.progressHolder.setVisibility(View.VISIBLE);
+                binding.progressBar2.setProgress(Integer.parseInt(uniquejoinedCount));
+                binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
+                binding.joinedUser.setText(uniquejoinedCount+" filled");
+                binding.joinedUserFill.setText(userLimit);
+                binding.progressBar2.setMax(Integer.parseInt(userLimit));
 
             }else if(channelType.equals("2")){
 
@@ -1664,8 +1851,13 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                     int color = ContextCompat.getColor(this, R.color.bluecolor);
                     binding.sponSubTitle.setTextColor(color);
 
-                    binding.giveawayTitle.setText("Follow & Win ₹" + winTitle);
-                    binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
+                    if(winTitle== null || winTitle.isEmpty()){
+                        binding.giveawayTitle.setText("Follow & Win " + contestTypeNine);
+                        binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    }else{
+                        binding.giveawayTitle.setText("Win " + winTitle);
+                        binding.giveawayDesc.setText("Rewards Worth ₹"+contestTypeNine);
+                    }
 
                     binding.sponTypeInfo.setVisibility(View.VISIBLE);
                     binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#019B53")));
@@ -1699,9 +1891,13 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                         int color = ContextCompat.getColor(this, R.color.themeblack);
                         binding.sponSubTitle.setTextColor(color);
                     }
-
-                    binding.giveawayTitle.setText("Follow & Win " + winTitle);
-                    binding.giveawayDesc.setText("Win Rewards Worth ₹"+contestTypeNine);
+                    if(winTitle== null || winTitle.isEmpty()){
+                        binding.giveawayTitle.setText("Follow & Win " + contestTypeNine);
+                        binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    }else{
+                        binding.giveawayTitle.setText("Win " + winTitle);
+                        binding.giveawayDesc.setText("Rewards Worth ₹"+contestTypeNine);
+                    }
 
                     binding.sponTypeInfo.setVisibility(View.VISIBLE);
 
@@ -1725,12 +1921,12 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 int randomAndroidColor = androidColors[randomIndex];
                 String colorCode = String.format("#%06x", randomAndroidColor);
 
-//                binding.progressHolder.setVisibility(View.GONE);
-//                binding.progressBar2.setProgress(Integer.parseInt(joinedCount));
-//                binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
-//                binding.joinedUser.setText(joinedCount+" filled");
-//                binding.joinedUserFill.setText("2,500");
-//                binding.progressBar2.setMax(2500);
+                binding.progressHolder.setVisibility(View.VISIBLE);
+                binding.progressBar2.setProgress(Integer.parseInt(uniquejoinedCount));
+                binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
+                binding.joinedUser.setText(uniquejoinedCount+" filled");
+                binding.joinedUserFill.setText(contestTypeNine);
+                binding.progressBar2.setMax(Integer.parseInt(contestTypeNine));
 
 
 
@@ -1779,26 +1975,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
 
         }else if(giveawayType.equals("17")){
-
-            binding.progressHolder.setVisibility(View.VISIBLE);
-            binding.progressBar2.setProgress(Integer.parseInt(joinedCountSpcl));
-            binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
-            binding.joinedUser.setText(joinedCountSpcl+" filled");
-            binding.joinedUserFill.setText(contestTypeNine);
-            String text = "This giveaway will be completed once "
-                    + contestTypeNine + " new users (who have NOT participated in any previous special giveaways) join.";
-
-            SpannableString spannable = new SpannableString(text);
-
-            int start = text.indexOf(contestTypeNine + " new users");
-            int end = start + (contestTypeNine + " new users").length();
-
-            spannable.setSpan(new StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-            binding.alertspclgiveaway.spclgiveawayTxt.setText(spannable);
-            binding.progressBar2.setMax(Integer.parseInt(contestTypeNine));
-
-            binding.sponLink.setVisibility(View.GONE);
+            binding.sponLink.setVisibility(View.VISIBLE);
             binding.bannerimg.setVisibility(View.GONE);
             binding.userProfile.setVisibility(View.VISIBLE);
 
@@ -1811,20 +1988,6 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                     .placeholder(R.drawable.prize10) // shown while loading
                     .load(R.drawable.prize10)
                     .into(binding.giveawayImg);
-
-            if(creatorStatus.equals("1")){
-                binding.spclInfo.setVisibility(View.VISIBLE);
-                binding.spclupdateStatus.setVisibility(View.VISIBLE);
-                binding.spclstatusTxt.setText("SPECIAL");
-                binding.spclstatusBack.setBackgroundResource(R.drawable.special_btn);
-            }else{
-                binding.spclInfo.setVisibility(View.VISIBLE);
-                binding.spclupdateStatus.setVisibility(View.GONE);
-//                binding.spclstatusTxt.setText("REGULAR");
-//                binding.spclstatusTxt.setTextColor(Color.parseColor("#FFFFFF"));
-//                binding.spclstatusBack.setBackgroundResource(R.drawable.regular_btn);
-
-            }
 
             if(channelType.equals("1")){
 
@@ -1842,37 +2005,42 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
 
                 //    binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
-                binding.uptoClick.setText("(Upto 4 Predictions)");
+                binding.uptoClick.setText("(Upto 5 Predictions)");
 
                 binding.sponsorsection.setVisibility(View.VISIBLE);
                 binding.sponTitle.setText(giveawayName);
 
                 if(isFirstTime.equals("1")){
-
-                    binding.sponSubTitle.setText("Trezzo Guaranteed");
+                    binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Guaranteed");
                     int color = ContextCompat.getColor(this, R.color.greencolor);
                     binding.sponSubTitle.setTextColor(color);
-                    binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#006BCD")));
-                }else{
+                    binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#019B53")));
 
+                }else{
 
                     if(creatorStatus.equals("1")){
 
-                        binding.sponSubTitle.setText("Trezzo Guaranteed");
+                        binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Guaranteed");
                         int color = ContextCompat.getColor(this, R.color.greencolor);
-
+                        binding.sponSubTitle.setTextColor(color);
                         binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#019B53")));
 
 
+                    }if(creatorStatus.equals("0")){
+
+                        binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Guaranteed");
+                        int color = ContextCompat.getColor(this, R.color.greencolor);
+                        binding.sponSubTitle.setTextColor(color);
+                        binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#019B53")));
 
 
                     }else{
 
-                        binding.sponSubTitle.setText("Trezzo Guaranteed");
-                        int color = ContextCompat.getColor(this, R.color.greencolor);
-                        binding.sponSubTitle.setTextColor(color); }
+                        binding.sponSubTitle.setText("Creator Responsible");
+                        int color = ContextCompat.getColor(this, R.color.themeblack);
+                        binding.sponSubTitle.setTextColor(color);
+                    }
 
-                    binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#019B53")));
 
 
                 }
@@ -1881,15 +2049,25 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 if(creatorStatus.equals("1")){
 
 
-                    binding.giveawayTitle.setText("Use Giveaway Link & Win " + winTitle);
+//                    binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Assured");
+//
+//
+//                    int color = ContextCompat.getColor(this, R.color.greencolor);
+//                    binding.sponSubTitle.setTextColor(color);
+
+                    binding.giveawayTitle.setText("Subscribe & Win ₹" + winTitle);
+                    binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
+
+                    binding.sponTypeInfo.setVisibility(View.GONE);
+
+                    binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#019B53")));
+
+                }else if(creatorStatus.equals("0")){
+
+
+                    binding.giveawayTitle.setText("Subscribe & Win " + winTitle);
                     binding.giveawayDesc.setText("Join Now & Win Rewards");
-                    binding.sponTypeInfo.setVisibility(View.VISIBLE);
 
-                }else if(creatorStatus.equals("2")){
-
-
-                    binding.giveawayTitle.setText("Use Giveaway Link & Win " + winTitle);
-                    binding.giveawayDesc.setText("Join Now & Win Rewards");
                     binding.sponTypeInfo.setVisibility(View.VISIBLE);
 
                 }else{
@@ -1897,8 +2075,8 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
 
 
-                    binding.giveawayTitle.setText("Use Giveaway Link & Win " + winTitle);
-                    binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    binding.giveawayTitle.setText("Subscribe & Win " + winTitle);
+                    binding.giveawayDesc.setText("Rewards Worth ₹"+contestTypeNine);
 
                     binding.sponTypeInfo.setVisibility(View.VISIBLE);
 
@@ -1911,9 +2089,8 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                         .placeholder(android.R.color.transparent) // shown while loading
                         .skipMemoryCache(true)
                         .diskCacheStrategy(DiskCacheStrategy.NONE)// shown while loading
-                        .load(giveawayImage)
+                        .load(pageImage)
                         .into(binding.sponImg);
-
 
                 binding.iconText1.setVisibility(View.VISIBLE);
                 binding.iconText1.setText(giveawayName);
@@ -1921,8 +2098,12 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 int randomAndroidColor = androidColors[randomIndex];
                 String colorCode = String.format("#%06x", randomAndroidColor);
 
-
-
+//                binding.progressHolder.setVisibility(View.GONE);
+//                binding.progressBar2.setProgress(Integer.parseInt(joinedCount));
+//                binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
+//                binding.joinedUser.setText(joinedCount+" filled");
+//                binding.joinedUserFill.setText("5,000");
+//                binding.progressBar2.setMax(5000);
 
             }else if(channelType.equals("2")){
 
@@ -1944,48 +2125,50 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 binding.sponTitle.setText(giveawayName);
                 // binding.sponSubTitle.setText("Instagram");
                 if(creatorStatus.equals("1")){
-                    binding.sponSubTitle.setText("Trezzo Guaranteed");
+                    binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Guaranteed");
                     int color = ContextCompat.getColor(this, R.color.greencolor);
                     binding.sponSubTitle.setTextColor(color);
 
-                    binding.giveawayTitle.setText("Use Giveaway Link & Win " + winTitle);
-                    binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    binding.giveawayTitle.setText("Follow & Win ₹" + winTitle);
+                    binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
 
                     binding.sponTypeInfo.setVisibility(View.VISIBLE);
                     binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#019B53")));
 
-                }else if(creatorStatus.equals("2")){
+                }else if(creatorStatus.equals("0")){
 
                     if(isFirstTime.equals("1")){
-                        binding.sponSubTitle.setText("Trezzo Guaranteed");
+                        binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Guaranteed");
                         int color = ContextCompat.getColor(this, R.color.greencolor);
                         binding.sponSubTitle.setTextColor(color);
-                        binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#006BCD")));
+                        binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#019B53")));
 
                     }else{
-                        binding.sponSubTitle.setText("Trezzo Guaranteed");
-                        int color = ContextCompat.getColor(this, R.color.greencolor);
+                        binding.sponSubTitle.setText("Creator Responsible");
+                        int color = ContextCompat.getColor(this, R.color.themeblack);
                         binding.sponSubTitle.setTextColor(color);
                     }
 
-                    binding.giveawayTitle.setText("Use Giveaway Link & Win " + winTitle);
+                    binding.giveawayTitle.setText("Follow & Win " + winTitle);
                     binding.giveawayDesc.setText("Join Now & Win Rewards");
 
                     binding.sponTypeInfo.setVisibility(View.VISIBLE);
 
                 }else{
                     if(isFirstTime.equals("1")){
-                        binding.sponSubTitle.setText("Trezzo Guaranteed");
+                        binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Guaranteed");
                         int color = ContextCompat.getColor(this, R.color.greencolor);
                         binding.sponSubTitle.setTextColor(color);
+                        binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#019B53")));
+
                     }else{
-                        binding.sponSubTitle.setText("Trezzo Guaranteed");
-                        int color = ContextCompat.getColor(this, R.color.greencolor);
+                        binding.sponSubTitle.setText("Creator Responsible");
+                        int color = ContextCompat.getColor(this, R.color.themeblack);
                         binding.sponSubTitle.setTextColor(color);
                     }
 
-                    binding.giveawayTitle.setText("Use Giveaway Link & Win " + winTitle);
-                    binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    binding.giveawayTitle.setText("Follow & Win " + winTitle);
+                    binding.giveawayDesc.setText("Rewards Worth ₹"+contestTypeNine);
 
                     binding.sponTypeInfo.setVisibility(View.VISIBLE);
 
@@ -2000,7 +2183,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                         .placeholder(android.R.color.transparent) // shown while loading
                         .skipMemoryCache(true)
                         .diskCacheStrategy(DiskCacheStrategy.NONE)// shown while loading
-                        .load(giveawayImage)
+                        .load(pageImage)
                         .into(binding.sponImg);
 
                 binding.iconText1.setVisibility(View.VISIBLE);
@@ -2064,23 +2247,26 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
         }else if(giveawayType.equals("18")){
 
+            binding.sponDstnc.setVisibility(View.VISIBLE);
+            binding.txtDistance.setText("View direction");
+
             binding.progressHolder.setVisibility(View.VISIBLE);
             binding.progressBar2.setProgress(Integer.parseInt(joinedCountSpcl));
             binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
-            binding.joinedUser.setText(joinedCountSpcl+" filled");
-            binding.joinedUserFill.setText(contestTypeNine);
+           // binding.joinedUser.setText(joinedCountSpcl+" new joiners");
+            binding.joinedUserFill.setText(userLimit);
             String text = "This giveaway will be completed once "
-                    + contestTypeNine + " new users (who have NOT participated in any previous special giveaways) join.";
+                    + userLimit + " new users (who have NOT participated in any previous special giveaways) join.";
 
             SpannableString spannable = new SpannableString(text);
 
-            int start = text.indexOf(contestTypeNine + " new users");
-            int end = start + (contestTypeNine + " new users").length();
+            int start = text.indexOf(userLimit + " new users");
+            int end = start + (userLimit + " new users").length();
 
             spannable.setSpan(new StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
             binding.alertspclgiveaway.spclgiveawayTxt.setText(spannable);
-            binding.progressBar2.setMax(Integer.parseInt(contestTypeNine));
+            binding.progressBar2.setMax(Integer.parseInt(userLimit));
 
             binding.sponLink.setVisibility(View.GONE);
             binding.bannerimg.setVisibility(View.GONE);
@@ -2100,8 +2286,10 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 binding.spclInfo.setVisibility(View.VISIBLE);
                 binding.spclupdateStatus.setVisibility(View.VISIBLE);
                 binding.spclstatusTxt.setText("SPECIAL");
+                binding.joinedUser.setText(joinedCountSpcl+" new joiners");
                 binding.spclstatusBack.setBackgroundResource(R.drawable.special_btn);
             }else{
+                binding.joinedUser.setText(joinedCountSpcl+" filled");
                 binding.spclInfo.setVisibility(View.VISIBLE);
                 binding.spclupdateStatus.setVisibility(View.GONE);
 //                binding.spclstatusTxt.setText("REGULAR");
@@ -2126,7 +2314,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
 
                 //    binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
-                binding.uptoClick.setText("(Upto 4 Predictions)");
+                binding.uptoClick.setText("(Upto 5 Predictions)");
 
                 binding.sponsorsection.setVisibility(View.VISIBLE);
                 binding.sponTitle.setText(giveawayName);
@@ -2244,12 +2432,14 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                         binding.sponSubTitle.setText("Trezzo Guaranteed");
                         int color = ContextCompat.getColor(this, R.color.greencolor);
                         binding.sponSubTitle.setTextColor(color);
-                        binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#006BCD")));
+                        binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#019B53")));
 
                     }else{
                         binding.sponSubTitle.setText("Trezzo Guaranteed");
                         int color = ContextCompat.getColor(this, R.color.greencolor);
                         binding.sponSubTitle.setTextColor(color);
+                        binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#019B53")));
+
                     }
 
                     binding.giveawayTitle.setText("Scan QR & Win " + winTitle);
@@ -2262,10 +2452,14 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                         binding.sponSubTitle.setText("Trezzo Guaranteed");
                         int color = ContextCompat.getColor(this, R.color.greencolor);
                         binding.sponSubTitle.setTextColor(color);
+                        binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#019B53")));
+
                     }else{
                         binding.sponSubTitle.setText("Trezzo Guaranteed");
                         int color = ContextCompat.getColor(this, R.color.greencolor);
                         binding.sponSubTitle.setTextColor(color);
+                        binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#019B53")));
+
                     }
 
                     binding.giveawayTitle.setText("Scan QR & Win " + winTitle);
@@ -2346,12 +2540,124 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
 
 
+        }else if(giveawayType.equals("20")){
+
+            binding.giveawaytimer.setVisibility(View.GONE);
+            binding.visitorInfo.setVisibility(View.VISIBLE);
+
+            binding.progressHolder.setVisibility(View.VISIBLE);
+            binding.progressBar2.setProgress(Integer.parseInt(joinedCountSpcl));
+            binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
+            binding.joinedUser.setText(joinedCountSpcl+" Customers");
+            binding.joinedUserFill.setText(userLimit);
+
+           // binding.progressVisitor.setVisibility(View.VISIBLE);
+            binding.progressVisitor.setProgress(Integer.parseInt(visitorJoined));
+            binding.progressVisitor.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#FF3D00")));
+            binding.visitorUser.setText(visitorJoined+" Visitors");
+            binding.visitorsFill.setText(visitorLimit);
+
+
+            String text = "This giveaway will be completed once "
+                    + userLimit + " new users (who have NOT participated in any previous special giveaways) join.";
+
+            SpannableString spannable = new SpannableString(text);
+
+            int start = text.indexOf(userLimit + " new users");
+            int end = start + (userLimit + " new users").length();
+
+            spannable.setSpan(new StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+            binding.alertspclgiveaway.spclgiveawayTxt.setText(spannable);
+            binding.progressBar2.setMax(Integer.parseInt(userLimit));
+            binding.progressVisitor.setMax(Integer.parseInt(visitorLimit));
+
+            binding.sponLink.setVisibility(View.GONE);
+            binding.sponDstnc.setVisibility(View.VISIBLE);
+            binding.txtDistance.setText("View direction");
+            binding.bannerimg.setVisibility(View.GONE);
+            binding.userProfile.setVisibility(View.VISIBLE);
+
+            binding.countTimer.setVisibility(View.VISIBLE);
+            binding.txtDate.setVisibility(View.VISIBLE);
+            binding.marqueeText.setText("This Locked PDF contains 'Winning Number'...\uD83D\uDD11Password & Result\uD83C\uDFC6 will be announced after total spots filled.");
+
+            Glide.with(getApplicationContext())
+                    .asGif()
+                    .placeholder(R.drawable.prize10) // shown while loading
+                    .load(R.drawable.prize10)
+                    .into(binding.giveawayImg);
+
+
+                //YOUTUBE
+                Drawable drawable = ContextCompat.getDrawable(
+                        getApplicationContext(),
+                        R.drawable.cardback_yt
+                );
+                //  binding.framebackground.setBackground(drawable);
+
+                binding.sponLink.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0000")));
+
+                //  binding.giveawayTitle.setText("Predict & Win \n"+winTitle);
+
+
+
+                //    binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
+                binding.uptoClick.setText("(Upto 5 Predictions)");
+
+                binding.sponsorsection.setVisibility(View.VISIBLE);
+                binding.sponTitle.setText(giveawayName);
+
+            binding.sponSubTitle.setText("Creator Responsible");
+            int color = ContextCompat.getColor(this, R.color.themeblack);
+            binding.sponSubTitle.setTextColor(color);
+
+
+            if(winTitle== null || winTitle.isEmpty()){
+
+                double getCount = Double.parseDouble(contestTypeNine);
+                String getTotalCount = formatNumberIndia2(getCount);
+
+                binding.giveawayTitle.setText("Visit & Win ₹" + getTotalCount);
+                binding.giveawayDesc.setText("Join Now & Win Rewards");
+                binding.sponTypeInfo.setVisibility(View.VISIBLE);
+
+            }else{
+                double getCount = Double.parseDouble(contestTypeNine);
+                String getTotalCount = formatNumberIndia2(getCount);
+
+                binding.giveawayTitle.setText("Visit & Win " + winTitle);
+                binding.giveawayDesc.setText("Rewards Worth ₹"+getTotalCount);
+                binding.sponTypeInfo.setVisibility(View.VISIBLE);
+
+            }
+
+
+                binding.btnTxt.setText("View Channel");
+
+                Glide.with(this)
+                        .asBitmap()
+                        .placeholder(android.R.color.transparent) // shown while loading
+                        .skipMemoryCache(true)
+                        .diskCacheStrategy(DiskCacheStrategy.NONE)// shown while loading
+                        .load(giveawayImage)
+                        .into(binding.sponImg);
+
+
+                binding.iconText1.setVisibility(View.VISIBLE);
+                binding.iconText1.setText(giveawayName);
+                int randomIndex = random.nextInt(androidColors.length);
+                int randomAndroidColor = androidColors[randomIndex];
+                String colorCode = String.format("#%06x", randomAndroidColor);
+
+
+
         }else{
 
             binding.bannerimg.setVisibility(View.GONE);
             // Option 2: set background from drawable
             binding.predicttype11.setVisibility(View.VISIBLE);
-          //  binding.framebackground.setBackgroundResource(R.drawable.detail3_gradient);
+            //  binding.framebackground.setBackgroundResource(R.drawable.detail3_gradient);
 
             Glide.with(getApplicationContext())
                     .asGif()
@@ -2411,15 +2717,37 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 //            }
 //        });
 
-        if(giveawayType.equals("17")){
+        if(giveawayType.equals("15")){
 
-                String key = "eNwEkCgUvBp29imvp8x6H7WsUMD4fI+q0arwaa0p+XA=";
-                try {
-                    encrypted = AESHelper.encrypt("promotion/" +giveawayId, key);
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-                binding.invitecode.setText("https://mytrezzo.com/giveaway/" +encrypted);
+            String key = "eNwEkCgUvBp29imvp8x6H7WsUMD4fI+q0arwaa0p+XA=";
+            try {
+                encrypted = AESHelper.encrypt("15/" +giveawayId, key);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+            binding.invitecode.setText("https://mytrezzo.com/giveaway/" +encrypted);
+
+
+        }else if(giveawayType.equals("16")){
+
+            String key = "eNwEkCgUvBp29imvp8x6H7WsUMD4fI+q0arwaa0p+XA=";
+            try {
+                encrypted = AESHelper.encrypt("16/" +giveawayId, key);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+            binding.invitecode.setText("https://mytrezzo.com/giveaway/" +encrypted);
+
+
+        }else if(giveawayType.equals("17")){
+
+            String key = "eNwEkCgUvBp29imvp8x6H7WsUMD4fI+q0arwaa0p+XA=";
+            try {
+                encrypted = AESHelper.encrypt("promotion/" +giveawayId, key);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+            binding.invitecode.setText("https://mytrezzo.com/giveaway/" +encrypted);
 
 
         }
@@ -2443,8 +2771,24 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 binding.invitecode.setText("https://mytrezzo.com/giveaway/" +encrypted);
             }
 
+        }else if(giveawayType.equals("20")){
+            // Get current date and time
+            String currentDateTime = new SimpleDateFormat(
+                    "dd-MM-yyyy HH:mm:ss",
+                    Locale.getDefault()
+            ).format(new Date());
+            String key = "eNwEkCgUvBp29imvp8x6H7WsUMD4fI+q0arwaa0p+XA=";
+            try {
+                encrypted = AESHelper.encrypt("creator/" +saveduserID+"/"+saveduserName+"/"+currentDateTime, key);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+            binding.invitecode.setText("https://mytrezzo.com/giveaway/" +encrypted);
+            binding.giveawayCondition.setVisibility(View.GONE);
+
         }else{
             binding.invitecode.setText("https://mytrezzo.com/giveaway/" +giveawayId);
+            binding.giveawayCondition.setVisibility(View.VISIBLE);
         }
 
         binding.btnRefer.setOnClickListener(v -> {
@@ -2457,15 +2801,32 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
             binding.btnRefer.setVisibility(View.GONE);
             binding.progressRefer.setVisibility(View.VISIBLE);
 
-            if (giveawayType.equals("17")) {
+            if(giveawayType.equals("15")||giveawayType.equals("16")) {
 
+                ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                ClipData clip = ClipData.newPlainText("copy", "https://mytrezzo.com/giveaway/" + encrypted);
+                clipboard.setPrimaryClip(clip);
 
-                    shareLink = "\uD83C\uDF81 Giveaway for *"+giveawayNameDum+"* customers ✓ now live on TrezzoApp! \uD83D\uDE80Created & promoted by "+userNameDum+" — Powered by Trezzo✨.\n\n\uD83E\uDD33 Click Link at "+giveawayNameDum+"\n" +
+                showErrorMessage("Link Copied Successfully");
+
+            }
+            else if (giveawayType.equals("17")) {
+
+                if(creatorStatus.equals("0")){
+                    shareLink = "\uD83C\uDF81 Giveaway for *"+giveawayNameDum+"* customers ✓ now live on TrezzoApp! \uD83D\uDE80Created & promoted by "+userNameDum+" — Powered by Trezzo✨.\n\n\uD83D\uDCF2 Click Link\n" +
                             "✅ Join the *FREE* giveaway\n" +
                             "\uD83C\uDFC6 *Winner Reward: "+winTitle+"*\n" +
                             "\uD83D\uDC51 *Creator Reward: ₹"+creatorWinAmount+"*\n" +
-                            "\uD83D\uDC65 Max. "+contestTypeNine+" participants allowed\n\uD83D\uDEE1\uFE0F Guaranteed rewards will be distributed by TrezzoApp.\n\nJoin Link: https://mytrezzo.com/giveaway/" + encrypted;
+                            "\uD83D\uDC65 Max. "+userLimit+" participants allowed\n\uD83D\uDEE1\uFE0F Guaranteed rewards will be distributed by TrezzoApp.\n\nJoin Link: https://mytrezzo.com/giveaway/" + encrypted;
 
+                }else{
+                    shareLink = "\uD83C\uDF81 Giveaway for *"+giveawayNameDum+"* customers ✓ now live on TrezzoApp! \uD83D\uDE80Created & promoted by "+userNameDum+" — Powered by Trezzo✨.\n\n\uD83D\uDCF2 Click Link\n" +
+                            "✅ Join the *FREE* giveaway\n" +
+                            "\uD83C\uDFC6 *Winner Reward: "+winTitle+"*\n" +
+                            "\uD83D\uDC51 *Creator Reward: ₹"+creatorWinAmount+"*\n" +
+                            "\uD83D\uDC65 Max. "+userLimit+" participants allowed\n\uD83D\uDEE1\uFE0F Guaranteed rewards will be distributed by TrezzoApp.\n\nJoin Link: https://mytrezzo.com/giveaway/" + encrypted;
+
+                }
 
 
 
@@ -2473,7 +2834,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 // Load image as Bitmap using Glide
                 Glide.with(DetailActivity.this)
                         .asBitmap()
-                        .load(giveawayImage) // <-- Your image URL string
+                        .load(pageImage) // <-- Your image URL string
                         .into(new CustomTarget<Bitmap>() {
                             @Override
                             public void onResourceReady(@NonNull Bitmap bitmap,
@@ -2512,9 +2873,10 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
                             @Override
                             public void onLoadCleared(@Nullable Drawable placeholder) {
-                                Toast.makeText(getApplicationContext(),"Fail",Toast.LENGTH_SHORT).show();
+                               // Toast.makeText(getApplicationContext(),"Fail",Toast.LENGTH_SHORT).show();
                             }
                         });
+
 
             }
             else if (giveawayType.equals("18")) {
@@ -2525,14 +2887,14 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                             "✅ Join the *FREE* giveaway\n" +
                             "\uD83C\uDFC6 *Winner Reward: "+winTitle+"*\n" +
                             "\uD83D\uDC51 *Creator Reward: ₹"+creatorWinAmount+"*\n" +
-                            "\uD83D\uDC65 Max. "+contestTypeNine+" participants allowed\n\uD83D\uDEE1\uFE0F Guaranteed rewards will be distributed by TrezzoApp.\n\nJoin Link: https://mytrezzo.com/giveaway/" + encrypted;
+                            "\uD83D\uDC65 Max. "+userLimit+" participants allowed\n\uD83D\uDEE1\uFE0F Guaranteed rewards will be distributed by TrezzoApp.\n\nJoin Link: https://mytrezzo.com/giveaway/" + encrypted;
 
                 }else{
                     shareLink = "\uD83C\uDF81 Giveaway for *"+giveawayNameDum+"* customers ✓ now live on TrezzoApp! \uD83D\uDE80Created & promoted by "+userNameDum+" — Powered by Trezzo✨.\n\n\uD83E\uDD33 Scan the QR at "+giveawayNameDum+"\n" +
                             "✅ Join the *FREE* giveaway\n" +
                             "\uD83C\uDFC6 *Winner Reward: "+winTitle+"*\n" +
                             "\uD83D\uDC51 *Creator Reward: ₹"+creatorWinAmount+"*\n" +
-                            "\uD83D\uDC65 Max. "+contestTypeNine+" participants allowed\n\uD83D\uDEE1\uFE0F Guaranteed rewards will be distributed by TrezzoApp.\n\nJoin Link: https://mytrezzo.com/giveaway/" + encrypted;
+                            "\uD83D\uDC65 Max. "+userLimit+" participants allowed\n\uD83D\uDEE1\uFE0F Guaranteed rewards will be distributed by TrezzoApp.\n\nJoin Link: https://mytrezzo.com/giveaway/" + encrypted;
 
                 }
 
@@ -2581,13 +2943,93 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
                             @Override
                             public void onLoadCleared(@Nullable Drawable placeholder) {
-                                Toast.makeText(getApplicationContext(),"Fail",Toast.LENGTH_SHORT).show();
+                              //  Toast.makeText(getApplicationContext(),"Fail",Toast.LENGTH_SHORT).show();
+                            }
+                        });
+
+            }
+
+            else if (giveawayType.equals("20")) {
+
+                if(winTitle== null || winTitle.isEmpty()){
+
+                    shareLink = "\uD83C\uDF81 *"+giveawayNameDum+"* launched a 'Visit & Win ₹"+contestTypeNine+"'  giveaway — open for customers and everyone nearby!" +
+                            "\n\n\uD83D\uDECD\uFE0F Visit at "+giveawayName+"\n" +
+                            "✅ Join the FREE giveaway\n" +
+                            "\uD83C\uDFC6 *Winner Reward: ₹"+contestTypeNine+"*\n" +
+                            "\uD83D\uDC65 Max. "+userLimit+ " Customers (or) "+visitorLimit+ " Visitors allowed.\n\n" +
+                            "- _Giveaway ends when either Customer or Visitor target is fulfilled — No need to wait for both_\n" +
+                            "- _Customer or visitor — everyone gets an equal fair chance to win. No extra advantage for anyone._\n" +
+                            "- _No purchase necessary_\n\n" +
+                            "Join Link: https://mytrezzo.com/giveaway/" + encrypted;
+
+
+                }else{
+
+                    shareLink = "\uD83C\uDF81 *"+giveawayNameDum+"* launched a 'Visit & Win "+winTitle+"' giveaway — open for customers and everyone nearby!" +
+                            "\n\n\uD83D\uDECD\uFE0F Visit at "+giveawayName+"\n" +
+                            "✅ Join the FREE giveaway\n" +
+                            "\uD83C\uDFC6 *Winner Reward: ₹"+contestTypeNine+"*\n" +
+                            "\uD83D\uDC65 Max. "+userLimit+ " Customers (or) "+visitorLimit+ " Visitors allowed.\n\n" +
+                            "- _Giveaway ends when either Customer or Visitor target is fulfilled — No need to wait for both_\n" +
+                            "- _Customer or visitor — everyone gets an equal fair chance to win. No extra advantage for anyone._\n" +
+                            "- _No purchase necessary_\n\n" +
+                            "Join Link: https://mytrezzo.com/giveaway/" + encrypted;
+
+                }
+
+
+
+                // Load image as Bitmap using Glide
+                Glide.with(DetailActivity.this)
+                        .asBitmap()
+                        .load(giveawayImage) // <-- Your image URL string
+                        .into(new CustomTarget<Bitmap>() {
+                            @Override
+                            public void onResourceReady(@NonNull Bitmap bitmap,
+                                                        @Nullable Transition<? super Bitmap> transition) {
+
+                                try {
+                                    // Save bitmap to cache
+                                    File cachePath = new File(getCacheDir(), "images");
+                                    cachePath.mkdirs();
+
+                                    File file = new File(cachePath, "share.png");
+                                    FileOutputStream stream = new FileOutputStream(file);
+                                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
+                                    stream.close();
+
+                                    // Get URI using FileProvider
+                                    Uri contentUri = FileProvider.getUriForFile(
+                                            DetailActivity.this,
+                                            getPackageName() + ".fileprovider",
+                                            file
+                                    );
+
+                                    // Create share intent
+                                    Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                                    shareIntent.setType("image/*");
+                                    shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
+                                    shareIntent.putExtra(Intent.EXTRA_TEXT, shareLink);
+                                    shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+                                    startActivity(Intent.createChooser(shareIntent, "Share via"));
+
+                                } catch (Exception e) {
+                                    e.printStackTrace();
+                                }
+                            }
+
+                            @Override
+                            public void onLoadCleared(@Nullable Drawable placeholder) {
+                                //  Toast.makeText(getApplicationContext(),"Fail",Toast.LENGTH_SHORT).show();
                             }
                         });
 
             } else {
+
                 ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                ClipData clip = ClipData.newPlainText("copy", "https://mytrezzo.com/giveaway/" +giveawayId);
+                ClipData clip = ClipData.newPlainText("copy", "https://mytrezzo.com/giveaway/" + giveawayId);
                 clipboard.setPrimaryClip(clip);
 
                 showErrorMessage("Link Copied Successfully");
@@ -2610,6 +3052,14 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 startActivity(intent);
             }
         });
+
+        binding.alerttrezz.alertTrezzClick.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                binding.alerttrezz.alertTrezzLay.setVisibility(View.GONE);
+            }
+        });
+
 
 
         binding.sponTypeInfoClick.setOnClickListener(new View.OnClickListener() {
@@ -2701,6 +3151,73 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                     // Radio button is checked
                     binding.alertcreatorInfo.creatorLayout.setVisibility(View.GONE);
                     creatorRewards = "1";
+
+                    if("15".equals(giveawayType)){
+
+                        CallPrediction15();
+
+                    }else if("16".equals(giveawayType)){
+
+                        CallPrediction16();
+
+                    }else if("17".equals(giveawayType)){
+
+                        CallPrediction17();
+
+                    } else if("20".equals(giveawayType)){
+                        // double getCount = Double.parseDouble(contestTypeNine);
+                        String getTotalCount = userLimit;
+
+                        SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+                        String languageName = sharedLanguage.getString("languageName", "");
+                        String languageID = sharedLanguage.getString("languagePosition", "");
+
+
+                        boolean isMatch = false;
+
+                        for (String v1 : language.split(",")) {
+                            for (String v2 : languageID.split(",")) {
+                                if (v1.equals(v2)) {
+                                    isMatch = true;
+                                    break;
+                                }
+                            }
+                        }
+                        //if (isMatch == true) {
+
+                        String otp = binding.editOtpView2.getOtp(); // always current
+                        if (otp == null || otp.length() != 4) {
+                            binding.otpError.setVisibility(View.VISIBLE);
+                            binding.btnPrediction.setVisibility(View.VISIBLE);
+                            binding.progressLoading.setVisibility(View.GONE);
+                        } else {
+                            String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                            File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                            File pdfFile = new File(downloadsDir, checkPdf);
+
+                            if (pdfFile.exists()) {
+                                binding.btnPrediction.setVisibility(View.GONE);
+                                binding.progressLoading.setVisibility(View.VISIBLE);
+                                callpredictionCode(getOTP);
+                            } else {
+
+
+                                if("1".equals(qrClickedShop)){
+                                    binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                    pdfOpen = true;
+                                }else{
+                                    checkJoinCountQR();
+                                }
+
+
+                            }
+
+
+                        }
+
+                    }else{
+
+                    }
                 } else {
                     // Radio button not checked
                     showErrorMessage("Agree to continue..");
@@ -2785,31 +3302,32 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 if(giveawayType.equals("8") || giveawayType.equals("9") || giveawayType.equals("10")){
                     binding.layoutTC2.tcLayout2.setVisibility(View.VISIBLE);
 
-                }else if (giveawayType.equals("15") || giveawayType.equals("16")) {
+                }else if (giveawayType.equals("15") || giveawayType.equals("16")|| giveawayType.equals("17")|| giveawayType.equals("18")) {
                     binding.layoutTC3.tcLayout.setVisibility(View.VISIBLE);
-                    binding.layoutTC.tcPoint2Txt1.setText("This giveaway will remain open until all required predictions are submitted");
-                    binding.layoutTC.tcPoint2Txt2.setText("Participants can download a locked PDF containing the pre-announced “Winning Number.”");
-                    binding.layoutTC.tcPoint2Txt3.setText("After the entry period closes the PDF password will be released to unlock the file and confirm the “Winning Number.”");
-
-
-                }else if (giveawayType.equals("17")) {
-                    binding.layoutTC3.tcLayout.setVisibility(View.VISIBLE);
-                    binding.layoutTC.tcPoint2Txt1.setText("This giveaway will remain open until all required predictions are submitted");
-                    binding.layoutTC.tcPoint2Txt2.setText("Participants can download a locked PDF containing the pre-announced “Winning Number.”");
-                    binding.layoutTC.tcPoint2Txt3.setText("After the entry period closes the PDF password will be released to unlock the file and confirm the “Winning Number.”");
-
-
-                }else if (giveawayType.equals("18")) {
-                    binding.layoutTC3.tcLayout.setVisibility(View.VISIBLE);
-                    binding.layoutTC.tcPoint2Txt1.setText("This giveaway will remain open until all required predictions are submitted");
-                    binding.layoutTC.tcPoint2Txt2.setText("Participants can download a locked PDF containing the pre-announced “Winning Number.”");
-                    binding.layoutTC.tcPoint2Txt3.setText("After the entry period closes the PDF password will be released to unlock the file and confirm the “Winning Number.”");
+                    binding.layoutTC3.tcPoint2Txt1.setText("This giveaway will remain open until all required predictions are submitted");
+                    binding.layoutTC3.tcPoint2Txt2.setText("Participants can download a locked PDF containing the pre-announced “Winning Number.”");
+                    binding.layoutTC3.tcPoint2Txt3.setText("After the entry period closes the PDF password will be released to unlock the file and confirm the “Winning Number.”");
 
 
                 }else{
                     binding.layoutTC.tcLayout.setVisibility(View.VISIBLE);
 
                 }
+
+            }
+        });
+
+        binding.giveawayTc.setPaintFlags(binding.giveawayTc.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+
+        binding.giveawayTc.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                binding.layoutTC4.tcLayout.setVisibility(View.VISIBLE);
+                binding.layoutTC4.tcPoint2Txt1.setText("This giveaway will remain open until all required predictions are submitted");
+                binding.layoutTC4.tcPoint2Txt2.setText("Participants can download a locked PDF containing the pre-announced “Winning Number.”");
+                binding.layoutTC4.tcPoint2Txt3.setText("After the entry period closes the PDF password will be released to unlock the file and confirm the “Winning Number.”");
+
 
             }
         });
@@ -2853,6 +3371,20 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
             @Override
             public void onClick(View v) {
                 binding.layoutTC3.tcLayout.setVisibility(View.GONE);
+            }
+        });
+
+        binding.layoutTC4.tcOkay.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                binding.layoutTC4.tcLayout.setVisibility(View.GONE);
+            }
+        });
+
+        binding.layoutTC4.tcClose.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                binding.layoutTC4.tcLayout.setVisibility(View.GONE);
             }
         });
 
@@ -3104,138 +3636,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 }
             });
 
-        }else if(giveawayType.equals("15") || giveawayType.equals("16") ){
-
-            if(channelType.equals("1")){
-                binding.editOtpView.setVisibility(View.GONE);
-                binding.editOtpView2.setVisibility(View.VISIBLE);
-                binding.editOtpView4.setVisibility(View.GONE);
-                binding.editOtpView3.setVisibility(View.GONE);
-                binding.editOtpView5.setVisibility(View.GONE);
-                binding.editOtpView6.setVisibility(View.GONE);
-
-                binding.editOtpView2.setOtpListener(new OTPListener() {
-                    @Override
-                    public void onInteractionListener() {
-                        // fired when user types something in the Otpbox
-
-                    }
-                    @Override
-                    public void onOTPComplete(String otp) {
-
-                        getOTP = otp;
-                        InputMethodManager inputMethodManager = (InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
-                        inputMethodManager.hideSoftInputFromWindow(binding.main.getApplicationWindowToken(),0);
-
-                        hideKeyboard();
-                    }
-                });
-            }else  if(channelType.equals("2")){
-                //INSTA
-                binding.editOtpView.setVisibility(View.GONE);
-                binding.editOtpView2.setVisibility(View.VISIBLE);
-                binding.editOtpView4.setVisibility(View.GONE);
-                binding.editOtpView3.setVisibility(View.GONE);
-                binding.editOtpView5.setVisibility(View.GONE);
-                binding.editOtpView6.setVisibility(View.GONE);
-
-                binding.editOtpView2.setOtpListener(new OTPListener() {
-                    @Override
-                    public void onInteractionListener() {
-                        // fired when user types something in the Otpbox
-
-                    }
-                    @Override
-                    public void onOTPComplete(String otp) {
-
-                        getOTP = otp;
-                        InputMethodManager inputMethodManager = (InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
-                        inputMethodManager.hideSoftInputFromWindow(binding.main.getApplicationWindowToken(),0);
-
-                        hideKeyboard();
-                    }
-                });
-            }else  if(channelType.equals("3")){
-                //YOUTUBE
-                binding.editOtpView.setVisibility(View.VISIBLE);
-                binding.editOtpView2.setVisibility(View.GONE);
-                binding.editOtpView4.setVisibility(View.GONE);
-                binding.editOtpView3.setVisibility(View.GONE);
-                binding.editOtpView5.setVisibility(View.GONE);
-                binding.editOtpView6.setVisibility(View.GONE);
-
-                binding.editOtpView.setOtpListener(new OTPListener() {
-                    @Override
-                    public void onInteractionListener() {
-                        // fired when user types something in the Otpbox
-
-                    }
-                    @Override
-                    public void onOTPComplete(String otp) {
-
-                        getOTP = otp;
-                        InputMethodManager inputMethodManager = (InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
-                        inputMethodManager.hideSoftInputFromWindow(binding.main.getApplicationWindowToken(),0);
-
-                        hideKeyboard();
-                    }
-                });
-
-            }else  if(channelType.equals("4")) {
-                //APP
-                binding.editOtpView.setVisibility(View.VISIBLE);
-                binding.editOtpView2.setVisibility(View.GONE);
-                binding.editOtpView4.setVisibility(View.GONE);
-                binding.editOtpView3.setVisibility(View.GONE);
-                binding.editOtpView5.setVisibility(View.GONE);
-                binding.editOtpView6.setVisibility(View.GONE);
-
-                binding.editOtpView.setOtpListener(new OTPListener() {
-                    @Override
-                    public void onInteractionListener() {
-                        // fired when user types something in the Otpbox
-
-                    }
-                    @Override
-                    public void onOTPComplete(String otp) {
-
-                        getOTP = otp;
-                        InputMethodManager inputMethodManager = (InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
-                        inputMethodManager.hideSoftInputFromWindow(binding.main.getApplicationWindowToken(),0);
-
-                        hideKeyboard();
-                    }
-                });
-            }else{
-
-                binding.editOtpView.setVisibility(View.GONE);
-                binding.editOtpView2.setVisibility(View.GONE);
-                binding.editOtpView4.setVisibility(View.GONE);
-                binding.editOtpView3.setVisibility(View.VISIBLE);
-                binding.editOtpView5.setVisibility(View.GONE);
-                binding.editOtpView6.setVisibility(View.GONE);
-
-                binding.editOtpView3.setOtpListener(new OTPListener() {
-                    @Override
-                    public void onInteractionListener() {
-                        // fired when user types something in the Otpbox
-
-                    }
-                    @Override
-                    public void onOTPComplete(String otp) {
-
-                        getOTP = otp;
-                        InputMethodManager inputMethodManager = (InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
-                        inputMethodManager.hideSoftInputFromWindow(binding.main.getApplicationWindowToken(),0);
-
-                        hideKeyboard();
-                    }
-                });
-            }
-
-
-
-        }else if(giveawayType.equals("17")){
+        }else if(giveawayType.equals("15") || giveawayType.equals("16")|| giveawayType.equals("17") ){
 
             if(channelType.equals("1")){
                 binding.editOtpView.setVisibility(View.GONE);
@@ -3494,6 +3895,35 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                     }
                 });
             }
+
+
+
+        }else if(giveawayType.equals("20")){
+
+                binding.editOtpView.setVisibility(View.GONE);
+                binding.editOtpView2.setVisibility(View.VISIBLE);
+                binding.editOtpView4.setVisibility(View.GONE);
+                binding.editOtpView3.setVisibility(View.GONE);
+                binding.editOtpView5.setVisibility(View.GONE);
+                binding.editOtpView6.setVisibility(View.GONE);
+
+                binding.editOtpView2.setOtpListener(new OTPListener() {
+                    @Override
+                    public void onInteractionListener() {
+                        // fired when user types something in the Otpbox
+
+                    }
+                    @Override
+                    public void onOTPComplete(String otp) {
+
+                        getOTP = otp;
+                        InputMethodManager inputMethodManager = (InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
+                        inputMethodManager.hideSoftInputFromWindow(binding.main.getApplicationWindowToken(),0);
+
+                        hideKeyboard();
+                    }
+                });
+
 
 
 
@@ -4121,7 +4551,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
                     if(channelType.equals("1")){
 
-                      //  isFirstTime = "0";
+                        //  isFirstTime = "0";
 
 
                         if(isFirstTime.equals("1")){
@@ -4325,6 +4755,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                             }else{
 
                                 if("1".equals(creatorRewards)){
+                                    CallPrediction15();
 
                                     // double getCount = Double.parseDouble(contestTypeNine);
                                     String getTotalCount = contestTypeNine;
@@ -4423,7 +4854,8 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                                     }
 
                                 }else{
-                                 binding.alertcreatorInfo.creatorLayout.setVisibility(View.VISIBLE);
+
+                                    binding.alertcreatorInfo.creatorLayout.setVisibility(View.VISIBLE);
                                 }
 
 
@@ -4534,7 +4966,9 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                             }else{
                                 if("1".equals(creatorRewards)){
 
-                                    // double getCount = Double.parseDouble(contestTypeNine);
+                                   // CallPrediction15();
+
+
                                     String getTotalCount = contestTypeNine;
                                     int totalJoinedCount = Integer.parseInt(getTotalCount);
 
@@ -4619,7 +5053,6 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
 
                                     }
-
 
                                 } else{
 
@@ -4721,6 +5154,8 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
                             }else{
                                 if("1".equals(creatorRewards)){
+
+                                   // CallPrediction15();
 
                                     // double getCount = Double.parseDouble(contestTypeNine);
                                     String getTotalCount = contestTypeNine;
@@ -4988,16 +5423,16 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                         if(isFirstTime.equals("1")){
 
                             // double getCount = Double.parseDouble(contestTypeNine);
-                            String getTotalCount = contestTypeNine;
+                            String getTotalCount = userLimit;
                             int totalJoinedCount = Integer.parseInt(getTotalCount);
 
                             int unqieCount = Integer.parseInt(uniquejoinedCount);
 
 
-
-                            if(unqieCount>=totalJoinedCount){
-                                showErrorMessage("Prediction Completed, Join another Giveaway");
-                            }else {
+//
+//                            if(unqieCount>=totalJoinedCount){
+//                                showErrorMessage("Prediction Completed, Join another Giveaway");
+//                            }else {
 
                                 SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
                                 String languageName = sharedLanguage.getString("languageName", "");
@@ -5081,23 +5516,23 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                                 }
 
 
-                            }
+                          //  }
 
                         }else{
 
                             if(creatorStatus.equals("1")){
 
                                 // double getCount = Double.parseDouble(contestTypeNine);
-                                String getTotalCount = contestTypeNine;
+                                String getTotalCount = userLimit;
                                 int totalJoinedCount = Integer.parseInt(getTotalCount);
 
                                 int unqieCount = Integer.parseInt(uniquejoinedCount);
 
 
 
-                                if(unqieCount>=totalJoinedCount){
-                                    showErrorMessage("Prediction Completed, Join another Giveaway");
-                                }else {
+//                                if(unqieCount>=totalJoinedCount){
+//                                    showErrorMessage("Prediction Completed, Join another Giveaway");
+//                                }else {
 
                                     SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
                                     String languageName = sharedLanguage.getString("languageName", "");
@@ -5181,23 +5616,25 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                                     }
 
 
-                                }
+                               // }
 
                             }else{
 
                                 if("1".equals(creatorRewards)){
 
+
+
                                     // double getCount = Double.parseDouble(contestTypeNine);
-                                    String getTotalCount = contestTypeNine;
+                                    String getTotalCount = userLimit;
                                     int totalJoinedCount = Integer.parseInt(getTotalCount);
 
                                     int unqieCount = Integer.parseInt(uniquejoinedCount);
 
 
 
-                                    if(unqieCount>=totalJoinedCount){
-                                        showErrorMessage("Prediction Completed, Join another Giveaway");
-                                    }else {
+//                                    if(unqieCount>=totalJoinedCount){
+//                                        showErrorMessage("Prediction Completed, Join another Giveaway");
+//                                    }else {
 
                                         SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
                                         String languageName = sharedLanguage.getString("languageName", "");
@@ -5281,7 +5718,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                                         }
 
 
-                                    }
+                                  //  }
 
                                 }else{
                                     binding.alertcreatorInfo.creatorLayout.setVisibility(View.VISIBLE);
@@ -5300,218 +5737,236 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
                     }else if(channelType.equals("2")){
 
-                        if(creatorStatus.equals("1")) {
+                        if(isFirstTime.equals("1")){
 
-                        }else if(creatorStatus.equals("2")){
+                            // double getCount = Double.parseDouble(contestTypeNine);
+                            String getTotalCount = userLimit;
+                            int totalJoinedCount = Integer.parseInt(getTotalCount);
 
-                            if(isFirstTime.equals("1")){
-                                // double getCount = Double.parseDouble(contestTypeNine);
-                                String getTotalCount = contestTypeNine;
-                                int totalJoinedCount = Integer.parseInt(getTotalCount);
-
-                                int unqieCount = Integer.parseInt(uniquejoinedCount);
+                            int unqieCount = Integer.parseInt(uniquejoinedCount);
 
 
-                                if(unqieCount>=totalJoinedCount){
-                                    showErrorMessage("Prediction Completed, Join another Giveaway");
-                                }else{
+//
+//                            if(unqieCount>=totalJoinedCount){
+//                                showErrorMessage("Prediction Completed, Join another Giveaway");
+//                            }else {
 
-                                    SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
-                                    String languageName = sharedLanguage.getString("languageName", "");
-                                    String languageID = sharedLanguage.getString("languagePosition", "");
-
-                                    List<String> list = Arrays.asList(language.split(","));
-                                    List<String> idsToCheck = Arrays.asList(languageID.split(","));
-                                    for (String id : idsToCheck) {
-                                        if (list.contains(id)) {
-
-                                            String otp = binding.editOtpView2.getOtp(); // always current
-                                            if (otp == null || otp.length() != 4) {
-                                                binding.otpError.setVisibility(View.VISIBLE);
-                                                binding.btnPrediction.setVisibility(View.VISIBLE);
-                                                binding.progressLoading.setVisibility(View.GONE);
-                                            } else {
-                                                String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
-                                                File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                                                File pdfFile = new File(downloadsDir, checkPdf);
-
-                                                if (pdfFile.exists()) {
-                                                    binding.btnPrediction.setVisibility(View.GONE);
-                                                    binding.progressLoading.setVisibility(View.VISIBLE);
-                                                    callpredictionCode(getOTP);
-                                                } else {
+                                SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+                                String languageName = sharedLanguage.getString("languageName", "");
+                                String languageID = sharedLanguage.getString("languagePosition", "");
 
 
-                                                    binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
-                                                    pdfOpen = true;
+                                boolean isMatch = false;
 
-                                                }
+                                for (String v1 : language.split(",")) {
+                                    for (String v2 : languageID.split(",")) {
+                                        if (v1.equals(v2)) {
+                                            isMatch = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                                if (isMatch == true) {
 
+                                    String otp = binding.editOtpView2.getOtp(); // always current
+                                    if (otp == null || otp.length() != 4) {
+                                        binding.otpError.setVisibility(View.VISIBLE);
+                                        binding.btnPrediction.setVisibility(View.VISIBLE);
+                                        binding.progressLoading.setVisibility(View.GONE);
+                                    } else {
+                                        String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                                        File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                                        File pdfFile = new File(downloadsDir, checkPdf);
 
-                                            }
-
+                                        if (pdfFile.exists()) {
+                                            binding.btnPrediction.setVisibility(View.GONE);
+                                            binding.progressLoading.setVisibility(View.VISIBLE);
+                                            callpredictionCode(getOTP);
                                         } else {
-                                            Map<String, String> languageMap = new HashMap<>();
-                                            languageMap.put("1", "Hindi");
-                                            languageMap.put("2", "English");
-                                            languageMap.put("3", "Bengali");
-                                            languageMap.put("4", "Tamil");
-                                            languageMap.put("5", "Telugu");
-                                            languageMap.put("6", "Marathi");
-                                            languageMap.put("7", "Gujarati");
-                                            languageMap.put("8", "Kannada");
-                                            languageMap.put("9", "Malayalam");
-                                            languageMap.put("10", "Punjabi");
-                                            languageMap.put("11", "Assamese");
-                                            languageMap.put("12", "Manipuri");
 
 
-                                            String[] codes = language.split(",");
-                                            List<String> matchedLanguages = new ArrayList<>();
-
-                                            for (String code : codes) {
-                                                code = code.trim();
-                                                if (languageMap.containsKey(code)) {
-                                                    matchedLanguages.add(languageMap.get(code));
-                                                }
-                                            }
-
-                                            if (!matchedLanguages.isEmpty()) {
-                                                String message = String.join(" , ", matchedLanguages);
-                                                showErrorMessage("This giveaway is only available for " + message + " language users");
-                                            } else {
-                                                showErrorMessage("You can't participate in this prediction");
-                                            }
-
-
-                                        }
-
-                                    }
-
-
-                                }
-
-
-                            }else{
-                                if("1".equals(creatorRewards)){
-
-                                    // double getCount = Double.parseDouble(contestTypeNine);
-                                    String getTotalCount = contestTypeNine;
-                                    int totalJoinedCount = Integer.parseInt(getTotalCount);
-
-                                    int unqieCount = Integer.parseInt(uniquejoinedCount);
-
-
-                                    if(unqieCount>=totalJoinedCount){
-                                        showErrorMessage("Prediction Completed, Join another Giveaway");
-                                    }else{
-
-                                        SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
-                                        String languageName = sharedLanguage.getString("languageName", "");
-                                        String languageID = sharedLanguage.getString("languagePosition", "");
-
-                                        List<String> list = Arrays.asList(language.split(","));
-                                        List<String> idsToCheck = Arrays.asList(languageID.split(","));
-                                        for (String id : idsToCheck) {
-                                            if (list.contains(id)) {
-
-                                                String otp = binding.editOtpView2.getOtp(); // always current
-                                                if (otp == null || otp.length() != 4) {
-                                                    binding.otpError.setVisibility(View.VISIBLE);
-                                                    binding.btnPrediction.setVisibility(View.VISIBLE);
-                                                    binding.progressLoading.setVisibility(View.GONE);
-                                                } else {
-                                                    String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
-                                                    File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                                                    File pdfFile = new File(downloadsDir, checkPdf);
-
-                                                    if (pdfFile.exists()) {
-                                                        binding.btnPrediction.setVisibility(View.GONE);
-                                                        binding.progressLoading.setVisibility(View.VISIBLE);
-                                                        callpredictionCode(getOTP);
-                                                    } else {
-
-
-                                                        binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
-                                                        pdfOpen = true;
-
-                                                    }
-
-
-                                                }
-
-                                            } else {
-                                                Map<String, String> languageMap = new HashMap<>();
-                                                languageMap.put("1", "Hindi");
-                                                languageMap.put("2", "English");
-                                                languageMap.put("3", "Bengali");
-                                                languageMap.put("4", "Tamil");
-                                                languageMap.put("5", "Telugu");
-                                                languageMap.put("6", "Marathi");
-                                                languageMap.put("7", "Gujarati");
-                                                languageMap.put("8", "Kannada");
-                                                languageMap.put("9", "Malayalam");
-                                                languageMap.put("10", "Punjabi");
-                                                languageMap.put("11", "Assamese");
-                                                languageMap.put("12", "Manipuri");
-
-
-                                                String[] codes = language.split(",");
-                                                List<String> matchedLanguages = new ArrayList<>();
-
-                                                for (String code : codes) {
-                                                    code = code.trim();
-                                                    if (languageMap.containsKey(code)) {
-                                                        matchedLanguages.add(languageMap.get(code));
-                                                    }
-                                                }
-
-                                                if (!matchedLanguages.isEmpty()) {
-                                                    String message = String.join(" , ", matchedLanguages);
-                                                    showErrorMessage("This giveaway is only available for " + message + " language users");
-                                                } else {
-                                                    showErrorMessage("You can't participate in this prediction");
-                                                }
-
-
-                                            }
+                                            binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                            pdfOpen = true;
 
                                         }
 
 
                                     }
 
+                                    // Toast.makeText(getApplicationContext(), "Success", Toast.LENGTH_SHORT).show();
 
-                                } else{
+                                } else {
 
-                                    binding.alertcreatorInfo.creatorLayout.setVisibility(View.VISIBLE);
+
+                                    Map<String, String> languageMap = new HashMap<>();
+                                    languageMap.put("1", "Hindi");
+                                    languageMap.put("2", "English");
+                                    languageMap.put("3", "Bengali");
+                                    languageMap.put("4", "Tamil");
+                                    languageMap.put("5", "Telugu");
+                                    languageMap.put("6", "Marathi");
+                                    languageMap.put("7", "Gujarati");
+                                    languageMap.put("8", "Kannada");
+                                    languageMap.put("9", "Malayalam");
+                                    languageMap.put("10", "Punjabi");
+                                    languageMap.put("11", "Assamese");
+                                    languageMap.put("12", "Manipuri");
+
+
+                                    String[] codes = language.split(",");
+                                    List<String> matchedLanguages = new ArrayList<>();
+
+                                    for (String code : codes) {
+                                        code = code.trim();
+                                        if (languageMap.containsKey(code)) {
+                                            matchedLanguages.add(languageMap.get(code));
+                                        }
+                                    }
+
+                                    if (!matchedLanguages.isEmpty()) {
+                                        String message = String.join(" , ", matchedLanguages);
+                                        showErrorMessage("This giveaway is only available for " + message + " language users");
+                                    } else {
+                                        showErrorMessage("You can't participate in this prediction");
+                                    }
+
                                 }
 
-                            }
+
+                           // }
 
                         }else{
 
-                            if(isFirstTime.equals("1")){
+                            if(creatorStatus.equals("1")){
 
                                 // double getCount = Double.parseDouble(contestTypeNine);
-                                String getTotalCount = contestTypeNine;
+                                String getTotalCount = userLimit;
                                 int totalJoinedCount = Integer.parseInt(getTotalCount);
 
                                 int unqieCount = Integer.parseInt(uniquejoinedCount);
 
 
-                                if(unqieCount>=totalJoinedCount){
-                                    showErrorMessage("Prediction Completed, Join another Giveaway");
-                                }else{
+
+//                                if(unqieCount>=totalJoinedCount){
+//                                    showErrorMessage("Prediction Completed, Join another Giveaway");
+//                                }else {
 
                                     SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
                                     String languageName = sharedLanguage.getString("languageName", "");
                                     String languageID = sharedLanguage.getString("languagePosition", "");
 
-                                    List<String> list = Arrays.asList(language.split(","));
-                                    List<String> idsToCheck = Arrays.asList(languageID.split(","));
-                                    for (String id : idsToCheck) {
-                                        if (list.contains(id)) {
+
+                                    boolean isMatch = false;
+
+                                    for (String v1 : language.split(",")) {
+                                        for (String v2 : languageID.split(",")) {
+                                            if (v1.equals(v2)) {
+                                                isMatch = true;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                    if (isMatch == true) {
+
+                                        String otp = binding.editOtpView2.getOtp(); // always current
+                                        if (otp == null || otp.length() != 4) {
+                                            binding.otpError.setVisibility(View.VISIBLE);
+                                            binding.btnPrediction.setVisibility(View.VISIBLE);
+                                            binding.progressLoading.setVisibility(View.GONE);
+                                        } else {
+                                            String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                                            File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                                            File pdfFile = new File(downloadsDir, checkPdf);
+
+                                            if (pdfFile.exists()) {
+                                                binding.btnPrediction.setVisibility(View.GONE);
+                                                binding.progressLoading.setVisibility(View.VISIBLE);
+                                                callpredictionCode(getOTP);
+                                            } else {
+
+
+                                                binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                                pdfOpen = true;
+
+                                            }
+
+
+                                        }
+
+                                        // Toast.makeText(getApplicationContext(), "Success", Toast.LENGTH_SHORT).show();
+
+                                    } else {
+
+
+                                        Map<String, String> languageMap = new HashMap<>();
+                                        languageMap.put("1", "Hindi");
+                                        languageMap.put("2", "English");
+                                        languageMap.put("3", "Bengali");
+                                        languageMap.put("4", "Tamil");
+                                        languageMap.put("5", "Telugu");
+                                        languageMap.put("6", "Marathi");
+                                        languageMap.put("7", "Gujarati");
+                                        languageMap.put("8", "Kannada");
+                                        languageMap.put("9", "Malayalam");
+                                        languageMap.put("10", "Punjabi");
+                                        languageMap.put("11", "Assamese");
+                                        languageMap.put("12", "Manipuri");
+
+
+                                        String[] codes = language.split(",");
+                                        List<String> matchedLanguages = new ArrayList<>();
+
+                                        for (String code : codes) {
+                                            code = code.trim();
+                                            if (languageMap.containsKey(code)) {
+                                                matchedLanguages.add(languageMap.get(code));
+                                            }
+                                        }
+
+                                        if (!matchedLanguages.isEmpty()) {
+                                            String message = String.join(" , ", matchedLanguages);
+                                            showErrorMessage("This giveaway is only available for " + message + " language users");
+                                        } else {
+                                            showErrorMessage("You can't participate in this prediction");
+                                        }
+
+                                    }
+
+
+                               // }
+
+                            }else{
+
+                                if("1".equals(creatorRewards)){
+
+                                    // double getCount = Double.parseDouble(contestTypeNine);
+                                    String getTotalCount = userLimit;
+                                    int totalJoinedCount = Integer.parseInt(getTotalCount);
+
+                                    int unqieCount = Integer.parseInt(uniquejoinedCount);
+
+
+
+//                                    if(unqieCount>=totalJoinedCount){
+//                                        showErrorMessage("Prediction Completed, Join another Giveaway");
+//                                    }else {
+
+                                        SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+                                        String languageName = sharedLanguage.getString("languageName", "");
+                                        String languageID = sharedLanguage.getString("languagePosition", "");
+
+
+                                        boolean isMatch = false;
+
+                                        for (String v1 : language.split(",")) {
+                                            for (String v2 : languageID.split(",")) {
+                                                if (v1.equals(v2)) {
+                                                    isMatch = true;
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                        if (isMatch == true) {
 
                                             String otp = binding.editOtpView2.getOtp(); // always current
                                             if (otp == null || otp.length() != 4) {
@@ -5538,7 +5993,11 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
                                             }
 
+                                            // Toast.makeText(getApplicationContext(), "Success", Toast.LENGTH_SHORT).show();
+
                                         } else {
+
+
                                             Map<String, String> languageMap = new HashMap<>();
                                             languageMap.put("1", "Hindi");
                                             languageMap.put("2", "English");
@@ -5571,110 +6030,20 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                                                 showErrorMessage("You can't participate in this prediction");
                                             }
 
-
-                                        }
-
-                                    }
-
-
-                                }
-
-
-                            }else{
-                                if("1".equals(creatorRewards)){
-
-                                    // double getCount = Double.parseDouble(contestTypeNine);
-                                    String getTotalCount = contestTypeNine;
-                                    int totalJoinedCount = Integer.parseInt(getTotalCount);
-
-                                    int unqieCount = Integer.parseInt(uniquejoinedCount);
-
-
-                                    if(unqieCount>=totalJoinedCount){
-                                        showErrorMessage("Prediction Completed, Join another Giveaway");
-                                    }else{
-
-                                        SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
-                                        String languageName = sharedLanguage.getString("languageName", "");
-                                        String languageID = sharedLanguage.getString("languagePosition", "");
-
-                                        List<String> list = Arrays.asList(language.split(","));
-                                        List<String> idsToCheck = Arrays.asList(languageID.split(","));
-                                        for (String id : idsToCheck) {
-                                            if (list.contains(id)) {
-
-                                                String otp = binding.editOtpView2.getOtp(); // always current
-                                                if (otp == null || otp.length() != 4) {
-                                                    binding.otpError.setVisibility(View.VISIBLE);
-                                                    binding.btnPrediction.setVisibility(View.VISIBLE);
-                                                    binding.progressLoading.setVisibility(View.GONE);
-                                                } else {
-                                                    String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
-                                                    File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                                                    File pdfFile = new File(downloadsDir, checkPdf);
-
-                                                    if (pdfFile.exists()) {
-                                                        binding.btnPrediction.setVisibility(View.GONE);
-                                                        binding.progressLoading.setVisibility(View.VISIBLE);
-                                                        callpredictionCode(getOTP);
-                                                    } else {
-
-
-                                                        binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
-                                                        pdfOpen = true;
-
-                                                    }
-
-
-                                                }
-
-                                            } else {
-                                                Map<String, String> languageMap = new HashMap<>();
-                                                languageMap.put("1", "Hindi");
-                                                languageMap.put("2", "English");
-                                                languageMap.put("3", "Bengali");
-                                                languageMap.put("4", "Tamil");
-                                                languageMap.put("5", "Telugu");
-                                                languageMap.put("6", "Marathi");
-                                                languageMap.put("7", "Gujarati");
-                                                languageMap.put("8", "Kannada");
-                                                languageMap.put("9", "Malayalam");
-                                                languageMap.put("10", "Punjabi");
-                                                languageMap.put("11", "Assamese");
-                                                languageMap.put("12", "Manipuri");
-
-
-                                                String[] codes = language.split(",");
-                                                List<String> matchedLanguages = new ArrayList<>();
-
-                                                for (String code : codes) {
-                                                    code = code.trim();
-                                                    if (languageMap.containsKey(code)) {
-                                                        matchedLanguages.add(languageMap.get(code));
-                                                    }
-                                                }
-
-                                                if (!matchedLanguages.isEmpty()) {
-                                                    String message = String.join(" , ", matchedLanguages);
-                                                    showErrorMessage("This giveaway is only available for " + message + " language users");
-                                                } else {
-                                                    showErrorMessage("You can't participate in this prediction");
-                                                }
-
-
-                                            }
-
                                         }
 
 
-                                    }
+                                   // }
 
-
-                                } else{
-
+                                }else{
                                     binding.alertcreatorInfo.creatorLayout.setVisibility(View.VISIBLE);
                                 }
+
+
                             }
+
+
+
                         }
 
 
@@ -5685,7 +6054,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                     }else if(winInviter.equals("3")) {
 
                         //  double getCount = Double.parseDouble(contestTypeNine);
-                        String getTotalCount = contestTypeNine;
+                        String getTotalCount = userLimit;
                         int totalJoinedCount = Integer.parseInt(getTotalCount);
 
                         int unqieCount = Integer.parseInt(uniquejoinedCount);
@@ -5838,16 +6207,884 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
                 }else if(giveawayType.equals("17")){
 
+                    if(saveduserID.equals(createdbyID)){
+                        showErrorMessage("You can't join on your own giveaway");
+                        return;
+                    }
+
+                    if(channelType.equals("1")){
+
+                        //  isFirstTime = "0";
+
+
+                        if(isFirstTime.equals("1")){
+
+                            // double getCount = Double.parseDouble(contestTypeNine);
+                            String getTotalCount = userLimit;
+                            int totalJoinedCount = Integer.parseInt(getTotalCount);
+
+                            int unqieCount = Integer.parseInt(uniquejoinedCount);
+
+
+
+//                            if(unqieCount>=totalJoinedCount){
+//                                showErrorMessage("Prediction Completed, Join another Giveaway");
+//                            }else {
+
+                                SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+                                String languageName = sharedLanguage.getString("languageName", "");
+                                String languageID = sharedLanguage.getString("languagePosition", "");
+
+
+                                boolean isMatch = false;
+
+                                for (String v1 : language.split(",")) {
+                                    for (String v2 : languageID.split(",")) {
+                                        if (v1.equals(v2)) {
+                                            isMatch = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                                if (isMatch == true) {
+
+                                    String otp = binding.editOtpView2.getOtp(); // always current
+                                    if (otp == null || otp.length() != 4) {
+                                        binding.otpError.setVisibility(View.VISIBLE);
+                                        binding.btnPrediction.setVisibility(View.VISIBLE);
+                                        binding.progressLoading.setVisibility(View.GONE);
+                                    } else {
+                                        String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                                        File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                                        File pdfFile = new File(downloadsDir, checkPdf);
+
+                                        if (pdfFile.exists()) {
+                                            binding.btnPrediction.setVisibility(View.GONE);
+                                            binding.progressLoading.setVisibility(View.VISIBLE);
+                                            callpredictionCode(getOTP);
+                                        } else {
+
+
+                                            binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                            pdfOpen = true;
+
+                                        }
+
+
+                                    }
+
+                                    // Toast.makeText(getApplicationContext(), "Success", Toast.LENGTH_SHORT).show();
+
+                                } else {
+
+
+                                    Map<String, String> languageMap = new HashMap<>();
+                                    languageMap.put("1", "Hindi");
+                                    languageMap.put("2", "English");
+                                    languageMap.put("3", "Bengali");
+                                    languageMap.put("4", "Tamil");
+                                    languageMap.put("5", "Telugu");
+                                    languageMap.put("6", "Marathi");
+                                    languageMap.put("7", "Gujarati");
+                                    languageMap.put("8", "Kannada");
+                                    languageMap.put("9", "Malayalam");
+                                    languageMap.put("10", "Punjabi");
+                                    languageMap.put("11", "Assamese");
+                                    languageMap.put("12", "Manipuri");
+
+
+                                    String[] codes = language.split(",");
+                                    List<String> matchedLanguages = new ArrayList<>();
+
+                                    for (String code : codes) {
+                                        code = code.trim();
+                                        if (languageMap.containsKey(code)) {
+                                            matchedLanguages.add(languageMap.get(code));
+                                        }
+                                    }
+
+                                    if (!matchedLanguages.isEmpty()) {
+                                        String message = String.join(" , ", matchedLanguages);
+                                        showErrorMessage("This giveaway is only available for " + message + " language users");
+                                    } else {
+                                        showErrorMessage("You can't participate in this prediction");
+                                    }
+
+                                }
+
+
+                          //  }
+
+                        }else{
+
+                            if(creatorStatus.equals("1")){
+
+                                // double getCount = Double.parseDouble(contestTypeNine);
+                                String getTotalCount = userLimit;
+                                int totalJoinedCount = Integer.parseInt(getTotalCount);
+
+                                int unqieCount = Integer.parseInt(uniquejoinedCount);
+
+
+
+//                                if(unqieCount>=totalJoinedCount){
+//                                    showErrorMessage("Prediction Completed, Join another Giveaway");
+//                                }else {
+
+                                    SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+                                    String languageName = sharedLanguage.getString("languageName", "");
+                                    String languageID = sharedLanguage.getString("languagePosition", "");
+
+
+                                    boolean isMatch = false;
+
+                                    for (String v1 : language.split(",")) {
+                                        for (String v2 : languageID.split(",")) {
+                                            if (v1.equals(v2)) {
+                                                isMatch = true;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                    if (isMatch == true) {
+
+                                        String otp = binding.editOtpView2.getOtp(); // always current
+                                        if (otp == null || otp.length() != 4) {
+                                            binding.otpError.setVisibility(View.VISIBLE);
+                                            binding.btnPrediction.setVisibility(View.VISIBLE);
+                                            binding.progressLoading.setVisibility(View.GONE);
+                                        } else {
+                                            String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                                            File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                                            File pdfFile = new File(downloadsDir, checkPdf);
+
+                                            if (pdfFile.exists()) {
+                                                binding.btnPrediction.setVisibility(View.GONE);
+                                                binding.progressLoading.setVisibility(View.VISIBLE);
+                                                callpredictionCode(getOTP);
+                                            } else {
+
+
+                                                binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                                pdfOpen = true;
+
+                                            }
+
+
+                                        }
+
+                                        // Toast.makeText(getApplicationContext(), "Success", Toast.LENGTH_SHORT).show();
+
+                                    } else {
+
+
+                                        Map<String, String> languageMap = new HashMap<>();
+                                        languageMap.put("1", "Hindi");
+                                        languageMap.put("2", "English");
+                                        languageMap.put("3", "Bengali");
+                                        languageMap.put("4", "Tamil");
+                                        languageMap.put("5", "Telugu");
+                                        languageMap.put("6", "Marathi");
+                                        languageMap.put("7", "Gujarati");
+                                        languageMap.put("8", "Kannada");
+                                        languageMap.put("9", "Malayalam");
+                                        languageMap.put("10", "Punjabi");
+                                        languageMap.put("11", "Assamese");
+                                        languageMap.put("12", "Manipuri");
+
+
+                                        String[] codes = language.split(",");
+                                        List<String> matchedLanguages = new ArrayList<>();
+
+                                        for (String code : codes) {
+                                            code = code.trim();
+                                            if (languageMap.containsKey(code)) {
+                                                matchedLanguages.add(languageMap.get(code));
+                                            }
+                                        }
+
+                                        if (!matchedLanguages.isEmpty()) {
+                                            String message = String.join(" , ", matchedLanguages);
+                                            showErrorMessage("This giveaway is only available for " + message + " language users");
+                                        } else {
+                                            showErrorMessage("You can't participate in this prediction");
+                                        }
+
+                                    }
+
+
+                              //  }
+
+                            }else{
+
+                                if("1".equals(creatorRewards)){
+
+
+
+                                    // double getCount = Double.parseDouble(contestTypeNine);
+                                    String getTotalCount = userLimit;
+                                    int totalJoinedCount = Integer.parseInt(getTotalCount);
+
+                                    int unqieCount = Integer.parseInt(uniquejoinedCount);
+
+
+
+//                                    if(unqieCount>=totalJoinedCount){
+//                                        showErrorMessage("Prediction Completed, Join another Giveaway");
+//                                    }else {
+
+                                        SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+                                        String languageName = sharedLanguage.getString("languageName", "");
+                                        String languageID = sharedLanguage.getString("languagePosition", "");
+
+
+                                        boolean isMatch = false;
+
+                                        for (String v1 : language.split(",")) {
+                                            for (String v2 : languageID.split(",")) {
+                                                if (v1.equals(v2)) {
+                                                    isMatch = true;
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                        if (isMatch == true) {
+
+                                            String otp = binding.editOtpView2.getOtp(); // always current
+                                            if (otp == null || otp.length() != 4) {
+                                                binding.otpError.setVisibility(View.VISIBLE);
+                                                binding.btnPrediction.setVisibility(View.VISIBLE);
+                                                binding.progressLoading.setVisibility(View.GONE);
+                                            } else {
+                                                String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                                                File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                                                File pdfFile = new File(downloadsDir, checkPdf);
+
+                                                if (pdfFile.exists()) {
+                                                    binding.btnPrediction.setVisibility(View.GONE);
+                                                    binding.progressLoading.setVisibility(View.VISIBLE);
+                                                    callpredictionCode(getOTP);
+                                                } else {
+
+
+                                                    binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                                    pdfOpen = true;
+
+                                                }
+
+
+                                            }
+
+                                            // Toast.makeText(getApplicationContext(), "Success", Toast.LENGTH_SHORT).show();
+
+                                        } else {
+
+
+                                            Map<String, String> languageMap = new HashMap<>();
+                                            languageMap.put("1", "Hindi");
+                                            languageMap.put("2", "English");
+                                            languageMap.put("3", "Bengali");
+                                            languageMap.put("4", "Tamil");
+                                            languageMap.put("5", "Telugu");
+                                            languageMap.put("6", "Marathi");
+                                            languageMap.put("7", "Gujarati");
+                                            languageMap.put("8", "Kannada");
+                                            languageMap.put("9", "Malayalam");
+                                            languageMap.put("10", "Punjabi");
+                                            languageMap.put("11", "Assamese");
+                                            languageMap.put("12", "Manipuri");
+
+
+                                            String[] codes = language.split(",");
+                                            List<String> matchedLanguages = new ArrayList<>();
+
+                                            for (String code : codes) {
+                                                code = code.trim();
+                                                if (languageMap.containsKey(code)) {
+                                                    matchedLanguages.add(languageMap.get(code));
+                                                }
+                                            }
+
+                                            if (!matchedLanguages.isEmpty()) {
+                                                String message = String.join(" , ", matchedLanguages);
+                                                showErrorMessage("This giveaway is only available for " + message + " language users");
+                                            } else {
+                                                showErrorMessage("You can't participate in this prediction");
+                                            }
+
+                                        }
+
+
+                                 //   }
+
+                                }else{
+                                    binding.alertcreatorInfo.creatorLayout.setVisibility(View.VISIBLE);
+                                }
+
+
+                            }
+
+
+
+                        }
+
+
+
+
+
+                    }else if(channelType.equals("2")){
+
+                        if(creatorStatus.equals("1")) {
+
+                        }else if(creatorStatus.equals("2")){
+
+                            if(isFirstTime.equals("1")){
+                                // double getCount = Double.parseDouble(contestTypeNine);
+                                String getTotalCount = userLimit;
+                                int totalJoinedCount = Integer.parseInt(getTotalCount);
+
+                                int unqieCount = Integer.parseInt(uniquejoinedCount);
+
+
+//                                if(unqieCount>=totalJoinedCount){
+//                                    showErrorMessage("Prediction Completed, Join another Giveaway");
+//                                }else{
+
+                                    SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+                                    String languageName = sharedLanguage.getString("languageName", "");
+                                    String languageID = sharedLanguage.getString("languagePosition", "");
+
+                                    List<String> list = Arrays.asList(language.split(","));
+                                    List<String> idsToCheck = Arrays.asList(languageID.split(","));
+                                    for (String id : idsToCheck) {
+                                        if (list.contains(id)) {
+
+                                            String otp = binding.editOtpView2.getOtp(); // always current
+                                            if (otp == null || otp.length() != 4) {
+                                                binding.otpError.setVisibility(View.VISIBLE);
+                                                binding.btnPrediction.setVisibility(View.VISIBLE);
+                                                binding.progressLoading.setVisibility(View.GONE);
+                                            } else {
+                                                String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                                                File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                                                File pdfFile = new File(downloadsDir, checkPdf);
+
+                                                if (pdfFile.exists()) {
+                                                    binding.btnPrediction.setVisibility(View.GONE);
+                                                    binding.progressLoading.setVisibility(View.VISIBLE);
+                                                    callpredictionCode(getOTP);
+                                                } else {
+
+
+                                                    binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                                    pdfOpen = true;
+
+                                                }
+
+
+                                            }
+
+                                        } else {
+                                            Map<String, String> languageMap = new HashMap<>();
+                                            languageMap.put("1", "Hindi");
+                                            languageMap.put("2", "English");
+                                            languageMap.put("3", "Bengali");
+                                            languageMap.put("4", "Tamil");
+                                            languageMap.put("5", "Telugu");
+                                            languageMap.put("6", "Marathi");
+                                            languageMap.put("7", "Gujarati");
+                                            languageMap.put("8", "Kannada");
+                                            languageMap.put("9", "Malayalam");
+                                            languageMap.put("10", "Punjabi");
+                                            languageMap.put("11", "Assamese");
+                                            languageMap.put("12", "Manipuri");
+
+
+                                            String[] codes = language.split(",");
+                                            List<String> matchedLanguages = new ArrayList<>();
+
+                                            for (String code : codes) {
+                                                code = code.trim();
+                                                if (languageMap.containsKey(code)) {
+                                                    matchedLanguages.add(languageMap.get(code));
+                                                }
+                                            }
+
+                                            if (!matchedLanguages.isEmpty()) {
+                                                String message = String.join(" , ", matchedLanguages);
+                                                showErrorMessage("This giveaway is only available for " + message + " language users");
+                                            } else {
+                                                showErrorMessage("You can't participate in this prediction");
+                                            }
+
+
+                                        }
+
+                                    }
+
+
+                                //}
+
+
+                            }else{
+                                if("1".equals(creatorRewards)){
+
+                                    // double getCount = Double.parseDouble(contestTypeNine);
+                                    String getTotalCount = userLimit;
+                                    int totalJoinedCount = Integer.parseInt(getTotalCount);
+
+                                    int unqieCount = Integer.parseInt(uniquejoinedCount);
+
+
+//                                    if(unqieCount>=totalJoinedCount){
+//                                        showErrorMessage("Prediction Completed, Join another Giveaway");
+//                                    }else{
+
+                                        SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+                                        String languageName = sharedLanguage.getString("languageName", "");
+                                        String languageID = sharedLanguage.getString("languagePosition", "");
+
+                                        List<String> list = Arrays.asList(language.split(","));
+                                        List<String> idsToCheck = Arrays.asList(languageID.split(","));
+                                        for (String id : idsToCheck) {
+                                            if (list.contains(id)) {
+
+                                                String otp = binding.editOtpView2.getOtp(); // always current
+                                                if (otp == null || otp.length() != 4) {
+                                                    binding.otpError.setVisibility(View.VISIBLE);
+                                                    binding.btnPrediction.setVisibility(View.VISIBLE);
+                                                    binding.progressLoading.setVisibility(View.GONE);
+                                                } else {
+                                                    String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                                                    File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                                                    File pdfFile = new File(downloadsDir, checkPdf);
+
+                                                    if (pdfFile.exists()) {
+                                                        binding.btnPrediction.setVisibility(View.GONE);
+                                                        binding.progressLoading.setVisibility(View.VISIBLE);
+                                                        callpredictionCode(getOTP);
+                                                    } else {
+
+
+                                                        binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                                        pdfOpen = true;
+
+                                                    }
+
+
+                                                }
+
+                                            } else {
+                                                Map<String, String> languageMap = new HashMap<>();
+                                                languageMap.put("1", "Hindi");
+                                                languageMap.put("2", "English");
+                                                languageMap.put("3", "Bengali");
+                                                languageMap.put("4", "Tamil");
+                                                languageMap.put("5", "Telugu");
+                                                languageMap.put("6", "Marathi");
+                                                languageMap.put("7", "Gujarati");
+                                                languageMap.put("8", "Kannada");
+                                                languageMap.put("9", "Malayalam");
+                                                languageMap.put("10", "Punjabi");
+                                                languageMap.put("11", "Assamese");
+                                                languageMap.put("12", "Manipuri");
+
+
+                                                String[] codes = language.split(",");
+                                                List<String> matchedLanguages = new ArrayList<>();
+
+                                                for (String code : codes) {
+                                                    code = code.trim();
+                                                    if (languageMap.containsKey(code)) {
+                                                        matchedLanguages.add(languageMap.get(code));
+                                                    }
+                                                }
+
+                                                if (!matchedLanguages.isEmpty()) {
+                                                    String message = String.join(" , ", matchedLanguages);
+                                                    showErrorMessage("This giveaway is only available for " + message + " language users");
+                                                } else {
+                                                    showErrorMessage("You can't participate in this prediction");
+                                                }
+
+
+                                            }
+
+                                        }
+
+
+                                  //  }
+
+
+                                } else{
+
+                                    binding.alertcreatorInfo.creatorLayout.setVisibility(View.VISIBLE);
+                                }
+
+                            }
+
+                        }else{
+
+                            if(isFirstTime.equals("1")){
+
+                                // double getCount = Double.parseDouble(contestTypeNine);
+                                String getTotalCount = userLimit;
+                                int totalJoinedCount = Integer.parseInt(getTotalCount);
+
+                                int unqieCount = Integer.parseInt(uniquejoinedCount);
+
+
+//                                if(unqieCount>=totalJoinedCount){
+//                                    showErrorMessage("Prediction Completed, Join another Giveaway");
+//                                }else{
+
+                                    SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+                                    String languageName = sharedLanguage.getString("languageName", "");
+                                    String languageID = sharedLanguage.getString("languagePosition", "");
+
+                                    List<String> list = Arrays.asList(language.split(","));
+                                    List<String> idsToCheck = Arrays.asList(languageID.split(","));
+                                    for (String id : idsToCheck) {
+                                        if (list.contains(id)) {
+
+                                            String otp = binding.editOtpView2.getOtp(); // always current
+                                            if (otp == null || otp.length() != 4) {
+                                                binding.otpError.setVisibility(View.VISIBLE);
+                                                binding.btnPrediction.setVisibility(View.VISIBLE);
+                                                binding.progressLoading.setVisibility(View.GONE);
+                                            } else {
+                                                String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                                                File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                                                File pdfFile = new File(downloadsDir, checkPdf);
+
+                                                if (pdfFile.exists()) {
+                                                    binding.btnPrediction.setVisibility(View.GONE);
+                                                    binding.progressLoading.setVisibility(View.VISIBLE);
+                                                    callpredictionCode(getOTP);
+                                                } else {
+
+
+                                                    binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                                    pdfOpen = true;
+
+                                                }
+
+
+                                            }
+
+                                        } else {
+                                            Map<String, String> languageMap = new HashMap<>();
+                                            languageMap.put("1", "Hindi");
+                                            languageMap.put("2", "English");
+                                            languageMap.put("3", "Bengali");
+                                            languageMap.put("4", "Tamil");
+                                            languageMap.put("5", "Telugu");
+                                            languageMap.put("6", "Marathi");
+                                            languageMap.put("7", "Gujarati");
+                                            languageMap.put("8", "Kannada");
+                                            languageMap.put("9", "Malayalam");
+                                            languageMap.put("10", "Punjabi");
+                                            languageMap.put("11", "Assamese");
+                                            languageMap.put("12", "Manipuri");
+
+
+                                            String[] codes = language.split(",");
+                                            List<String> matchedLanguages = new ArrayList<>();
+
+                                            for (String code : codes) {
+                                                code = code.trim();
+                                                if (languageMap.containsKey(code)) {
+                                                    matchedLanguages.add(languageMap.get(code));
+                                                }
+                                            }
+
+                                            if (!matchedLanguages.isEmpty()) {
+                                                String message = String.join(" , ", matchedLanguages);
+                                                showErrorMessage("This giveaway is only available for " + message + " language users");
+                                            } else {
+                                                showErrorMessage("You can't participate in this prediction");
+                                            }
+
+
+                                        }
+
+                                    }
+
+
+                               // }
+
+
+                            }else{
+                                if("1".equals(creatorRewards)){
+
+                                    // double getCount = Double.parseDouble(contestTypeNine);
+                                    String getTotalCount = userLimit;
+                                    int totalJoinedCount = Integer.parseInt(getTotalCount);
+
+                                    int unqieCount = Integer.parseInt(uniquejoinedCount);
+
+
+//                                    if(unqieCount>=totalJoinedCount){
+//                                        showErrorMessage("Prediction Completed, Join another Giveaway");
+//                                    }else{
+
+                                        SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+                                        String languageName = sharedLanguage.getString("languageName", "");
+                                        String languageID = sharedLanguage.getString("languagePosition", "");
+
+                                        List<String> list = Arrays.asList(language.split(","));
+                                        List<String> idsToCheck = Arrays.asList(languageID.split(","));
+                                        for (String id : idsToCheck) {
+                                            if (list.contains(id)) {
+
+                                                String otp = binding.editOtpView2.getOtp(); // always current
+                                                if (otp == null || otp.length() != 4) {
+                                                    binding.otpError.setVisibility(View.VISIBLE);
+                                                    binding.btnPrediction.setVisibility(View.VISIBLE);
+                                                    binding.progressLoading.setVisibility(View.GONE);
+                                                } else {
+                                                    String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                                                    File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                                                    File pdfFile = new File(downloadsDir, checkPdf);
+
+                                                    if (pdfFile.exists()) {
+                                                        binding.btnPrediction.setVisibility(View.GONE);
+                                                        binding.progressLoading.setVisibility(View.VISIBLE);
+                                                        callpredictionCode(getOTP);
+                                                    } else {
+
+
+                                                        binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                                        pdfOpen = true;
+
+                                                    }
+
+
+                                                }
+
+                                            } else {
+                                                Map<String, String> languageMap = new HashMap<>();
+                                                languageMap.put("1", "Hindi");
+                                                languageMap.put("2", "English");
+                                                languageMap.put("3", "Bengali");
+                                                languageMap.put("4", "Tamil");
+                                                languageMap.put("5", "Telugu");
+                                                languageMap.put("6", "Marathi");
+                                                languageMap.put("7", "Gujarati");
+                                                languageMap.put("8", "Kannada");
+                                                languageMap.put("9", "Malayalam");
+                                                languageMap.put("10", "Punjabi");
+                                                languageMap.put("11", "Assamese");
+                                                languageMap.put("12", "Manipuri");
+
+
+                                                String[] codes = language.split(",");
+                                                List<String> matchedLanguages = new ArrayList<>();
+
+                                                for (String code : codes) {
+                                                    code = code.trim();
+                                                    if (languageMap.containsKey(code)) {
+                                                        matchedLanguages.add(languageMap.get(code));
+                                                    }
+                                                }
+
+                                                if (!matchedLanguages.isEmpty()) {
+                                                    String message = String.join(" , ", matchedLanguages);
+                                                    showErrorMessage("This giveaway is only available for " + message + " language users");
+                                                } else {
+                                                    showErrorMessage("You can't participate in this prediction");
+                                                }
+
+
+                                            }
+
+                                        }
+
+
+                                   // }
+
+
+                                } else{
+
+                                    binding.alertcreatorInfo.creatorLayout.setVisibility(View.VISIBLE);
+                                }
+                            }
+                        }
+
+
+
+
+
+
+                    }else if(winInviter.equals("3")) {
+
+                        //  double getCount = Double.parseDouble(contestTypeNine);
+                        String getTotalCount = userLimit;
+                        int totalJoinedCount = Integer.parseInt(getTotalCount);
+
+                        int unqieCount = Integer.parseInt(uniquejoinedCount);
+
+
+                        if(unqieCount>=totalJoinedCount){
+                            showErrorMessage("Prediction Completed, Join another Giveaway");
+                        }else {
+
+                            SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+                            String languageName = sharedLanguage.getString("languageName", "");
+                            String languageID = sharedLanguage.getString("languagePosition", "");
+
+                            List<String> list = Arrays.asList(language.split(","));
+
+                            List<String> idsToCheck = Arrays.asList(languageID.split(","));
+                            for (String id : idsToCheck) {
+                                if (list.contains(id)) {
+
+                                    String otp = binding.editOtpView.getOtp(); // always current
+                                    if (otp == null || otp.length() != 5) {
+                                        binding.otpError.setVisibility(View.VISIBLE);
+                                        binding.btnPrediction.setVisibility(View.VISIBLE);
+                                        binding.progressLoading.setVisibility(View.GONE);
+                                    } else {
+                                        String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                                        File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                                        File pdfFile = new File(downloadsDir, checkPdf);
+
+                                        if (pdfFile.exists()) {
+                                            binding.btnPrediction.setVisibility(View.GONE);
+                                            binding.progressLoading.setVisibility(View.VISIBLE);
+                                            callpredictionCode(getOTP);
+                                        } else {
+
+
+                                            binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                            pdfOpen = true;
+
+                                        }
+
+
+                                    }
+
+                                    // Toast.makeText(getApplicationContext(), "Success", Toast.LENGTH_SHORT).show();
+
+                                } else {
+
+
+                                    Map<String, String> languageMap = new HashMap<>();
+                                    languageMap.put("1", "Hindi");
+                                    languageMap.put("2", "English");
+                                    languageMap.put("3", "Bengali");
+                                    languageMap.put("4", "Tamil");
+                                    languageMap.put("5", "Telugu");
+                                    languageMap.put("6", "Marathi");
+                                    languageMap.put("7", "Gujarati");
+                                    languageMap.put("8", "Kannada");
+                                    languageMap.put("9", "Malayalam");
+                                    languageMap.put("10", "Punjabi");
+                                    languageMap.put("11", "Assamese");
+                                    languageMap.put("12", "Manipuri");
+
+
+                                    String[] codes = language.split(",");
+                                    List<String> matchedLanguages = new ArrayList<>();
+
+                                    for (String code : codes) {
+                                        code = code.trim();
+                                        if (languageMap.containsKey(code)) {
+                                            matchedLanguages.add(languageMap.get(code));
+                                        }
+                                    }
+
+                                    if (!matchedLanguages.isEmpty()) {
+                                        String message = String.join(" , ", matchedLanguages);
+                                        showErrorMessage("This giveaway is only available for " + message + " language users");
+                                    } else {
+                                        showErrorMessage("You can't participate in this prediction");
+                                    }
+
+
+                                }
+
+                            }
+
+                        }
+
+
+
+                    }else if(winInviter.equals("4")){
+
+                        String otp = binding.editOtpView.getOtp(); // always current
+                        if (otp == null || otp.length() != 5) {
+                            binding.otpError.setVisibility(View.VISIBLE);
+                            binding.btnPrediction.setVisibility(View.VISIBLE);
+                            binding.progressLoading.setVisibility(View.GONE);
+                        }else{
+                            String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                            File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                            File pdfFile = new File(downloadsDir, checkPdf);
+
+                            if (pdfFile.exists()) {
+                                binding.btnPrediction.setVisibility(View.GONE);
+                                binding.progressLoading.setVisibility(View.VISIBLE);
+                                callpredictionCode(getOTP);
+                            }else{
+
+
+                                binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                pdfOpen = true;
+
+                            }
+
+
+                        }
+
+
+                    }else{
+
+                        String otp = binding.editOtpView3.getOtp(); // always current
+                        if (otp == null || otp.length() != 2) {
+                            binding.otpError.setVisibility(View.VISIBLE);
+                            binding.btnPrediction.setVisibility(View.VISIBLE);
+                            binding.progressLoading.setVisibility(View.GONE);
+                        }else{
+                            String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                            File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                            File pdfFile = new File(downloadsDir, checkPdf);
+
+                            if (pdfFile.exists()) {
+                                binding.btnPrediction.setVisibility(View.GONE);
+                                binding.progressLoading.setVisibility(View.VISIBLE);
+                                callpredictionCode(getOTP);
+                            }else{
+
+
+                                binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                pdfOpen = true;
+
+                            }
+
+
+                        }
+
+                    }
+
+                }else if(giveawayType.equals("18")){
+
+                    if(saveduserID.equals(createdbyID)){
+                        showErrorMessage("You can't join on your own giveaway");
+                        return;
+                    }
 
                     //18 TYPE END
 
                     if("1".equals(qrClicked)){
 
+                        todayDate = getTodayDate();
+
 
                         if(channelType.equals("1")){
 
                             // double getCount = Double.parseDouble(contestTypeNine);
-                            String getTotalCount = contestTypeNine;
+                            String getTotalCount = userLimit;
                             int totalJoinedCount = Integer.parseInt(getTotalCount);
 
                             int unqieCount = Integer.parseInt(uniquejoinedCount);
@@ -5945,7 +7182,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                         }else if(channelType.equals("2")){
 
                             // double getCount = Double.parseDouble(contestTypeNine);
-                            String getTotalCount = contestTypeNine;
+                            String getTotalCount = userLimit;
                             int totalJoinedCount = Integer.parseInt(getTotalCount);
 
                             int unqieCount = Integer.parseInt(joinedCountSpcl);
@@ -6036,7 +7273,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                         }else if(winInviter.equals("3")) {
 
                             //  double getCount = Double.parseDouble(contestTypeNine);
-                            String getTotalCount = contestTypeNine;
+                            String getTotalCount = userLimit;
                             int totalJoinedCount = Integer.parseInt(getTotalCount);
 
                             int unqieCount = Integer.parseInt(uniquejoinedCount);
@@ -6187,47 +7424,40 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
 
                     }else{
+                        prefs = getSharedPreferences("MyPrefs", MODE_PRIVATE);
 
+                        String lastDate = prefs.getString("last_click_date", "");
+                         todayDate = getTodayDate();
 
-                        new AlertDialog.Builder(DetailActivity.this)
-                                .setTitle("Use Giveaway Link to Join")
-                                .setMessage("Join only by giveaway link at shop")
+                        if (todayDate.equals(lastDate)) {
+                            // Already clicked today
+//                            new AlertDialog.Builder(DetailActivity.this)
+//                                    .setTitle("Scan QR to Join")
+//                                    .setMessage("Join only by scanning QR code at shop (or) via giveaway link")
+//
+//                                    // .setMessage("Only "+joinedCountSpcl+" out of "+contestTypeNine+" participants (50%) can join via the link. To participate in this giveaway, visit the shop and scan the QR code!")
+//                                    .setPositiveButton("Scan Now", (dialog, which) -> {
+//                                        Intent intent = new Intent(getApplicationContext(), QRScannerActivity.class);
+//                                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+//                                        startActivity(intent);
+//                                        finish();
+//                                    })
+//                                    .setNegativeButton("Cancel", (dialog, which) -> {
+//                                        // Cancel clicked
+//                                        dialog.dismiss();
+//                                    })
+//                                    .show();
+                            binding.alertscanqr.alertScannow.setVisibility(View.VISIBLE);
+                         } else {
+                            todayDate = getTodayDate();
+                            // Allow click
+                            if(channelType.equals("1")){
 
-                                // .setMessage("Only "+joinedCountSpcl+" out of "+contestTypeNine+" participants (50%) can join via the link. To participate in this giveaway, visit the shop and scan the QR code!")
-                                .setPositiveButton("Click Link Now", (dialog, which) -> {
-//                                    Intent intent = new Intent(getApplicationContext(), QRScannerActivity.class);
-//                                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-//                                    startActivity(intent);
-//                                    finish();
-                                    dialog.dismiss();
-                                })
+                                // double getCount = Double.parseDouble(contestTypeNine);
+                                String getTotalCount = userLimit;
+                                int totalJoinedCount = Integer.parseInt(getTotalCount);
 
-                                .show();
-                    }
-
-
-
-
-
-
-
-                    //17 TYPE END
-
-                }else if(giveawayType.equals("18")){
-
-
-                    //18 TYPE END
-
-                    if("1".equals(qrClicked)){
-
-
-                        if(channelType.equals("1")){
-
-                            // double getCount = Double.parseDouble(contestTypeNine);
-                            String getTotalCount = contestTypeNine;
-                            int totalJoinedCount = Integer.parseInt(getTotalCount);
-
-                            int unqieCount = Integer.parseInt(uniquejoinedCount);
+                                int unqieCount = Integer.parseInt(uniquejoinedCount);
 
 
 
@@ -6317,15 +7547,15 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 //                            }
 
 
-                           // }
+                                // }
 
-                        }else if(channelType.equals("2")){
+                            }else if(channelType.equals("2")){
 
-                            // double getCount = Double.parseDouble(contestTypeNine);
-                            String getTotalCount = contestTypeNine;
-                            int totalJoinedCount = Integer.parseInt(getTotalCount);
+                                // double getCount = Double.parseDouble(contestTypeNine);
+                                String getTotalCount = userLimit;
+                                int totalJoinedCount = Integer.parseInt(getTotalCount);
 
-                            int unqieCount = Integer.parseInt(joinedCountSpcl);
+                                int unqieCount = Integer.parseInt(joinedCountSpcl);
 
 //
 //                            if(unqieCount>=totalJoinedCount){
@@ -6405,192 +7635,249 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                                 }
 
 
-                          //  }
+                                //  }
 
 
 
 
-                        }else if(winInviter.equals("3")) {
+                            }else if(winInviter.equals("3")) {
 
-                            //  double getCount = Double.parseDouble(contestTypeNine);
-                            String getTotalCount = contestTypeNine;
-                            int totalJoinedCount = Integer.parseInt(getTotalCount);
+                                //  double getCount = Double.parseDouble(contestTypeNine);
+                                String getTotalCount = userLimit;
+                                int totalJoinedCount = Integer.parseInt(getTotalCount);
 
-                            int unqieCount = Integer.parseInt(uniquejoinedCount);
+                                int unqieCount = Integer.parseInt(uniquejoinedCount);
 
 
-                            if(unqieCount>=totalJoinedCount){
-                                showErrorMessage("Prediction Completed, Join another Giveaway");
-                            }else {
+                                if(unqieCount>=totalJoinedCount){
+                                    showErrorMessage("Prediction Completed, Join another Giveaway");
+                                }else {
 
-                                SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
-                                String languageName = sharedLanguage.getString("languageName", "");
-                                String languageID = sharedLanguage.getString("languagePosition", "");
+                                    SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+                                    String languageName = sharedLanguage.getString("languageName", "");
+                                    String languageID = sharedLanguage.getString("languagePosition", "");
 
-                                List<String> list = Arrays.asList(language.split(","));
+                                    List<String> list = Arrays.asList(language.split(","));
 
-                                List<String> idsToCheck = Arrays.asList(languageID.split(","));
-                                for (String id : idsToCheck) {
-                                    if (list.contains(id)) {
+                                    List<String> idsToCheck = Arrays.asList(languageID.split(","));
+                                    for (String id : idsToCheck) {
+                                        if (list.contains(id)) {
 
-                                        String otp = binding.editOtpView.getOtp(); // always current
-                                        if (otp == null || otp.length() != 5) {
-                                            binding.otpError.setVisibility(View.VISIBLE);
-                                            binding.btnPrediction.setVisibility(View.VISIBLE);
-                                            binding.progressLoading.setVisibility(View.GONE);
-                                        } else {
-                                            String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
-                                            File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                                            File pdfFile = new File(downloadsDir, checkPdf);
-
-                                            if (pdfFile.exists()) {
-                                                binding.btnPrediction.setVisibility(View.GONE);
-                                                binding.progressLoading.setVisibility(View.VISIBLE);
-                                                callpredictionCode(getOTP);
+                                            String otp = binding.editOtpView.getOtp(); // always current
+                                            if (otp == null || otp.length() != 5) {
+                                                binding.otpError.setVisibility(View.VISIBLE);
+                                                binding.btnPrediction.setVisibility(View.VISIBLE);
+                                                binding.progressLoading.setVisibility(View.GONE);
                                             } else {
+                                                String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                                                File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                                                File pdfFile = new File(downloadsDir, checkPdf);
+
+                                                if (pdfFile.exists()) {
+                                                    binding.btnPrediction.setVisibility(View.GONE);
+                                                    binding.progressLoading.setVisibility(View.VISIBLE);
+                                                    callpredictionCode(getOTP);
+                                                } else {
 
 
-                                                binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
-                                                pdfOpen = true;
+                                                    binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                                    pdfOpen = true;
+
+                                                }
+
 
                                             }
 
+                                            // Toast.makeText(getApplicationContext(), "Success", Toast.LENGTH_SHORT).show();
 
-                                        }
-
-                                        // Toast.makeText(getApplicationContext(), "Success", Toast.LENGTH_SHORT).show();
-
-                                    } else {
-
-
-                                        Map<String, String> languageMap = new HashMap<>();
-                                        languageMap.put("1", "Hindi");
-                                        languageMap.put("2", "English");
-                                        languageMap.put("3", "Bengali");
-                                        languageMap.put("4", "Tamil");
-                                        languageMap.put("5", "Telugu");
-                                        languageMap.put("6", "Marathi");
-                                        languageMap.put("7", "Gujarati");
-                                        languageMap.put("8", "Kannada");
-                                        languageMap.put("9", "Malayalam");
-                                        languageMap.put("10", "Punjabi");
-                                        languageMap.put("11", "Assamese");
-                                        languageMap.put("12", "Manipuri");
-
-
-                                        String[] codes = language.split(",");
-                                        List<String> matchedLanguages = new ArrayList<>();
-
-                                        for (String code : codes) {
-                                            code = code.trim();
-                                            if (languageMap.containsKey(code)) {
-                                                matchedLanguages.add(languageMap.get(code));
-                                            }
-                                        }
-
-                                        if (!matchedLanguages.isEmpty()) {
-                                            String message = String.join(" , ", matchedLanguages);
-                                            showErrorMessage("This giveaway is only available for " + message + " language users");
                                         } else {
-                                            showErrorMessage("You can't participate in this prediction");
-                                        }
 
+
+                                            Map<String, String> languageMap = new HashMap<>();
+                                            languageMap.put("1", "Hindi");
+                                            languageMap.put("2", "English");
+                                            languageMap.put("3", "Bengali");
+                                            languageMap.put("4", "Tamil");
+                                            languageMap.put("5", "Telugu");
+                                            languageMap.put("6", "Marathi");
+                                            languageMap.put("7", "Gujarati");
+                                            languageMap.put("8", "Kannada");
+                                            languageMap.put("9", "Malayalam");
+                                            languageMap.put("10", "Punjabi");
+                                            languageMap.put("11", "Assamese");
+                                            languageMap.put("12", "Manipuri");
+
+
+                                            String[] codes = language.split(",");
+                                            List<String> matchedLanguages = new ArrayList<>();
+
+                                            for (String code : codes) {
+                                                code = code.trim();
+                                                if (languageMap.containsKey(code)) {
+                                                    matchedLanguages.add(languageMap.get(code));
+                                                }
+                                            }
+
+                                            if (!matchedLanguages.isEmpty()) {
+                                                String message = String.join(" , ", matchedLanguages);
+                                                showErrorMessage("This giveaway is only available for " + message + " language users");
+                                            } else {
+                                                showErrorMessage("You can't participate in this prediction");
+                                            }
+
+
+                                        }
 
                                     }
 
                                 }
 
-                            }
 
 
+                            }else if(winInviter.equals("4")){
 
-                        }else if(winInviter.equals("4")){
-
-                            String otp = binding.editOtpView.getOtp(); // always current
-                            if (otp == null || otp.length() != 5) {
-                                binding.otpError.setVisibility(View.VISIBLE);
-                                binding.btnPrediction.setVisibility(View.VISIBLE);
-                                binding.progressLoading.setVisibility(View.GONE);
-                            }else{
-                                String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
-                                File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                                File pdfFile = new File(downloadsDir, checkPdf);
-
-                                if (pdfFile.exists()) {
-                                    binding.btnPrediction.setVisibility(View.GONE);
-                                    binding.progressLoading.setVisibility(View.VISIBLE);
-                                    callpredictionCode(getOTP);
+                                String otp = binding.editOtpView.getOtp(); // always current
+                                if (otp == null || otp.length() != 5) {
+                                    binding.otpError.setVisibility(View.VISIBLE);
+                                    binding.btnPrediction.setVisibility(View.VISIBLE);
+                                    binding.progressLoading.setVisibility(View.GONE);
                                 }else{
+                                    String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                                    File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                                    File pdfFile = new File(downloadsDir, checkPdf);
+
+                                    if (pdfFile.exists()) {
+                                        binding.btnPrediction.setVisibility(View.GONE);
+                                        binding.progressLoading.setVisibility(View.VISIBLE);
+                                        callpredictionCode(getOTP);
+                                    }else{
 
 
-                                    binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
-                                    pdfOpen = true;
+                                        binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                        pdfOpen = true;
+
+                                    }
+
 
                                 }
 
 
-                            }
-
-
-                        }else{
-
-                            String otp = binding.editOtpView3.getOtp(); // always current
-                            if (otp == null || otp.length() != 2) {
-                                binding.otpError.setVisibility(View.VISIBLE);
-                                binding.btnPrediction.setVisibility(View.VISIBLE);
-                                binding.progressLoading.setVisibility(View.GONE);
                             }else{
-                                String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
-                                File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                                File pdfFile = new File(downloadsDir, checkPdf);
 
-                                if (pdfFile.exists()) {
-                                    binding.btnPrediction.setVisibility(View.GONE);
-                                    binding.progressLoading.setVisibility(View.VISIBLE);
-                                    callpredictionCode(getOTP);
+                                String otp = binding.editOtpView3.getOtp(); // always current
+                                if (otp == null || otp.length() != 2) {
+                                    binding.otpError.setVisibility(View.VISIBLE);
+                                    binding.btnPrediction.setVisibility(View.VISIBLE);
+                                    binding.progressLoading.setVisibility(View.GONE);
                                 }else{
+                                    String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                                    File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                                    File pdfFile = new File(downloadsDir, checkPdf);
+
+                                    if (pdfFile.exists()) {
+                                        binding.btnPrediction.setVisibility(View.GONE);
+                                        binding.progressLoading.setVisibility(View.VISIBLE);
+                                        callpredictionCode(getOTP);
+                                    }else{
 
 
-                                    binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
-                                    pdfOpen = true;
+                                        binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                        pdfOpen = true;
+
+                                    }
+
 
                                 }
 
-
                             }
+
+
 
                         }
 
 
-
-                    }else{
-
-
-                        new AlertDialog.Builder(DetailActivity.this)
-                                .setTitle("Scan QR to Join")
-                                .setMessage("Join only by scanning QR code at shop (or) via giveaway link")
-
-                                // .setMessage("Only "+joinedCountSpcl+" out of "+contestTypeNine+" participants (50%) can join via the link. To participate in this giveaway, visit the shop and scan the QR code!")
-                                .setPositiveButton("Scan Now", (dialog, which) -> {
-                                    Intent intent = new Intent(getApplicationContext(), QRScannerActivity.class);
-                                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                    startActivity(intent);
-                                    finish();
-                                })
-                                .setNegativeButton("Cancel", (dialog, which) -> {
-                                    // Cancel clicked
-                                    dialog.dismiss();
-                                })
-                                .show();
                     }
 
 
 
 
-
-
-
                     //18 TYPE END
+
+                }else if(giveawayType.equals("20")){
+
+                    if(saveduserID.equals(createdbyID)){
+                        showErrorMessage("You can't join on your own giveaway");
+                        return;
+                    }
+
+                        if("1".equals(creatorRewards)){
+
+
+                            //20TYPE END
+
+                            // double getCount = Double.parseDouble(contestTypeNine);
+                            String getTotalCount = userLimit;
+
+                            SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+                            String languageName = sharedLanguage.getString("languageName", "");
+                            String languageID = sharedLanguage.getString("languagePosition", "");
+
+
+                            boolean isMatch = false;
+
+                            for (String v1 : language.split(",")) {
+                                for (String v2 : languageID.split(",")) {
+                                    if (v1.equals(v2)) {
+                                        isMatch = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            //if (isMatch == true) {
+
+                            String otp = binding.editOtpView2.getOtp(); // always current
+                            if (otp == null || otp.length() != 4) {
+                                binding.otpError.setVisibility(View.VISIBLE);
+                                binding.btnPrediction.setVisibility(View.VISIBLE);
+                                binding.progressLoading.setVisibility(View.GONE);
+                            } else {
+                                String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                                File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                                File pdfFile = new File(downloadsDir, checkPdf);
+
+                                if (pdfFile.exists()) {
+                                    binding.btnPrediction.setVisibility(View.GONE);
+                                    binding.progressLoading.setVisibility(View.VISIBLE);
+                                    callpredictionCode(getOTP);
+                                } else {
+
+                                    if("1".equals(qrClickedShop)){
+                                        binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                        pdfOpen = true;
+                                    }else{
+                                        checkJoinCountQR();
+                                    }
+
+
+
+                                }
+
+
+                            }
+
+                            //20 TYPE END
+                        }else{
+
+                            binding.alertcreatorInfo.creatorLayout.setVisibility(View.VISIBLE);
+
+                        }
+
+
+
+
+
+
+
 
                 }else{
 
@@ -7392,6 +8679,94 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
 
 
+                }else if(giveawayType.equals("17")){
+
+                    if(channelType.equals("1")){
+                        binding.editOtpView2.startAnimation(zoomIn);
+                        binding.otpError.startAnimation(zoomIn);
+                        // When zoom-in ends, start zoom-out automatically
+                        zoomIn.setAnimationListener(new Animation.AnimationListener() {
+                            boolean outStarted = false;
+
+                            @Override
+                            public void onAnimationStart(Animation animation) { }
+
+                            @Override
+                            public void onAnimationEnd(Animation animation) {
+                                // Prevents double-calls (safety)
+                                if (!outStarted) {
+                                    outStarted = true;
+                                    binding.editOtpView2.startAnimation(zoomOut);
+                                    binding.otpError.startAnimation(zoomOut);
+                                }
+                            }
+
+                            @Override
+                            public void onAnimationRepeat(Animation animation) { }
+                        });
+
+                        binding.otpError.setVisibility(View.VISIBLE);
+                        binding.otpError.setText("Give it another shot!");
+
+                    }else  if(channelType.equals("2")){
+                        binding.editOtpView2.startAnimation(zoomIn);
+                        binding.otpError.startAnimation(zoomIn);
+                        // When zoom-in ends, start zoom-out automatically
+                        zoomIn.setAnimationListener(new Animation.AnimationListener() {
+                            boolean outStarted = false;
+
+                            @Override
+                            public void onAnimationStart(Animation animation) { }
+
+                            @Override
+                            public void onAnimationEnd(Animation animation) {
+                                // Prevents double-calls (safety)
+                                if (!outStarted) {
+                                    outStarted = true;
+                                    binding.editOtpView2.startAnimation(zoomOut);
+                                    binding.otpError.startAnimation(zoomOut);
+                                }
+                            }
+
+                            @Override
+                            public void onAnimationRepeat(Animation animation) { }
+                        });
+
+                        binding.otpError.setVisibility(View.VISIBLE);
+                        binding.otpError.setText("Give it another shot!");
+
+                    }else{
+                        binding.editOtpView3.startAnimation(zoomIn);
+                        binding.otpError.startAnimation(zoomIn);
+                        // When zoom-in ends, start zoom-out automatically
+                        zoomIn.setAnimationListener(new Animation.AnimationListener() {
+                            boolean outStarted = false;
+
+                            @Override
+                            public void onAnimationStart(Animation animation) { }
+
+                            @Override
+                            public void onAnimationEnd(Animation animation) {
+                                // Prevents double-calls (safety)
+                                if (!outStarted) {
+                                    outStarted = true;
+                                    binding.editOtpView3.startAnimation(zoomOut);
+                                    binding.otpError.startAnimation(zoomOut);
+                                }
+                            }
+
+                            @Override
+                            public void onAnimationRepeat(Animation animation) { }
+                        });
+
+                        binding.otpError.setVisibility(View.VISIBLE);
+                        binding.otpError.setText("Give it another shot!");
+
+
+                    }
+
+
+
                 }else if(giveawayType.equals("12")){
 
                     binding.editOtpView6.startAnimation(zoomIn);
@@ -7602,7 +8977,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
         String htmlText = "The Locked PDF Contains the <font color='#E70505'>Winning Number!</font>";
         binding.alertpdfinfo.pdfinfoTxt.setText(Html.fromHtml(htmlText, Html.FROM_HTML_MODE_LEGACY));
 
-        if(giveawayType.equals("15") || giveawayType.equals("16")){
+        if(giveawayType.equals("15") || giveawayType.equals("16")|| giveawayType.equals("17") || giveawayType.equals("18") || giveawayType.equals("20")){
             binding.alertpdfinfo.pdfinfosubtxt.setText("\uD83C\uDFC6Pre-created Winning Number is securely stored in this PDF\uD83D\uDD11Unlock once completed, with the announced password to verify the result.");
 
         }else{
@@ -7610,21 +8985,15 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
         }
 
-        if(giveawayType.equals("17")){
-            binding.alertpdfinfo.pdfinfosubtxt.setText("\uD83C\uDFC6Pre-created Winning Number is securely stored in this PDF\uD83D\uDD11Unlock once completed, with the announced password to verify the result.");
 
-        }else{
-            binding.alertpdfinfo.pdfinfosubtxt.setText("\uD83C\uDFC6Pre-created Winning Number is securely stored in this PDF\uD83D\uDD11Unlock it after "+formattedTime+" with the announced password to verify the result.");
 
-        }
-
-        if(giveawayType.equals("18")){
-            binding.alertpdfinfo.pdfinfosubtxt.setText("\uD83C\uDFC6Pre-created Winning Number is securely stored in this PDF\uD83D\uDD11Unlock once completed, with the announced password to verify the result.");
-
-        }else{
-            binding.alertpdfinfo.pdfinfosubtxt.setText("\uD83C\uDFC6Pre-created Winning Number is securely stored in this PDF\uD83D\uDD11Unlock it after "+formattedTime+" with the announced password to verify the result.");
-
-        }
+//        if(giveawayType.equals("18")){
+//            binding.alertpdfinfo.pdfinfosubtxt.setText("\uD83C\uDFC6Pre-created Winning Number is securely stored in this PDF\uD83D\uDD11Unlock once completed, with the announced password to verify the result.");
+//
+//        }else{
+//            binding.alertpdfinfo.pdfinfosubtxt.setText("\uD83C\uDFC6Pre-created Winning Number is securely stored in this PDF\uD83D\uDD11Unlock it after "+formattedTime+" with the announced password to verify the result.");
+//
+//        }
 
 
         //SPONTITLE
@@ -7695,6 +9064,67 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                         }
                     }
                 }else if(giveawayType.equals("16")) {
+
+                    if (channelType.equals("1")) {
+
+                        String url = pageLink;
+                        Intent intent = new Intent(Intent.ACTION_VIEW);
+                        intent.setData(Uri.parse(url));
+                        intent.setPackage("com.google.android.youtube"); // Telegram package
+
+                        try {
+                            startActivity(intent);
+                        } catch (ActivityNotFoundException e) {
+                            // Fallback to browser if WhatsApp is not installed
+                            Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                            startActivity(browserIntent);
+                        }
+
+                        SharedPreferences sharedytubeTri = getSharedPreferences("ytube"+giveawayId, Context.MODE_PRIVATE);
+                        SharedPreferences.Editor editorytubeTri = sharedytubeTri.edit();
+                        editorytubeTri.putString("trigger", "");
+                        editorytubeTri.apply();
+
+                    }
+                    else if (channelType.equals("2")) {
+                        String url = pageLink;
+                        Intent intent = new Intent(Intent.ACTION_VIEW);
+                        intent.setData(Uri.parse(url));
+                        intent.setPackage("com.instagram.android"); // Telegram package
+
+                        try {
+                            startActivity(intent);
+                        } catch (ActivityNotFoundException e) {
+                            // Fallback to browser if WhatsApp is not installed
+                            Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                            startActivity(browserIntent);
+                        }
+
+
+                        SharedPreferences sharedinstaTri = getSharedPreferences("insta"+giveawayId, Context.MODE_PRIVATE);
+                        SharedPreferences.Editor editorinstaTri = sharedinstaTri.edit();
+                        editorinstaTri.putString("trigger", "");
+                        editorinstaTri.apply();
+
+
+
+
+
+                    }  else if (channelType.equals("4")) {
+
+                        try {
+                            Intent intent = new Intent(Intent.ACTION_VIEW);
+                            intent.setData(Uri.parse("market://details?id=" + pageLink));
+                            startActivity(intent);
+
+                        } catch (Exception e) {
+                            // If the Play Store app is not available, open the Play Store website
+                            Intent intent = new Intent(Intent.ACTION_VIEW);
+                            intent.setData(Uri.parse("https://play.google.com/store/apps/details?id=" + pageLink));
+                            startActivity(intent);
+                        }
+                    }
+                }else if(giveawayType.equals("17")) {
 
                     if (channelType.equals("1")) {
 
@@ -7846,8 +9276,178 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
 
 
+        //QR SCANNER PREVIEW
+        mCodeScanner = new CodeScanner(this, binding.alertqescan.scannerView);
+        mCodeScanner.setDecodeCallback(new DecodeCallback() {
+            @Override
+            public void onDecoded(@NonNull final Result result) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        // qrText.setText("QR Code Scanning...");
+                        String qrCopy = result.getText();
+
+                        binding.progressCircular.setVisibility(View.VISIBLE);
+
+                        String key = "eNwEkCgUvBp29imvp8x6H7WsUMD4fI+q0arwaa0p+XA=";
+                        String decrypted;
+
+                        String decryptValue = qrCopy.replace("https://mytrezzo.com/giveaway/","").replace("_","/").replace("@","+");
+
+                        try {
+                            decrypted = AESHelper.decrypt(decryptValue, key);
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                            return;
+                        }
+
+                        String[] parts = decrypted.split("/");
+
+                        if (parts.length < 4) {
+                            Log.e("DEEPLINK", "Invalid decrypted parts");
+                            return;
+                        }
+
+                        String shopType = parts[0];   // "shop" or "shops"
+                        String number = parts[1];
+                        String accessName = parts[2];
+                        String accessDate = parts[3];
+                        accessVisitorCreator= parts[4];
+
+                        try {
+                            SimpleDateFormat format = new SimpleDateFormat(
+                                    "dd-MM-yyyy HH:mm:ss",
+                                    Locale.getDefault()
+                            );
+
+                            Date givenDate = format.parse(accessDate);
+                            Date currentDate = new Date();
+
+                            long diffMillis = currentDate.getTime() - givenDate.getTime();
+                            long diffMinutes = diffMillis / (60 * 1000);
+
+                            if (diffMinutes <= 10) {
+
+                                if (number.equals(createdbyID)) {
+                                    binding.progressCircular.setVisibility(View.GONE);
+                                    binding.alertqescan.qrscanLayout.setVisibility(View.GONE);
 
 
+                                    binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                                    pdfOpen = true;
+
+                                    //checkGiveawayLive(saveduserID,"trezzo-1@ybl");
+
+                                }  else{
+
+                                    showErrorMessage("Invalid Shop QR");
+
+                                }
+
+                            } else {
+
+                                showErrorMessage("QR Expired!");
+                                binding.alertqescan.qrscanLayout.setVisibility(View.GONE);
+
+                            }
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+
+
+
+
+                    }
+                });
+            }
+        });
+        binding.alertqescan.scannerView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                mCodeScanner.startPreview();
+            }
+        });
+
+        binding.alertqescan.qrScanCancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                binding.alertqescan.qrscanLayout.setVisibility(View.GONE);
+                mCodeScanner.releaseResources();
+            }
+        });
+
+        cameraPermissionLauncher =
+                registerForActivityResult(
+                        new ActivityResultContracts.RequestPermission(),
+                        isGranted -> {
+
+                            if (isGranted) {
+
+//                                Toast.makeText(getApplicationContext(),
+//                                        "Camera Permission Granted ✅",
+//                                        Toast.LENGTH_SHORT).show();
+
+                                openScanner();
+                                hideKeyboard();
+
+                            } else {
+
+                                Toast.makeText(getApplicationContext(), "Camera Permission Denied ❌", Toast.LENGTH_SHORT).show();
+                            }
+                        });
+
+
+        cameraPermissionLauncher2 =
+                registerForActivityResult(
+                        new ActivityResultContracts.RequestPermission(),
+                        isGranted -> {
+
+                            if (isGranted) {
+
+//                                Toast.makeText(getApplicationContext(),
+//                                        "Camera Permission Granted ✅",
+//                                        Toast.LENGTH_SHORT).show();
+
+                                openCamera();
+
+                            } else {
+
+                                Toast.makeText(getApplicationContext(), "Camera Permission Denied ❌", Toast.LENGTH_SHORT).show();
+
+
+                            }
+                        });
+
+
+
+        binding.alertscanqr.alertScannowBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+
+                if (ContextCompat.checkSelfPermission(getApplicationContext(),
+                        Manifest.permission.CAMERA)
+                        == PackageManager.PERMISSION_GRANTED) {
+
+                    openCamera();
+
+                } else {
+
+                    cameraPermissionLauncher2.launch(Manifest.permission.CAMERA);
+                }
+
+
+            }
+        });
+
+        binding.alertscanqr.alertScannowClose.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                binding.alertscanqr.alertScannow.setVisibility(View.GONE);
+            }
+        });
 
 
         OnBackPressedCallback callback = new OnBackPressedCallback(true /* enabled by default */) {
@@ -7888,6 +9488,293 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
     }
 
+    private void openCamera() {
+
+        Intent intent = new Intent(getApplicationContext(), QRScannerActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+        finish();
+        binding.alertscanqr.alertScannow.setVisibility(View.GONE);
+    }
+
+    private void CallPrediction17() {
+
+        String getTotalCount = userLimit;
+        int totalJoinedCount = Integer.parseInt(getTotalCount);
+
+        int unqieCount = Integer.parseInt(uniquejoinedCount);
+
+
+
+//                                    if(unqieCount>=totalJoinedCount){
+//                                        showErrorMessage("Prediction Completed, Join another Giveaway");
+//                                    }else {
+
+        SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+        String languageName = sharedLanguage.getString("languageName", "");
+        String languageID = sharedLanguage.getString("languagePosition", "");
+
+
+        boolean isMatch = false;
+
+        for (String v1 : language.split(",")) {
+            for (String v2 : languageID.split(",")) {
+                if (v1.equals(v2)) {
+                    isMatch = true;
+                    break;
+                }
+            }
+        }
+        if (isMatch == true) {
+
+            String otp = binding.editOtpView2.getOtp(); // always current
+            if (otp == null || otp.length() != 4) {
+                binding.otpError.setVisibility(View.VISIBLE);
+                binding.btnPrediction.setVisibility(View.VISIBLE);
+                binding.progressLoading.setVisibility(View.GONE);
+            } else {
+                String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                File pdfFile = new File(downloadsDir, checkPdf);
+
+                if (pdfFile.exists()) {
+                    binding.btnPrediction.setVisibility(View.GONE);
+                    binding.progressLoading.setVisibility(View.VISIBLE);
+                    callpredictionCode(getOTP);
+                } else {
+
+
+                    binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                    pdfOpen = true;
+
+                }
+
+
+            }
+
+            // Toast.makeText(getApplicationContext(), "Success", Toast.LENGTH_SHORT).show();
+
+        } else {
+
+
+            Map<String, String> languageMap = new HashMap<>();
+            languageMap.put("1", "Hindi");
+            languageMap.put("2", "English");
+            languageMap.put("3", "Bengali");
+            languageMap.put("4", "Tamil");
+            languageMap.put("5", "Telugu");
+            languageMap.put("6", "Marathi");
+            languageMap.put("7", "Gujarati");
+            languageMap.put("8", "Kannada");
+            languageMap.put("9", "Malayalam");
+            languageMap.put("10", "Punjabi");
+            languageMap.put("11", "Assamese");
+            languageMap.put("12", "Manipuri");
+
+
+            String[] codes = language.split(",");
+            List<String> matchedLanguages = new ArrayList<>();
+
+            for (String code : codes) {
+                code = code.trim();
+                if (languageMap.containsKey(code)) {
+                    matchedLanguages.add(languageMap.get(code));
+                }
+            }
+
+            if (!matchedLanguages.isEmpty()) {
+                String message = String.join(" , ", matchedLanguages);
+                showErrorMessage("This giveaway is only available for " + message + " language users");
+            } else {
+                showErrorMessage("You can't participate in this prediction");
+            }
+
+        }
+    }
+
+    private void CallPrediction16() {
+
+        String getTotalCount = userLimit;
+        int totalJoinedCount = Integer.parseInt(getTotalCount);
+
+        int unqieCount = Integer.parseInt(uniquejoinedCount);
+
+
+
+//                                    if(unqieCount>=totalJoinedCount){
+//                                        showErrorMessage("Prediction Completed, Join another Giveaway");
+//                                    }else {
+
+        SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+        String languageName = sharedLanguage.getString("languageName", "");
+        String languageID = sharedLanguage.getString("languagePosition", "");
+
+
+        boolean isMatch = false;
+
+        for (String v1 : language.split(",")) {
+            for (String v2 : languageID.split(",")) {
+                if (v1.equals(v2)) {
+                    isMatch = true;
+                    break;
+                }
+            }
+        }
+        if (isMatch == true) {
+
+            String otp = binding.editOtpView2.getOtp(); // always current
+            if (otp == null || otp.length() != 4) {
+                binding.otpError.setVisibility(View.VISIBLE);
+                binding.btnPrediction.setVisibility(View.VISIBLE);
+                binding.progressLoading.setVisibility(View.GONE);
+            } else {
+                String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                File pdfFile = new File(downloadsDir, checkPdf);
+
+                if (pdfFile.exists()) {
+                    binding.btnPrediction.setVisibility(View.GONE);
+                    binding.progressLoading.setVisibility(View.VISIBLE);
+                    callpredictionCode(getOTP);
+                } else {
+
+
+                    binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                    pdfOpen = true;
+
+                }
+
+
+            }
+
+            // Toast.makeText(getApplicationContext(), "Success", Toast.LENGTH_SHORT).show();
+
+        } else {
+
+
+            Map<String, String> languageMap = new HashMap<>();
+            languageMap.put("1", "Hindi");
+            languageMap.put("2", "English");
+            languageMap.put("3", "Bengali");
+            languageMap.put("4", "Tamil");
+            languageMap.put("5", "Telugu");
+            languageMap.put("6", "Marathi");
+            languageMap.put("7", "Gujarati");
+            languageMap.put("8", "Kannada");
+            languageMap.put("9", "Malayalam");
+            languageMap.put("10", "Punjabi");
+            languageMap.put("11", "Assamese");
+            languageMap.put("12", "Manipuri");
+
+
+            String[] codes = language.split(",");
+            List<String> matchedLanguages = new ArrayList<>();
+
+            for (String code : codes) {
+                code = code.trim();
+                if (languageMap.containsKey(code)) {
+                    matchedLanguages.add(languageMap.get(code));
+                }
+            }
+
+            if (!matchedLanguages.isEmpty()) {
+                String message = String.join(" , ", matchedLanguages);
+                showErrorMessage("This giveaway is only available for " + message + " language users");
+            } else {
+                showErrorMessage("You can't participate in this prediction");
+            }
+
+        }
+    }
+
+    private void CallPrediction15() {
+
+        // double getCount = Double.parseDouble(contestTypeNine);
+        String getTotalCount = contestTypeNine;
+        int totalJoinedCount = Integer.parseInt(getTotalCount);
+
+        int unqieCount = Integer.parseInt(uniquejoinedCount);
+
+
+        if(unqieCount>=totalJoinedCount){
+            showErrorMessage("Prediction Completed, Join another Giveaway");
+        }else{
+
+            SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+            String languageName = sharedLanguage.getString("languageName", "");
+            String languageID = sharedLanguage.getString("languagePosition", "");
+
+            List<String> list = Arrays.asList(language.split(","));
+            List<String> idsToCheck = Arrays.asList(languageID.split(","));
+            for (String id : idsToCheck) {
+                if (list.contains(id)) {
+
+                    String otp = binding.editOtpView2.getOtp(); // always current
+                    if (otp == null || otp.length() != 4) {
+                        binding.otpError.setVisibility(View.VISIBLE);
+                        binding.btnPrediction.setVisibility(View.VISIBLE);
+                        binding.progressLoading.setVisibility(View.GONE);
+                    } else {
+                        String checkPdf = giveawayPdf.replace("https://www.trezzo.fun/production/uploads/giveaway/", "");
+                        File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                        File pdfFile = new File(downloadsDir, checkPdf);
+
+                        if (pdfFile.exists()) {
+                            binding.btnPrediction.setVisibility(View.GONE);
+                            binding.progressLoading.setVisibility(View.VISIBLE);
+                            callpredictionCode(getOTP);
+                        } else {
+
+
+                            binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                            pdfOpen = true;
+
+                        }
+
+
+                    }
+
+                } else {
+                    Map<String, String> languageMap = new HashMap<>();
+                    languageMap.put("1", "Hindi");
+                    languageMap.put("2", "English");
+                    languageMap.put("3", "Bengali");
+                    languageMap.put("4", "Tamil");
+                    languageMap.put("5", "Telugu");
+                    languageMap.put("6", "Marathi");
+                    languageMap.put("7", "Gujarati");
+                    languageMap.put("8", "Kannada");
+                    languageMap.put("9", "Malayalam");
+                    languageMap.put("10", "Punjabi");
+                    languageMap.put("11", "Assamese");
+                    languageMap.put("12", "Manipuri");
+
+
+                    String[] codes = language.split(",");
+                    List<String> matchedLanguages = new ArrayList<>();
+
+                    for (String code : codes) {
+                        code = code.trim();
+                        if (languageMap.containsKey(code)) {
+                            matchedLanguages.add(languageMap.get(code));
+                        }
+                    }
+
+                    if (!matchedLanguages.isEmpty()) {
+                        String message = String.join(" , ", matchedLanguages);
+                        showErrorMessage("This giveaway is only available for " + message + " language users");
+                    } else {
+                        showErrorMessage("You can't participate in this prediction");
+                    }
+
+
+                }
+
+            }
+
+
+        }
+    }
 
 
     private void CallSplitFunction() {
@@ -8284,7 +10171,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
     private void loadInterstitalAd() {
         AdRequest adRequest1 = new AdRequest.Builder().build();
-        InterstitialAd.load(getApplicationContext(), getResources().getString(R.string.test_interstital_ad), adRequest1, new InterstitialAdLoadCallback() {
+        InterstitialAd.load(getApplicationContext(), getResources().getString(R.string.live_interstital_ad), adRequest1, new InterstitialAdLoadCallback() {
             @Override
             public void onAdLoaded(@NonNull InterstitialAd interstitialAd) {
                 mInterstitial = interstitialAd;
@@ -9024,6 +10911,24 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 }
 
 
+            }else  if(giveawayType.equals("20")){
+
+
+                    if (otpValue < 4) {
+                        binding.otpError.setVisibility(View.VISIBLE);
+                        binding.btnPrediction.setVisibility(View.VISIBLE);
+                        binding.progressLoading.setVisibility(View.GONE);
+                    } else {
+
+                        // Optional: handle other cases
+                        binding.otpError.setVisibility(View.GONE);
+                        checkJoinCount();
+                        InputMethodManager inputMethodManager = (InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
+                        inputMethodManager.hideSoftInputFromWindow(binding.main.getApplicationWindowToken(),0);
+
+                    }
+
+
             }
 
             else{
@@ -9551,28 +11456,11 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
                         }else{
 
-                            if(postLink.isEmpty()){
 
-                                if(createdbyID.equals(saveduserID)){
-                                    binding.alertwatchads.alertAdslayout.setVisibility(View.VISIBLE);
-                                    hideKeyboard();
-                                }else{
-                                    if(giveawayType.equals("17")){
-                                        binding.alertwatchads.alertAdslayout.setVisibility(View.VISIBLE);
-                                        hideKeyboard();
-                                    }else{
-                                        binding.btnPrediction.setVisibility(View.VISIBLE);
-                                        binding.progressLoading.setVisibility(View.GONE);
-                                        binding.alertunderReview.underReview.setVisibility(View.VISIBLE);
-                                    }
-
-                                }
-
-                            }else {
 
                                 binding.alertwatchads.alertAdslayout.setVisibility(View.VISIBLE);
                                 hideKeyboard();
-                            }
+
 
 //                         SharedPreferences sharedYoutubeFollow = getApplicationContext().getSharedPreferences("youtubeFollow"+giveawayId, Context.MODE_PRIVATE);
 //                         String youtubeTrigger = sharedYoutubeFollow.getString("trigger", "");
@@ -9627,28 +11515,23 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 //                             hideKeyboard();
 //                         }
 
-                            if(postLink.isEmpty()){
-
-                                if(createdbyID.equals(saveduserID)){
-                                    binding.alertwatchads.alertAdslayout.setVisibility(View.VISIBLE);
-                                    hideKeyboard();
-                                }else{
-
-                                    if(giveawayType.equals("17")){
-                                        binding.alertwatchads.alertAdslayout.setVisibility(View.VISIBLE);
-                                        hideKeyboard();
-                                    }else{
-                                        binding.btnPrediction.setVisibility(View.VISIBLE);
-                                        binding.progressLoading.setVisibility(View.GONE);
-                                        binding.alertunderReview.underReview.setVisibility(View.VISIBLE);
-                                    }
-                                }
-
-                            }else {
+//                            if(postLink.isEmpty()){
+//
+//                                if(createdbyID.equals(saveduserID)){
+//                                    binding.alertwatchads.alertAdslayout.setVisibility(View.VISIBLE);
+//                                    hideKeyboard();
+//                                }else{
+//
+//                                    binding.alertunderReview.underReview.setVisibility(View.VISIBLE);
+//                                    binding.btnPrediction.setVisibility(View.VISIBLE);
+//                                    binding.progressLoading.setVisibility(View.GONE);
+//                                }
+//
+//                            }else {
 
                                 binding.alertwatchads.alertAdslayout.setVisibility(View.VISIBLE);
                                 hideKeyboard();
-                            }
+                           // }
 
 //                         binding.alertwatchads.alertAdslayout.setVisibility(View.VISIBLE);
 //                         hideKeyboard();
@@ -9692,7 +11575,6 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                         }
 
                     }
-
 
                 }else if(giveawayType.equals("18")){
 
@@ -9850,6 +11732,46 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                         }
 
                     }
+
+
+                }else if(giveawayType.equals("20")){
+
+
+                        //YOUTUBE
+
+                        int gettotalCount = Integer.parseInt(totalCount);
+                        if(gettotalCount >= 5){
+
+                            showErrorMessage("You can make only 5 predictions in this giveaway.");
+                            binding.btnPrediction.setVisibility(View.VISIBLE);
+                            binding.progressLoading.setVisibility(View.GONE);
+
+                        }else{
+
+                            if(postLink.isEmpty()){
+
+                                if(createdbyID.equals(saveduserID)){
+                                    binding.alertwatchads.alertAdslayout.setVisibility(View.VISIBLE);
+                                    hideKeyboard();
+                                }else{
+                                    if(giveawayType.equals("20")){
+                                        binding.alertwatchads.alertAdslayout.setVisibility(View.VISIBLE);
+                                        hideKeyboard();
+                                    }else{
+                                        binding.btnPrediction.setVisibility(View.VISIBLE);
+                                        binding.progressLoading.setVisibility(View.GONE);
+                                        binding.alertunderReview.underReview.setVisibility(View.VISIBLE);
+                                    }
+
+                                }
+
+                            }else {
+
+                                binding.alertwatchads.alertAdslayout.setVisibility(View.VISIBLE);
+                                hideKeyboard();
+                            }
+
+                        }
 
 
                 }
@@ -10089,12 +12011,10 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                         }
 
 
-                    }else if(giveawayType.equals("17")){
+                    }else  if(giveawayType.equals("17")){
 
                         if(channelType.equals("1")){
 
-                            binding.alertwatchads.alertAdslayout.setVisibility(View.VISIBLE);
-                            hideKeyboard();
 //                            if(postLink.isEmpty()){
 //
 //                                if(createdbyID.equals(saveduserID)){
@@ -10112,41 +12032,33 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 //                                    hideKeyboard();
 //                                }else{
 //
-//                                    if(giveawayType.equals("18")){
-//                                        binding.alertwatchads.alertAdslayout.setVisibility(View.VISIBLE);
-//                                        hideKeyboard();
-//                                    }else{
-//                                        binding.btnPrediction.setVisibility(View.VISIBLE);
-//                                        binding.progressLoading.setVisibility(View.GONE);
-//                                        binding.alertunderReview.underReview.setVisibility(View.VISIBLE);
-//                                    }
+//                                    binding.alertunderReview.underReview.setVisibility(View.VISIBLE);
+//                                    binding.btnPrediction.setVisibility(View.VISIBLE);
+//                                    binding.progressLoading.setVisibility(View.GONE);
 //                                }
 //
 //                            }else{
-//
-//
-//                                binding.alertyoutube.alertYoutube.setVisibility(View.VISIBLE);
-//                                binding.alertyoutube.ytubeTitle.setText(giveawayName);
-//
-//                                Glide.with(getApplicationContext())
-//                                        .asBitmap()
-//                                        .placeholder(R.drawable.card_background) // shown while loading
-//                                        .load(pageImage)
-//                                        .into(binding.alertyoutube.ytubeImg);
-//
-//                                binding.alertyoutube.ytubeDesc.setText("Subscribe " +giveawayName+ " to unlock your next prediction! Simple, fun, and rewarding — start predicting now.");
-//
-//                                hideKeyboard();
-//
-//                            }
-//
+
+
+                                binding.alertyoutube.alertYoutube.setVisibility(View.VISIBLE);
+                                binding.alertyoutube.ytubeTitle.setText(giveawayName);
+
+                                Glide.with(getApplicationContext())
+                                        .asBitmap()
+                                        .placeholder(R.drawable.card_background) // shown while loading
+                                        .load(pageImage)
+                                        .into(binding.alertyoutube.ytubeImg);
+
+                                binding.alertyoutube.ytubeDesc.setText("Subscribe " +giveawayName+ " to unlock your next prediction! Simple, fun, and rewarding — start predicting now.");
+
+                                hideKeyboard();
+
+                          //  }
+
 
 
 
                         }else if (channelType.equals("2")){
-
-                            binding.alertwatchads.alertAdslayout.setVisibility(View.VISIBLE);
-                            hideKeyboard();
 
 //                            if(postLink.isEmpty()) {
 //
@@ -10167,31 +12079,26 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 //
 //                                    hideKeyboard();
 //                                }else{
-//                                    if(giveawayType.equals("18")){
-//                                        binding.alertwatchads.alertAdslayout.setVisibility(View.VISIBLE);
-//                                        hideKeyboard();
-//                                    }else{
-//                                        binding.btnPrediction.setVisibility(View.VISIBLE);
-//                                        binding.progressLoading.setVisibility(View.GONE);
-//                                        binding.alertunderReview.underReview.setVisibility(View.VISIBLE);
-//                                    }
+//                                    binding.alertunderReview.underReview.setVisibility(View.VISIBLE);
+//                                    binding.btnPrediction.setVisibility(View.VISIBLE);
+//                                    binding.progressLoading.setVisibility(View.GONE);
 //                                }
 //                            }else {
-//
-//                                binding.alertinsta.alertInsta.setVisibility(View.VISIBLE);
-//
-//                                binding.alertinsta.instaTitle.setText(giveawayName);
-//
-//                                Glide.with(getApplicationContext())
-//                                        .asBitmap()
-//                                        .placeholder(R.drawable.card_background) // shown while loading
-//                                        .load(pageImage)
-//                                        .into(binding.alertinsta.instaImg);
-//
-//                                binding.alertinsta.instaDesc.setText("Follow "+giveawayName+" to unlock your next prediction! Simple, fun, and rewarding — start predicting now.");
-//
-//                                hideKeyboard();
-//                            }
+
+                                binding.alertinsta.alertInsta.setVisibility(View.VISIBLE);
+
+                                binding.alertinsta.instaTitle.setText(giveawayName);
+
+                                Glide.with(getApplicationContext())
+                                        .asBitmap()
+                                        .placeholder(R.drawable.card_background) // shown while loading
+                                        .load(pageImage)
+                                        .into(binding.alertinsta.instaImg);
+
+                                binding.alertinsta.instaDesc.setText("Follow "+giveawayName+" to unlock your next prediction! Simple, fun, and rewarding — start predicting now.");
+
+                                hideKeyboard();
+                            //}
 
 
 
@@ -10329,6 +12236,15 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                         }
 
 
+                    }else if(giveawayType.equals("20")){
+
+
+
+                            binding.alertwatchads.alertAdslayout.setVisibility(View.VISIBLE);
+                            hideKeyboard();
+
+
+
                     }else{
                         binding.alertwatchads.alertAdslayout.setVisibility(View.VISIBLE);
                     }
@@ -10404,6 +12320,82 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
             }
 
         });
+
+    }
+
+
+    private void checkJoinCountQR() {
+
+
+        apiPartcipantOwn = new ApiPartcipantOwn();
+        apiPartcipantOwn.getparticipantOwn(giveawayId,saveduserID, 0, new ApiPartcipantOwn.AuthResponseCallback() {
+
+            @Override
+            public void onSuccess(List<RepoParticipantOwn> modifiedList, int totalPage, String totalCount, String winFlag, String winnerUserId) {
+                // binding.txtClickOwn.setText("Own ("+totalCount+")");
+
+                binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                pdfOpen = true;
+
+
+            }
+
+            @Override
+            public void onError(String errorCode) {
+                if(errorCode.equals("400")){
+
+                    if("1".equals(qrClicked)){
+
+                        binding.alertpdfinfo.alertPdfifoLayout.setVisibility(View.VISIBLE);
+                        pdfOpen = true;
+
+                    }else{
+
+                        new AlertDialog.Builder(DetailActivity.this)
+                                .setTitle("Scan QR to Join")
+                                .setMessage("Ask the merchant to show the generated QR code so you can get access to join this giveaway.\n\nYou must fulfill the conditions set by the merchant")
+
+                                // .setMessage("Only "+joinedCountSpcl+" out of "+contestTypeNine+" participants (50%) can join via the link. To participate in this giveaway, visit the shop and scan the QR code!")
+                                .setPositiveButton("Scan Now", (dialog, which) -> {
+
+
+
+                                    if (ContextCompat.checkSelfPermission(getApplicationContext(),
+                                            Manifest.permission.CAMERA)
+                                            == PackageManager.PERMISSION_GRANTED) {
+
+                                        openScanner();
+                                        hideKeyboard();
+
+                                    } else {
+
+                                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+                                    }
+                                })
+                                .setNegativeButton("Cancel", (dialog, which) -> {
+                                    // Cancel clicked
+                                    dialog.dismiss();
+                                })
+                                .show();
+
+                    }
+
+                }else{
+                    showErrorMessage(getString(R.string.error_api));
+                    binding.btnPrediction.setVisibility(View.VISIBLE);
+                    binding.progressLoading.setVisibility(View.GONE);
+                }
+
+                //   Toast.makeText(getApplicationContext(),"New Join",Toast.LENGTH_SHORT).show();
+
+            }
+
+        });
+
+    }
+
+    private void openScanner() {
+        binding.alertqescan.qrscanLayout.setVisibility(View.VISIBLE);
 
     }
 
@@ -11473,9 +13465,13 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 // binding.participantCount.setText("Participation ("+totalCount+") \uD83D\uDC65 (" +uniqueCount +")");
                 binding.participantCount.setText("Participations ("+totalCount+")");
 
-                if(giveawayType.equals("18")||giveawayType.equals("17")){
+                if(giveawayType.equals("18")){
 
                     binding.invalidCount.setText(joinedCountSpcl);
+
+                }else  if(giveawayType.equals("20")){
+
+                    binding.invalidCount.setText(visitorJoined);
 
                 }else{
 
@@ -11490,7 +13486,7 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
             public void onError(String errorCode) {
                 binding.participantCount.setText("Participations (0)");
 
-                if(giveawayType.equals("18")||giveawayType.equals("17")){
+                if(giveawayType.equals("18")){
 
                     binding.invalidCount.setText("0");
 
@@ -11976,9 +13972,12 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
     }
 
+
+
     @Override
     protected void onResume() {
         super.onResume();
+        mCodeScanner.startPreview();
 
         binding.btnRefer.setVisibility(View.VISIBLE);
         binding.progressRefer.setVisibility(View.GONE);
@@ -12148,6 +14147,41 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
                 }
 
             }
+        }else  if(giveawayType.equals("17")){
+
+            if(channelType.equals("1")){
+
+                SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+                String languageName = sharedLanguage.getString("languageName", "");
+                String languageID = sharedLanguage.getString("languagePosition", "");
+
+                if (languageID == null || languageID.equals("") || languageID.equals("Choose language")) {
+
+                    binding.alertLanguage.chooseLanguage.setVisibility(View.VISIBLE);
+
+                }else{
+
+                    binding.alertLanguage.chooseLanguage.setVisibility(View.GONE);
+
+                }
+
+            }else  if(channelType.equals("2")){
+
+                SharedPreferences sharedLanguage = getSharedPreferences("languageSelected", Context.MODE_PRIVATE);
+                String languageName = sharedLanguage.getString("languageName", "");
+                String languageID = sharedLanguage.getString("languagePosition", "");
+
+                if (languageID == null || languageID.equals("") || languageID.equals("Choose language")) {
+
+                    binding.alertLanguage.chooseLanguage.setVisibility(View.VISIBLE);
+
+                }else{
+
+                    binding.alertLanguage.chooseLanguage.setVisibility(View.GONE);
+
+                }
+
+            }
         }
         SharedPreferences sharedInstallTriggerPref = getApplicationContext().getSharedPreferences("InstallTrigger", Context.MODE_PRIVATE);
         String checkTrigger = sharedInstallTriggerPref.getString("trigger", "");
@@ -12182,15 +14216,15 @@ public class DetailActivity extends AppCompatActivity implements IUnityAdsInitia
 
         if(instaTrigger.equals("1")){
 
-       callPredictSave();
-binding.layoutVerified.setVisibility(View.GONE);
-binding.btnPrediction.setVisibility(View.VISIBLE);
-binding.progressLoading.setVisibility(View.GONE);
+            callPredictSave();
+            binding.layoutVerified.setVisibility(View.GONE);
+            binding.btnPrediction.setVisibility(View.VISIBLE);
+            binding.progressLoading.setVisibility(View.GONE);
 
-SharedPreferences sharedInstaFollow = getSharedPreferences("instaFollow", Context.MODE_PRIVATE);
-SharedPreferences.Editor editorInstaFollow = sharedInstaFollow.edit();
-editorInstaFollow.putString("trigger", "1");
-editorInstaFollow.apply();
+            SharedPreferences sharedInstaFollow = getSharedPreferences("instaFollow", Context.MODE_PRIVATE);
+            SharedPreferences.Editor editorInstaFollow = sharedInstaFollow.edit();
+            editorInstaFollow.putString("trigger", "1");
+            editorInstaFollow.apply();
 
             SharedPreferences sharedinstaTri2 = getSharedPreferences("insta"+giveawayId, Context.MODE_PRIVATE);
             SharedPreferences.Editor editorinstaTri2 = sharedinstaTri2.edit();
@@ -12302,6 +14336,7 @@ editorInstaFollow.apply();
     @Override
     public void onPause() {
         super.onPause();
+        mCodeScanner.releaseResources();
         if(onDownloadComplete != null){
             unregisterReceiver(onDownloadComplete);
             onDownloadComplete = null;
@@ -12315,7 +14350,7 @@ editorInstaFollow.apply();
 
         RewardedAd.load(
                 this,
-                getResources().getString(R.string.test_rewarded_ad),
+                getResources().getString(R.string.live_rewarded_ad),
                 adRequest,
                 new RewardedAdLoadCallback() {
                     @Override
@@ -12466,15 +14501,68 @@ editorInstaFollow.apply();
         binding.alertwatchads.alertAdsBtn.setVisibility(View.VISIBLE);
 
         apiGiveawayJoin = new ApiGiveawayJoin();
-        apiGiveawayJoin.getJoinResponse(giveawayId,saveduserID,getOTP, new ApiGiveawayJoin.AuthResponseCallback() {
+        apiGiveawayJoin.getJoinResponse(giveawayId,saveduserID,getOTP,accessVisitorCreator, new ApiGiveawayJoin.AuthResponseCallback() {
 
             @Override
             public void onSuccess(String responseCode, String credited) {
                 //binding.alertsuccess.alertPrediction.setVisibility(View.VISIBLE);
 
-                if(giveawayType.equals("15") || giveawayType.equals("16")){
+                qrClicked ="0";
+
+                String getDate = todayDate;
+                    SharedPreferences prefs = getSharedPreferences("MyPrefs", MODE_PRIVATE);
+                    SharedPreferences.Editor editor = prefs.edit();
+                    editor.putString("last_click_date", todayDate);
+                    editor.apply();
+
+
+
+                if(giveawayType.equals("15") || giveawayType.equals("16")|| giveawayType.equals("17")){
                     creatorRewards = "0";
                 }
+
+                if(giveawayType.equals("20")){
+                    callFollowerRequest(saveduserID, createdbyID);
+
+                    //Increment Count
+                    if ("1".equals(accessVisitorCreator)){
+                        binding.progressHolder.setVisibility(View.VISIBLE);
+                        binding.progressBar2.setProgress(Integer.parseInt(joinedCountSpcl));
+                        binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
+                        binding.joinedUser.setText(joinedCountSpcl+" Customers");
+                        binding.joinedUserFill.setText(userLimit);
+
+                        // binding.progressVisitor.setVisibility(View.VISIBLE);
+                        int visJoined = Integer.parseInt(visitorJoined) + 1;
+                        binding.progressVisitor.setProgress(visJoined);
+                        binding.progressVisitor.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#FF3D00")));
+                        binding.visitorUser.setText(String.valueOf(visJoined)+" Visitors");
+                        binding.visitorsFill.setText(visitorLimit);
+
+                        binding.progressBar2.setMax(Integer.parseInt(userLimit));
+                        binding.progressVisitor.setMax(Integer.parseInt(visitorLimit));
+
+                    }else{
+                        int cusJoined = Integer.parseInt(joinedCountSpcl)+1;
+                        binding.progressHolder.setVisibility(View.VISIBLE);
+                        binding.progressBar2.setProgress(cusJoined);
+                        binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
+                        binding.joinedUser.setText(String.valueOf(cusJoined)+" Customers");
+                        binding.joinedUserFill.setText(userLimit);
+
+                        // binding.progressVisitor.setVisibility(View.VISIBLE);
+                        int visJoined = Integer.parseInt(visitorJoined) + 1;
+                        binding.progressVisitor.setProgress(visJoined);
+                        binding.progressVisitor.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#FF3D00")));
+                        binding.visitorUser.setText(String.valueOf(visJoined)+" Visitors");
+                        binding.visitorsFill.setText(visitorLimit);
+
+                        binding.progressBar2.setMax(Integer.parseInt(userLimit));
+                        binding.progressVisitor.setMax(Integer.parseInt(visitorLimit));
+                    }
+
+                }
+               // Toast.makeText(getApplicationContext(),accessVisitorCreator,Toast.LENGTH_SHORT).show();
 
                 callMyProfile(saveduserID,credited);
                 binding.editOtpView.setOTP("");
@@ -12518,17 +14606,19 @@ editorInstaFollow.apply();
                 binding.progressLoading.setVisibility(View.GONE);
 
 
-                   APIRewardRequest apiRewardRequest = new APIRewardRequest();
-                   apiRewardRequest.requestReward(saveduserID, new APIRewardRequest.AuthResponseCallback() {
+                APIRewardRequest apiRewardRequest = new APIRewardRequest();
+                apiRewardRequest.requestReward(saveduserID, new APIRewardRequest.AuthResponseCallback() {
 
-                       @Override
-                       public void onSuccess() {
-                       }
+                    @Override
+                    public void onSuccess() {
+                    }
 
-                       @Override
-                       public void onError(String errorCode) {
-                       }
-                   });
+                    @Override
+                    public void onError(String errorCode) {
+                    }
+                });
+
+
 
 
 
@@ -12549,14 +14639,25 @@ editorInstaFollow.apply();
                     }else  if(message.equals("Ticket Blance is not available")){
 
                         //  binding.alertads.adLayout.setVisibility(View.GONE);
-                        binding.alertXp.alertXp.setVisibility(View.VISIBLE);
+                      //  binding.alertXp.alertXp.setVisibility(View.VISIBLE);
+                        showErrorMessage("Required spots filled, Giveaway will be completed soon");
 
                     }else  if(message.equals("You have already joined")){
 
+
                         showErrorMessage("You already joined 'Assured' giveaway from this channel.");
 
+                    }else  if(message.equals("joined on this type")){
+
+                            binding.alerttrezz.alertTrezzLay.setVisibility(View.VISIBLE);
                     }else{
 
+                        Intent intent = getIntent();
+                        overridePendingTransition(0, 0);
+                        finish();
+                        overridePendingTransition(0, 0);
+                        startActivity(intent);
+                        overridePendingTransition(0, 0);
                         // binding.alertads.adLayout.setVisibility(View.GONE);
                         showErrorMessage(getString(R.string.error_api));
                     }
@@ -12564,6 +14665,12 @@ editorInstaFollow.apply();
 
 
                 }else{
+                    Intent intent = getIntent();
+                    overridePendingTransition(0, 0);
+                    finish();
+                    overridePendingTransition(0, 0);
+                    startActivity(intent);
+                    overridePendingTransition(0, 0);
                     // binding.alertads.adLayout.setVisibility(View.GONE);
                     showErrorMessage(getString(R.string.error_api));
                 }
@@ -12572,6 +14679,7 @@ editorInstaFollow.apply();
             }
         });
     }
+
 
 
     private void hideKeyboard() {
@@ -13354,7 +15462,17 @@ editorInstaFollow.apply();
             @Override
             public void onSuccess(String userName, String userEmail, String specialBuy,String testValue, String balance,String claimStatus, String ticketBalance, String transferPercentage) {
 
-                if(giveawayType.equals("18")||giveawayType.equals("17")){
+                if(giveawayType.equals("18")){
+                    binding.userName.setText(userName);
+                    if(creatorStatus.equals("2")){
+                        binding.creatorStatus.setText("Creator will earn ₹"+creatorWinAmount);
+                        binding.creatorStatus.setVisibility(View.GONE);
+                    }else{
+                        binding.creatorStatus.setText("Creator will earn ₹"+creatorWinAmount);
+                        binding.creatorStatus.setVisibility(View.VISIBLE);
+                    }
+
+                }else if(giveawayType.equals("17")){
                     binding.userName.setText(userName);
                     binding.creatorStatus.setText("Creator will earn ₹"+creatorWinAmount);
                     binding.creatorStatus.setVisibility(View.VISIBLE);
@@ -13425,7 +15543,7 @@ editorInstaFollow.apply();
 
                 binding.alertsuccess.alertPrediction.setVisibility(View.VISIBLE);
 
-                     if(giveawayType.equals("1")){
+                if(giveawayType.equals("1")){
                     binding.alertsuccess.predictTxtinfo.setVisibility(View.VISIBLE);
                 }else if(giveawayType.equals("2")){
                     binding.alertsuccess.predictTxtinfo.setVisibility(View.VISIBLE);
@@ -13754,6 +15872,33 @@ editorInstaFollow.apply();
     }
 
     //ENCRYPTION
+
+
+    private void callFollowerRequest(String saveduserID, String followingID) {
+
+        APIFollowRequest apiFollowRequest = new APIFollowRequest();
+        apiFollowRequest.sendfollowRequest(saveduserID, followingID, new APIFollowRequest.AuthResponseCallback() {
+
+            @Override
+            public void onSuccess() {
+
+            }
+
+            @Override
+            public void onError(String errorCode) {
+
+            }
+        });
+
+
+    }
+
+
+    private String getTodayDate() {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd", Locale.getDefault());
+        return sdf.format(new Date());
+    }
+
 
 
 }

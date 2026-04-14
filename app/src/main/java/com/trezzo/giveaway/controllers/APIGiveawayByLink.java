@@ -20,7 +20,7 @@ public class APIGiveawayByLink {
     String giveawayId, giveawayName, giveawayType, giveawayPdf, giveawayStartDate, giveawayServerDate, giveawayEndDate, giveawayWinType, giveawayWinHint, winInviter, team1Name, team2Name, team1Image, team2Image,
             joinedCount, contestTypeNine, pageTitle, pageImage, pageLink, language, channelType, winTitle, createdbyID,
             verified, postLink, isFirstTime, uniquejoinedCount, isSelfie, isSelfieImg,giveawayImage,
-            creatorWinAmount,resultPublished,giveawayPassword,winnerCode,winnerAvailable,statusDone,joinedCountSpcl;
+            creatorWinAmount,resultPublished,giveawayPassword,winnerCode,winnerAvailable,statusDone,joinedCountSpcl,userLimit;
 
     public interface AuthResponseCallback {
 
@@ -35,7 +35,7 @@ public class APIGiveawayByLink {
                        String winTitle, String createdbyID, String verified, String postLink, String isFirstTime,
                        String uniquejoinedCount, String isSelfie, String isSelfieImg, String giveawayImage,
                        String creatorWinAmount, String resultPublished,String giveawayPassword, String winnerCode,
-                       String winnerAvailable, String statusDone, String joinedCountSpcl);
+                       String winnerAvailable, String statusDone, String joinedCountSpcl, String userLimit);
 
 
         void onError(String errorCode);
@@ -104,6 +104,7 @@ public class APIGiveawayByLink {
                             winnerAvailable = giveaway.getWinnerAvailable();
                             statusDone = giveaway.getStatusDone();
                             joinedCountSpcl = giveaway.getJoinedCountSpcl();
+                            userLimit = giveaway.getUserLimit();
 
 
                         }
@@ -111,7 +112,7 @@ public class APIGiveawayByLink {
                         callback.onSuccess(modifiedList,giveawayId, giveawayName, giveawayType, giveawayPdf, giveawayStartDate, giveawayServerDate, giveawayEndDate, giveawayWinType, giveawayWinHint, winInviter, team1Name, team2Name, team1Image, team2Image,
                                 joinedCount, contestTypeNine, pageTitle, pageImage, pageLink, language, channelType, winTitle, createdbyID,
                                 verified, postLink, isFirstTime, uniquejoinedCount, isSelfie, isSelfieImg,giveawayImage,creatorWinAmount,resultPublished,giveawayPassword,
-                                winnerCode,winnerAvailable,statusDone,joinedCountSpcl);
+                                winnerCode,winnerAvailable,statusDone,joinedCountSpcl,userLimit);
 
                     } else {
 

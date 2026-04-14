@@ -14,7 +14,7 @@ public class APICommonData {
 
 
     public interface AuthResponseCallback {
-        void onSuccess(String shareValue, String shareThreshold, String actualThreshold, String referralThreshold, String referralCommision, String idreferralCommision, String referalUpi, String firebasetrigger, String updateMinimum, String updateMaximum,String referalupiFirst);
+        void onSuccess(String shareValue, String shareThreshold, String actualThreshold, String referralThreshold, String referralCommision, String idreferralCommision, String referalUpi, String firebasetrigger, String updateMinimum, String updateMaximum,String referalupiFirst,String distance);
         void onError(String errorCode);
     }
 
@@ -27,7 +27,7 @@ public class APICommonData {
                 if (response.isSuccessful() && response.body() != null) {
                     ModelCommonData modelCommonData = response.body();
                     if (modelCommonData.getStatus() == Appconfig.TAG_SUCCESS) {
-                        callback.onSuccess(modelCommonData.getData().getShareValue(),modelCommonData.getData().getShareThreshold(),modelCommonData.getData().getActualThreshold(),modelCommonData.getData().getReferralThreshold(),modelCommonData.getData().getReferralCommision(),modelCommonData.getData().getIdreferralCommision(),modelCommonData.getData().getReferalUpi(),modelCommonData.getData().getFirebasetrigger(),modelCommonData.getData().getUpdateMinimum(),modelCommonData.getData().getUpdateMaximum(),modelCommonData.getData().getReferalupifirst());
+                        callback.onSuccess(modelCommonData.getData().getShareValue(),modelCommonData.getData().getShareThreshold(),modelCommonData.getData().getActualThreshold(),modelCommonData.getData().getReferralThreshold(),modelCommonData.getData().getReferralCommision(),modelCommonData.getData().getIdreferralCommision(),modelCommonData.getData().getReferalUpi(),modelCommonData.getData().getFirebasetrigger(),modelCommonData.getData().getUpdateMinimum(),modelCommonData.getData().getUpdateMaximum(),modelCommonData.getData().getReferalupifirst(),modelCommonData.getData().getDistance());
 
                     } else {
                         callback.onError("400");

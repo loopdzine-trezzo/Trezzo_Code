@@ -178,7 +178,7 @@ public class EnquiryActivity extends AppCompatActivity {
 
             }else{
 
-                binding.txtDate.setText(output + " | Creator's ─ Direct Reward");
+                binding.txtDate.setText(output + " | Creator Responsible");
 
             }
 
@@ -189,7 +189,7 @@ public class EnquiryActivity extends AppCompatActivity {
 
             }else{
 
-                binding.txtDate.setText(output + " | Creator's ─ Direct Reward");
+                binding.txtDate.setText(output + " | Creator Responsible");
 
             }
 
@@ -317,13 +317,17 @@ public class EnquiryActivity extends AppCompatActivity {
         });
 
         if(creatorUserID.equals(saveduserID) || winnerUserID.equals(saveduserID)){
-            binding.uparrowimage.setVisibility(View.GONE);
-            binding.downarrowimage.setVisibility(View.VISIBLE);
-            binding.pinnedInfo.setVisibility(View.GONE);
-        }else{
+
+
             binding.uparrowimage.setVisibility(View.VISIBLE);
             binding.downarrowimage.setVisibility(View.GONE);
             binding.pinnedInfo.setVisibility(View.VISIBLE);
+        }else{
+
+            binding.uparrowimage.setVisibility(View.GONE);
+            binding.downarrowimage.setVisibility(View.VISIBLE);
+            binding.pinnedInfo.setVisibility(View.GONE);
+
         }
 
 
@@ -416,7 +420,33 @@ public class EnquiryActivity extends AppCompatActivity {
         binding.updateEnquiryClick.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                binding.alertEnquiryUpdate.alertUpdateEnquiry.setVisibility(View.VISIBLE);
+
+
+                SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss", Locale.getDefault());
+
+                try {
+                    Date endDate = sdf.parse(giveawayEndDate);
+                    Date now = new Date();
+
+                    // Add 24 hours to endDate
+                    long endPlus24hMillis = endDate.getTime() + (12 * 60 * 60 * 1000);
+                    Date endPlus24h = new Date(endPlus24hMillis);
+
+                    if (now.after(endPlus24h)) {
+                        // ✅ 24 hours passed after end date
+                        binding.alertEnquiryUpdate.alertUpdateEnquiry.setVisibility(View.VISIBLE);
+                    } else {
+                        // ❌ Not yet 24 hours
+                        showErrorMessage("Report can only be done after 12 hours.");
+                    }
+
+                } catch (ParseException e) {
+                    e.printStackTrace();
+                }
+
+
+
+
             }
         });
 
@@ -827,8 +857,8 @@ public class EnquiryActivity extends AppCompatActivity {
                     if(idVerfiyList.equals("1")){
                         binding.alertverifyIdy.identityAlert.setVisibility(View.GONE);
                     }else{
-                        if(giveawayType.equals("15")||giveawayType.equals("18")){
-                            binding.alertverifyIdy.identityAlert.setVisibility(View.VISIBLE);
+                        if(giveawayType.equals("15")||giveawayType.equals("18")||giveawayType.equals("20")){
+                            binding.alertverifyIdy.identityAlert.setVisibility(View.GONE);
                         }else{
                             binding.alertverifyIdy.identityAlert.setVisibility(View.GONE);
                         }
@@ -910,8 +940,8 @@ public class EnquiryActivity extends AppCompatActivity {
                 if(winnerUserID.equals(saveduserID)){
 
                         if(isSelfie.equals("0")){
-                            if(giveawayType.equals("15")||giveawayType.equals("18")){
-                                binding.alertverifyIdy.identityAlert.setVisibility(View.VISIBLE);
+                            if(giveawayType.equals("15")||giveawayType.equals("18")||giveawayType.equals("20")){
+                                binding.alertverifyIdy.identityAlert.setVisibility(View.GONE);
                             }else{
                                 binding.alertverifyIdy.identityAlert.setVisibility(View.GONE);
                             }

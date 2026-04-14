@@ -29,8 +29,8 @@ android {
         applicationId "com.trezzo.giveaway"
         minSdk 24
         targetSdk 36
-        versionCode 33
-        versionName "4.3"
+        versionCode 37
+        versionName "4.7"
         buildConfigField("String","PRODUCATIONURL", PRODUCATIONURL)
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -120,7 +120,10 @@ dependencies {
 
         implementation 'com.github.yuriy-budiyev:code-scanner:2.3.0'
 
+    implementation ("com.journeyapps:zxing-android-embedded:4.3.0")
 
+    implementation 'com.vipulasri:ticketview:1.1.2'
+    implementation ("ir.beigirad:ZigzagView:1.2.1")
 
     //ToolTip
 

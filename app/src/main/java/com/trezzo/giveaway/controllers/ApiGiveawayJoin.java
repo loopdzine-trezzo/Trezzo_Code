@@ -17,9 +17,9 @@ public class ApiGiveawayJoin {
         void onError(String responseCode,String message);
     }
 
-    public void getJoinResponse(String id,String userid, String predictioncode, ApiGiveawayJoin.AuthResponseCallback callback) {
+    public void getJoinResponse(String id,String userid, String predictioncode,String visitorValue, ApiGiveawayJoin.AuthResponseCallback callback) {
 
-        call = APIClient.getInstance().getApi().joingiveaway(id,userid,predictioncode);
+        call = APIClient.getInstance().getApi().joingiveaway(id,userid,predictioncode,visitorValue);
         call.enqueue(new Callback<ModelJoinGiveAway>() {
             @Override
             public void onResponse(Call<ModelJoinGiveAway> call, Response<ModelJoinGiveAway> response) {

@@ -4,7 +4,7 @@ import com.google.gson.annotations.SerializedName;
 
 public class RepoGiveawayComplete {
 
-    public RepoGiveawayComplete(String giveawayName, String giveawayType, String giveawayPdf, String giveawayStartdate, String giveawayEnddate, String giveawayPassword, String giveawayWinCode, String giveawayId, String winnerAvailable, String winType, String teamOne, String teamTwo, String teamOneImage, String teamTwoImage, String resultPublished, String winInviter, String statusDone, String isFirstTime, String giveawayImage, String  creatorWinAmount,String joinedCountSpcl) {
+    public RepoGiveawayComplete(String giveawayName, String giveawayType, String giveawayPdf, String giveawayStartdate, String giveawayEnddate, String giveawayPassword, String giveawayWinCode, String giveawayId, String winnerAvailable, String winType, String teamOne, String teamTwo, String teamOneImage, String teamTwoImage, String resultPublished, String winInviter, String statusDone, String isFirstTime, String giveawayImage, String  creatorWinAmount,String joinedCountSpcl, String conditions,String visitorLimit, String visitorJoined) {
         this.giveawayName = giveawayName;
         this.giveawayType = giveawayType;
         this.giveawayPdf = giveawayPdf;
@@ -26,6 +26,9 @@ public class RepoGiveawayComplete {
         this.giveawayImage = giveawayImage;
         this.creatorWinAmount = creatorWinAmount;
         this.joinedCountSpcl = joinedCountSpcl;
+        this.conditions = conditions;
+        this.visitorLimit =  visitorLimit;
+        this.visitorJoined = visitorJoined;
     }
 
     public String getGiveawayId() {
@@ -351,6 +354,17 @@ public class RepoGiveawayComplete {
     @SerializedName("giveaway_image")
     private String giveawayImage;
 
+    public String getConditions() {
+        return conditions;
+    }
+
+    public void setConditions(String conditions) {
+        this.conditions = conditions;
+    }
+
+    @SerializedName("conditions")
+    private String conditions;
+
     public String getCreatorWinAmount() {
         return creatorWinAmount;
     }
@@ -372,6 +386,28 @@ public class RepoGiveawayComplete {
 
     @SerializedName("joined_count")
     private String joinedCountSpcl;
+
+    public String getVisitorLimit() {
+        return visitorLimit;
+    }
+
+    public void setVisitorLimit(String visitorLimit) {
+        this.visitorLimit = visitorLimit;
+    }
+
+    public String getVisitorJoined() {
+        return visitorJoined;
+    }
+
+    public void setVisitorJoined(String visitorJoined) {
+        this.visitorJoined = visitorJoined;
+    }
+
+    @SerializedName("visitor_limit")
+    private String visitorLimit;
+
+    @SerializedName("visitor_joined")
+    private String visitorJoined;
 
 
 

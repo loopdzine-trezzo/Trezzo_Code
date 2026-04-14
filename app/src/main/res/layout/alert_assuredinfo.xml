@@ -63,6 +63,23 @@
 
 
 
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="15dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="➢"
+                        android:gravity="left"
+                        android:lineSpacingExtra="1dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textSize="14sp"
+                        android:layout_marginRight="3dp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -70,12 +87,30 @@
                             android:text="All rewards and prizes under the Trezzo Guaranteed Rewards program are solely sponsored and distributed by Trezzo as part of its promotional activities."
                             android:gravity="left"
                             android:lineSpacingExtra="1dp"
-                            android:layout_marginTop="15dp"
                             android:fontFamily="@font/trupayregular"
                             android:textSize="14sp"
                             android:layout_gravity="left"
                             android:textColor="@color/black" />
 
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="➢"
+                        android:gravity="left"
+                        android:lineSpacingExtra="1dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textSize="14sp"
+                        android:layout_marginRight="3dp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
 
                     <TextView
                         android:id="@+id/assTxt1"
@@ -83,25 +118,42 @@
                         android:layout_height="wrap_content"
                         android:text="Creators, shops, influencers, and merchants are NOT responsible for issuing any prizes."
                         android:gravity="left"
-                        android:layout_marginTop="8dp"
                         android:lineSpacingExtra="1dp"
                         android:fontFamily="@font/trupayregular"
                         android:textSize="14sp"
                         android:layout_gravity="left"
                         android:textColor="@color/black" />
 
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="➢"
+                        android:gravity="left"
+                        android:lineSpacingExtra="1dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textSize="14sp"
+                        android:layout_marginRight="3dp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Trezzo takes 100% responsibility for the distribution and fulfillment of all rewards within a few working hours or, in some cases, a few working days."
                         android:gravity="left"
-                        android:layout_marginTop="8dp"
                         android:lineSpacingExtra="1dp"
                         android:fontFamily="@font/trupayregular"
                         android:textSize="14sp"
                         android:layout_gravity="left"
                         android:textColor="@color/black" />
-
+                </LinearLayout>
 
                     <TextView
                         android:layout_width="match_parent"

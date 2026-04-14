@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--No UPI ALERT-->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:card_view="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sprmEarnLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:visibility="gone"
+    android:clickable="true"
+    android:background="#AD000000">
+
+
+    <RelativeLayout
+        android:id="@+id/alert_dwitdraw_page"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="100dp"
+        android:layout_alignParentBottom="true">
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="-10dp"
+            android:foreground="?android:attr/selectableItemBackground"
+            card_view:cardBackgroundColor="#ffffff"
+            card_view:cardCornerRadius="10dp"
+            card_view:cardElevation="0dp"
+            card_view:cardUseCompatPadding="false" >
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/trupaybold"
+                            android:gravity="left"
+                            android:text="Promote &amp; Earn"
+                            android:textColor="@color/black"
+                            android:textSize="24sp" />
+                        <ImageView
+                            android:id="@+id/sprmEarnClose"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/outline_close_24"
+                            android:layout_alignParentRight="true"
+                            android:layout_centerVertical="true"/>
+
+                    </RelativeLayout>
+
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="15dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="➢"
+                        android:gravity="left"
+                        android:lineSpacingExtra="1dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textSize="14sp"
+                        android:layout_marginRight="3dp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Share TrezzoApp through your Instagram or YouTube channel and earn when your giveaway is completed successfully.     Both you (the creator) and the winner receive cash rewards, with all prizes sponsored by Trezzo."
+                        android:gravity="left"
+                        android:lineSpacingExtra="1dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textSize="14sp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+
+                </LinearLayout>
+
+
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="➢"
+                        android:gravity="left"
+                        android:lineSpacingExtra="1dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textSize="14sp"
+                        android:layout_marginRight="3dp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="This is a private giveaway, so it will not appear on the Trezzo home page. It can only be accessed through your unique link."
+                        android:gravity="left"
+                        android:lineSpacingExtra="1dp"
+                        android:layout_marginTop="5dp"
+                        android:layout_marginBottom="10dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textSize="14sp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+
+                </LinearLayout>
+
+
+
+
+
+                    <RelativeLayout
+                        android:id="@+id/twoxOkay"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="25dp"
+                        android:layout_marginBottom="5dp"
+                        android:visibility="gone"
+                        android:background="@drawable/corner_button">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Okay"
+                            android:fontFamily="@font/trupaysemibold"
+                            android:textSize="18sp"
+                            android:layout_centerInParent="true"
+                            android:layout_marginLeft="10dp"
+                            android:textColor="@color/white" />
+                    </RelativeLayout>
+
+
+
+                </LinearLayout>
+            </ScrollView>
+        </androidx.cardview.widget.CardView>
+
+
+    </RelativeLayout>
+</RelativeLayout>
+
+    <!--No UPI ALERT-->

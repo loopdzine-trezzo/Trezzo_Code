@@ -213,7 +213,7 @@
                         android:id="@+id/filter3txt"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Joined Giveaway"
+                        android:text="Joined Giveaways"
                         android:gravity="left"
                         android:textSize="14dp"
                         android:fontFamily="@font/anksemibold"

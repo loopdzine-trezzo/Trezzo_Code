@@ -374,6 +374,20 @@
 
 
 
+                    <TextView
+                        android:id="@+id/editProfile"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Edit Profile Name"
+                        android:gravity="center"
+                        android:fontFamily="@font/winzyitalic"
+                        android:textSize="12sp"
+                        android:layout_marginTop="15dp"
+                        android:layout_centerVertical="true"
+                        android:layout_gravity="center"
+                        android:textColor="#3193EF"
+                        android:lineSpacingExtra="5dp"/>
+
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>

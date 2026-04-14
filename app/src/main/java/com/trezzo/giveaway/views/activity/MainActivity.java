@@ -18,9 +18,11 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.text.Editable;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.TextPaint;
+import android.text.TextWatcher;
 import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
 import android.util.DisplayMetrics;
@@ -33,7 +35,9 @@ import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.view.animation.OvershootInterpolator;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
@@ -70,8 +74,10 @@ import com.trezzo.giveaway.controllers.APICommonData;
 import com.trezzo.giveaway.controllers.APIFirebase;
 import com.trezzo.giveaway.controllers.APIFollowCount;
 import com.trezzo.giveaway.controllers.APIGiveawayByLink;
+import com.trezzo.giveaway.controllers.APIGiveawayByUserId;
 import com.trezzo.giveaway.controllers.APIPdfClick;
 import com.trezzo.giveaway.controllers.APIProfile;
+import com.trezzo.giveaway.controllers.ApiUpdateName;
 import com.trezzo.giveaway.controllers.ApiUpdateProfile;
 import com.trezzo.giveaway.databinding.ActivityAuthenticationBinding;
 import com.trezzo.giveaway.databinding.ActivityDetailBinding;
@@ -79,6 +85,7 @@ import com.trezzo.giveaway.databinding.ActivityMainBinding;
 import com.trezzo.giveaway.helper.AESHelper;
 import com.trezzo.giveaway.notification.NotificationHelper;
 import com.trezzo.giveaway.repository.RepoGiveawayByLink;
+import com.trezzo.giveaway.repository.RepoGiveawayByUserId;
 import com.trezzo.giveaway.repository.RepoGiveawayContest;
 import com.trezzo.giveaway.views.activity.auth.AuthenticationActivity;
 import com.trezzo.giveaway.views.activity.creategiveaway.CreateActivity;
@@ -157,6 +164,11 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
     ImageView streakClose;
 
     TextView streakSubtxt;
+
+    FrameLayout editprofileLayout;
+    ImageButton editprofileClose;
+    EditText editprofileEdit;
+    LinearLayout editprofileClick;
 
 
     FrameLayout deepLoading;
@@ -242,7 +254,81 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
         deepLoading = findViewById(R.id.deeploading);
 
 
+         editprofileLayout = findViewById(R.id.alert_editprofile);
+         editprofileClose = findViewById(R.id.alert_edit_close);
+         editprofileEdit = findViewById(R.id.edit_content);
+         editprofileClick = findViewById(R.id.btn_editokay);
 
+        editprofileClose.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                editprofileLayout.setVisibility(View.GONE);
+            }
+        });
+
+        editprofileEdit.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                editprofileEdit.setError(null);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+
+
+        editprofileClick.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                if(editprofileEdit.getText().toString().isEmpty()){
+                    editprofileEdit.setError("Field cant be empty");
+                }else{
+
+                    ApiUpdateName apiPdfClick = new ApiUpdateName();
+                    apiPdfClick.getUpdateName(saveduserID,editprofileEdit.getText().toString(), new ApiUpdateName.AuthResponseCallback() {
+
+                        @Override
+                        public void onSuccess(String userId, String userName, String inviteCode, String emailId) {
+
+                            SharedPreferences sharedPref = getSharedPreferences("saveUserId", Context.MODE_PRIVATE);
+                            SharedPreferences.Editor editor = sharedPref.edit();
+                            editor.putString("userid", userId);
+                            editor.putString("inviteCode", inviteCode);
+                            editor.putString("userName", userName);
+                            editor.putString("emailID", emailId);
+                            editor.apply();
+
+
+                            editprofileLayout.setVisibility(View.GONE);
+
+                            editprofileEdit.setText("");
+
+                            Intent intent = new Intent(getApplicationContext(), MainActivity.class);
+                            intent.putExtra(MainActivity.EXTRA_NAV, R.id.nav_profile);
+// safe flags so we reuse existing MainActivity if present
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                            startActivity(intent);
+
+
+                        }
+
+                        @Override
+                        public void onError(String errorCode) {
+                            Toast.makeText(getApplicationContext(),"error",Toast.LENGTH_SHORT).show();
+                        }
+                    });
+
+                }
+
+
+                }
+        });
 
 
 
@@ -393,6 +479,7 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
                 }
             }
         });
+
 
 
         claimLayout = findViewById(R.id.tc_layout);
@@ -597,6 +684,12 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
                             } else if (shopType.equals("shop")) {
                                 callGiveawayData(number);
                             }else if (shopType.equals("promotion")) {
+                                callGiveawayData(number);
+                            }else if (shopType.equals("creator")) {
+                                callGiveawayUserId(number);
+                            }else if (shopType.equals("15")) {
+                                callGiveawayData(number);
+                            }else if (shopType.equals("16")) {
                                 callGiveawayData(number);
                             } else {
                                 Log.e("DEEPLINK", "Unknown shop type");
@@ -815,7 +908,7 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
             int color = ContextCompat.getColor(this, R.color.color19); // or Color.parseColor("#FF0000")
             ViewCompat.setBackgroundTintList(alertError, ColorStateList.valueOf(color));
 
-            errorMessage.setText("Minimum 25 required to claim");
+            errorMessage.setText("Minimum 100 required to claim");
             new Handler().postDelayed(new Runnable() {
                 @Override
                 public void run() {
@@ -840,6 +933,28 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
                 }
             }, 4000);
 
+
+        }else if(condition.equals("3")){
+
+
+
+                    alertError.setAnimation(slideDown);
+                    alertError.setVisibility(View.VISIBLE);
+                    int color = ContextCompat.getColor(getApplicationContext(), R.color.color22); // or Color.parseColor("#FF0000")
+                    ViewCompat.setBackgroundTintList(alertError, ColorStateList.valueOf(color));
+
+                    errorMessage.setText(message);
+                    new Handler().postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            alertError.setVisibility(View.GONE);
+                        }
+                    }, 4000);
+
+
+        }else if(condition.equals("4")){
+
+                editprofileLayout.setVisibility(View.VISIBLE);
 
         }else{
 
@@ -922,7 +1037,7 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
         apiGiveawayByLink.getgiveawayByLink(giveawayId, new APIGiveawayByLink.AuthResponseCallback() {
 
 
-            public void onSuccess(List<RepoGiveawayByLink> modifiedList, String giveawayId, String giveawayName, String giveawayType, String giveawayPdf, String giveawayStartDate, String giveawayServerDate, String giveawayEndDate, String giveawayWinType, String giveawayWinHint, String winInviter, String team1Name, String team2Name, String team1Image, String team2Image, String joinedCount, String contestTypeNine, String pageTitle, String pageImage, String pageLink, String language, String channelType, String winTitle, String createdbyID, String verified, String postLink, String isFirstTime, String uniquejoinedCount, String isSelfie, String isSelfieImg, String giveawayImage, String creatorWinAmount, String resultPublished, String giveawayPassword, String winnerCode, String winnerAvailable, String statusDone, String joinedCountSpcl) {
+            public void onSuccess(List<RepoGiveawayByLink> modifiedList, String giveawayId, String giveawayName, String giveawayType, String giveawayPdf, String giveawayStartDate, String giveawayServerDate, String giveawayEndDate, String giveawayWinType, String giveawayWinHint, String winInviter, String team1Name, String team2Name, String team1Image, String team2Image, String joinedCount, String contestTypeNine, String pageTitle, String pageImage, String pageLink, String language, String channelType, String winTitle, String createdbyID, String verified, String postLink, String isFirstTime, String uniquejoinedCount, String isSelfie, String isSelfieImg, String giveawayImage, String creatorWinAmount, String resultPublished, String giveawayPassword, String winnerCode, String winnerAvailable, String statusDone, String joinedCountSpcl,String userLimit) {
 
                 int unqiueJoint =  Integer.parseInt(joinedCountSpcl);
                 int userjointCount = Integer.parseInt(contestTypeNine);
@@ -966,6 +1081,7 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
                     intent.putExtra("giveawayImage", giveawayImage);
                     intent.putExtra("creatorWinAmount", creatorWinAmount);
                     intent.putExtra("joinedCountSpcl", joinedCountSpcl);
+                    intent.putExtra("userLimit", userLimit);
 
 
                     startActivity(intent);
@@ -1032,6 +1148,7 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
                             intent.putExtra("creatorWinAmount", creatorWinAmount);
                             intent.putExtra("joinedCountSpcl", joinedCountSpcl);
                             intent.putExtra("qrClick", "1");
+                            intent.putExtra("userLimit", userLimit);
 
 
                             startActivity(intent);
@@ -1078,7 +1195,6 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
                             intent.putExtra("creatorWinAmount", creatorWinAmount);
                             intent.putExtra("joinedCountSpcl", joinedCountSpcl);
 
-
                             startActivity(intent);
                             finish();
                             deepLoading.setVisibility(View.GONE);
@@ -1112,13 +1228,96 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
     }
 
 
+    private void callGiveawayUserId(String userId) {
+
+        APIGiveawayByUserId apiGiveawayByUserId = new APIGiveawayByUserId();
+        apiGiveawayByUserId.getgiveawayByUserId(userId, new APIGiveawayByUserId.AuthResponseCallback() {
+
+
+            @Override
+            public void onSuccess(List<RepoGiveawayByUserId> modifiedList, String giveawayId, String giveawayName, String giveawayType, String giveawayPdf, String giveawayStartDate, String giveawayServerDate, String giveawayEndDate, String giveawayWinType, String giveawayWinHint, String winInviter, String team1Name, String team2Name, String team1Image, String team2Image, String joinedCount, String contestTypeNine, String pageTitle, String pageImage, String pageLink, String language, String channelType, String winTitle, String createdbyID, String verified, String postLink, String isFirstTime, String uniquejoinedCount, String isSelfie, String isSelfieImg, String giveawayImage, String creatorWinAmount, String resultPublished, String giveawayPassword, String winnerCode, String winnerAvailable, String statusDone, String joinedCountSpcl, String userLimit, String conditions, String distancekm, String latitude, String longitude,String visitorLimit,String visitorJoined) {
+
+//                if(resultPublished.equals("0")){
+
+                if(giveawayType.equals("20")){
+
+                    Intent intent = new Intent(getApplicationContext(), DetailActivity.class);
+                    intent.putExtra("giveawayId", giveawayId);
+                    intent.putExtra("giveawayName", giveawayName);
+                    intent.putExtra("giveawayType",giveawayType);
+                    intent.putExtra("giveawayPdf", giveawayPdf);
+                    intent.putExtra("giveawayStartDate", giveawayStartDate);
+                    intent.putExtra("giveawayServerDate", giveawayServerDate);
+                    intent.putExtra("giveawayEndDate", giveawayEndDate);
+                    intent.putExtra("giveawayWinType", giveawayWinType);
+                    intent.putExtra("giveawayWinHint", giveawayWinHint);
+                    intent.putExtra("winInviter", winInviter);
+
+                    intent.putExtra("team1Name", team1Name);
+                    intent.putExtra("team2Name", team2Name);
+                    intent.putExtra("team1Image", team1Image);
+                    intent.putExtra("team2Image", team2Image);
+                    intent.putExtra("joinedCount", joinedCount);
+
+                    intent.putExtra("contestTypeNine", contestTypeNine);
+
+                    intent.putExtra("pageTitle", pageTitle);
+                    intent.putExtra("pageImage",pageImage);
+                    intent.putExtra("pageLink", pageLink);
+                    intent.putExtra("language", language);
+                    intent.putExtra("channelType", channelType);
+
+                    intent.putExtra("winTitle", winTitle);
+                    intent.putExtra("createdbyID", createdbyID);
+                    intent.putExtra("verified", verified);
+                    intent.putExtra("postLink", postLink);
+                    intent.putExtra("isFirstTime", isFirstTime);
+                    intent.putExtra("uniquejoinedCount", uniquejoinedCount);
+                    intent.putExtra("isSelfie", isSelfie);
+                    intent.putExtra("isSelfieImg", isSelfieImg);
+                    intent.putExtra("giveawayImage", giveawayImage);
+                    intent.putExtra("creatorWinAmount", creatorWinAmount);
+                    intent.putExtra("joinedCountSpcl", joinedCountSpcl);
+                    intent.putExtra("qrClick", "1");
+                    intent.putExtra("userLimit", userLimit);
+                    intent.putExtra("conditions", conditions);
+                    intent.putExtra("distanceKm", distancekm);
+                    intent.putExtra("latitude", latitude);
+                    intent.putExtra("longitude", longitude);
+                    intent.putExtra("visitor_limit", visitorLimit);
+                    intent.putExtra("visitor_joined", visitorJoined);
+                    startActivity(intent);
+                    finish();
+
+                }else{
+                    finish();
+                }
+
+
+
+            }
+
+
+            @Override
+            public void onError(String errorCode) {
+
+//                binding.giveawayNofound.setVisibility(View.VISIBLE);
+//                binding.progressCircular.setVisibility(View.GONE);
+            }
+
+
+        });
+
+
+    }
+
     private void callGiveawayData(String giveawayId) {
 
         APIGiveawayByLink apiGiveawayByLink = new APIGiveawayByLink();
         apiGiveawayByLink.getgiveawayByLink(giveawayId, new APIGiveawayByLink.AuthResponseCallback() {
 
 
-            public void onSuccess(List<RepoGiveawayByLink> modifiedList, String giveawayId, String giveawayName, String giveawayType, String giveawayPdf, String giveawayStartDate, String giveawayServerDate, String giveawayEndDate, String giveawayWinType, String giveawayWinHint, String winInviter, String team1Name, String team2Name, String team1Image, String team2Image, String joinedCount, String contestTypeNine, String pageTitle, String pageImage, String pageLink, String language, String channelType, String winTitle, String createdbyID, String verified, String postLink, String isFirstTime, String uniquejoinedCount, String isSelfie, String isSelfieImg, String giveawayImage, String creatorWinAmount, String resultPublished, String giveawayPassword, String winnerCode, String winnerAvailable, String statusDone, String joinedCountSpcl) {
+            public void onSuccess(List<RepoGiveawayByLink> modifiedList, String giveawayId, String giveawayName, String giveawayType, String giveawayPdf, String giveawayStartDate, String giveawayServerDate, String giveawayEndDate, String giveawayWinType, String giveawayWinHint, String winInviter, String team1Name, String team2Name, String team1Image, String team2Image, String joinedCount, String contestTypeNine, String pageTitle, String pageImage, String pageLink, String language, String channelType, String winTitle, String createdbyID, String verified, String postLink, String isFirstTime, String uniquejoinedCount, String isSelfie, String isSelfieImg, String giveawayImage, String creatorWinAmount, String resultPublished, String giveawayPassword, String winnerCode, String winnerAvailable, String statusDone, String joinedCountSpcl, String userLimit) {
 
                 int unqiueJoint =  Integer.parseInt(joinedCountSpcl);
                 int userjointCount = Integer.parseInt(contestTypeNine);
@@ -1162,7 +1361,6 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
                     intent.putExtra("giveawayImage", giveawayImage);
                     intent.putExtra("creatorWinAmount", creatorWinAmount);
                     intent.putExtra("joinedCountSpcl", joinedCountSpcl);
-
 
                     startActivity(intent);
                     finish();
@@ -1254,6 +1452,7 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
                             intent.putExtra("creatorWinAmount", creatorWinAmount);
                             intent.putExtra("joinedCountSpcl", joinedCountSpcl);
                             intent.putExtra("qrClick", "1");
+                            intent.putExtra("userLimit", userLimit);
 
 
                             startActivity(intent);
@@ -1299,7 +1498,6 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
                             intent.putExtra("giveawayImage", giveawayImage);
                             intent.putExtra("creatorWinAmount", creatorWinAmount);
                             intent.putExtra("joinedCountSpcl", joinedCountSpcl);
-
 
                             startActivity(intent);
                             finish();
@@ -1413,7 +1611,7 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
 
 
             @Override
-            public void onSuccess(String shareValue, String shareThreshold, String actualThreshold, String referralThreshold, String referralCommision, String idreferralCommision, String referalUpi, String firebasetrigger, String updateMinimum, String updateMaximum, String referalupiFirst) {
+            public void onSuccess(String shareValue, String shareThreshold, String actualThreshold, String referralThreshold, String referralCommision, String idreferralCommision, String referalUpi, String firebasetrigger, String updateMinimum, String updateMaximum, String referalupiFirst,String distance) {
 
                 double minValue = Double.parseDouble(updateMinimum);
                 double maxValue = Double.parseDouble(updateMaximum);
@@ -1422,6 +1620,11 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
                 SharedPreferences.Editor editorAds = sharedAds.edit();
                 editorAds.putString("adsdecide",firebasetrigger);
                 editorAds.apply();
+
+                SharedPreferences sharedDistance = getSharedPreferences("distancekm", Context.MODE_PRIVATE);
+                SharedPreferences.Editor editorDistance = sharedDistance.edit();
+                editorDistance.putString("distance",distance);
+                editorDistance.apply();
 
                 PackageManager packageManager = getPackageManager();
                 try {
@@ -1618,10 +1821,15 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
 
         }else if(data.equals("2")){
 
-            Intent intent = new Intent(getApplicationContext(), MainActivity.class);
-            intent.putExtra(MainActivity.EXTRA_NAV, R.id.nav_profile);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+//            Intent intent = new Intent(getApplicationContext(), MainActivity.class);
+//            intent.putExtra(MainActivity.EXTRA_NAV, R.id.nav_profile);
+//            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+//            startActivity(intent);
+
+            Intent intent = new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://www.youtube.com/watch?v=AzEqn3Bncyo"));
             startActivity(intent);
+
 
         }else if(data.equals("3")){
 

@@ -207,7 +207,13 @@ public class FragmentMyGiveaway extends Fragment {
                             intent.putExtra("isSelfie", item.getIsSelfiUpdated());
                             intent.putExtra("isSelfieImg", item.getSelfiImage());
                             intent.putExtra("joinedCountSpcl", item.getJoinedCountSpcl());
-
+                            intent.putExtra("userLimit", item.getUserLimit());
+                            intent.putExtra("conditions", item.getConditions());
+                            intent.putExtra("distanceKm", item.getDistanceKm());
+                            intent.putExtra("latitude", item.getLatitude());
+                            intent.putExtra("longitude", item.getLongitude());
+                            intent.putExtra("visitor_limit", item.getVisitorLimit());
+                            intent.putExtra("visitor_joined", item.getVisitorJoined());
                             startActivity(intent);
 
                         } else {
@@ -250,7 +256,7 @@ public class FragmentMyGiveaway extends Fragment {
                             intent.putExtra("giveawayImage", item.getGiveawayImage());
                             intent.putExtra("creatorWinAmount", item.getCreatorWinAmount());
                             intent.putExtra("joinedCountSpcl", item.getJoinedCountSpcl());
-
+                            intent.putExtra("conditions", item.getConditions());
                             startActivity(intent);
 
 //
@@ -340,5 +346,13 @@ public class FragmentMyGiveaway extends Fragment {
             }
 
         });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        checkSpecialRequest();
+        callCreatedProfile(savedUserID);
+
     }
 }

@@ -171,7 +171,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="GIVAEWAY ⓘ"
+                        android:text="GIVAEWAYⓘ "
                         android:layout_gravity="center"
                         android:gravity="center"
                         android:textSize="12sp"
@@ -186,7 +186,7 @@
             android:id="@+id/giveawaytimer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:visibility="visible"
+            android:visibility="gone"
             android:orientation="horizontal">
 
             <LinearLayout
@@ -1029,7 +1029,11 @@
                     android:layout_height="wrap_content">
 
                     <LinearLayout
+                        android:layout_toLeftOf="@+id/sponDstnc"
                         android:layout_width="wrap_content"
+                        android:layout_marginRight="10dp"
+                        android:layout_alignParentLeft="true"
+                        android:gravity="left"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal">
 
@@ -1102,7 +1106,7 @@
                                android:id="@+id/sponTitle"
                                android:layout_width="wrap_content"
                                android:layout_height="wrap_content"
-                               android:text="Ultra Play"
+                               android:text=""
                                android:gravity="left"
                                android:lineSpacingExtra="-6dp"
                                android:layout_gravity="left"
@@ -1119,20 +1123,21 @@
                                <TextView
                                    android:id="@+id/sponSubTitle"
                                    android:layout_width="wrap_content"
-                                   android:layout_height="wrap_content"
-                                   android:text="✓ Entertainment"
-                                   android:gravity="left"
-                                   android:lineSpacingExtra="-6dp"
+                                   android:layout_height="24dp"
                                    android:layout_gravity="left"
                                    android:fontFamily="@font/trupayregular"
+                                   android:gravity="left"
+                                   android:lineSpacingExtra="-6dp"
+                                   android:text="✓ Entertainment"
                                    android:textColor="@color/greencolor"
-                                   android:textSize="12sp"/>
+                                   android:textSize="12sp" />
 
                                <ImageView
                                    android:id="@+id/sponTypeInfo"
                                    android:layout_width="14dp"
                                    android:visibility="gone"
                                    android:layout_height="14dp"
+                                   android:layout_marginTop="-3dp"
                                    android:layout_gravity="center"
                                    android:layout_marginLeft="2dp"
                                    android:src="@drawable/infoicon"
@@ -1151,7 +1156,7 @@
                         android:id="@+id/sponLink"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:visibility="visible"
+                        android:visibility="gone"
                         android:layout_alignParentRight="true"
                         android:layout_centerInParent="true"
                         android:background="@drawable/corner_button">
@@ -1169,6 +1174,46 @@
                             android:layout_centerInParent="true"
                             android:layout_marginLeft="10dp"
                             android:textColor="@color/white" />
+                    </RelativeLayout>
+
+
+                    <RelativeLayout
+                        android:id="@+id/sponDstnc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone"
+
+                        android:layout_alignParentRight="true"
+                        android:layout_centerInParent="true"
+                        android:backgroundTint="#151516"
+                        android:background="@drawable/corner_button">
+
+                        <TextView
+                            android:id="@+id/txt_distance"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="12.0 km"
+                            android:layout_marginBottom="5dp"
+                            android:layout_marginTop="5dp"
+                            android:fontFamily="@font/trupaysemibold"
+                            android:textSize="12sp"
+                            android:layout_marginLeft="10dp"
+                            android:textColor="@color/white" />
+
+                        <ImageView
+                            android:id="@+id/giveaway_lctn_img"
+                            android:layout_toRightOf="@+id/txt_distance"
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_marginRight="5dp"
+                            android:layout_marginLeft="3dp"
+                            android:visibility="visible"
+                            android:gravity="center"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/baseline_directions_24"
+                            android:layout_centerInParent="true"
+                            android:layout_gravity="center"/>
+
                     </RelativeLayout>
 
 
@@ -1577,16 +1622,16 @@
                 android:id="@+id/progressHolder"
                 android:layout_width="match_parent"
                 android:visibility="gone"
-                android:layout_marginTop="5dp"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="5dp"
                 android:orientation="vertical">
+
 
                 <ProgressBar
                     android:id="@+id/progressBar2"
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
-                    android:layout_marginTop="5dp"
+                    android:layout_marginTop="10dp"
                     android:layout_height="8dp"
                     android:indeterminate="false"
                     android:max="100000"
@@ -1606,26 +1651,112 @@
                         android:id="@+id/joinedUser"
                         android:layout_width="wrap_content"
                         android:layout_height="match_parent"
-                        android:fontFamily="@font/ankmedium"
+                        android:fontFamily="@font/digm"
                         android:gravity="left"
                         android:lineSpacingExtra="-6dp"
                         android:text="5"
                         android:textColor="#43A047"
-                        android:textSize="13sp" />
+                        android:textSize="16sp" />
 
                     <TextView
                         android:id="@+id/joinedUserFill"
                         android:layout_alignParentRight="true"
                         android:layout_width="wrap_content"
                         android:layout_height="match_parent"
-                        android:fontFamily="@font/ankmedium"
+                        android:fontFamily="@font/digm"
                         android:gravity="left"
                         android:lineSpacingExtra="-6dp"
                         android:text="5,00,000"
                         android:textColor="#43A047"
-                        android:textSize="13sp" />
+                        android:textSize="16sp" />
                 </RelativeLayout>
 
+
+                <LinearLayout
+                    android:id="@+id/twenty_or"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center"
+                    android:visibility="gone"
+                    android:layout_marginTop="-12dp"
+                    android:layout_marginBottom="8dp"
+                    android:layout_gravity="center">
+
+                    <View
+                        android:layout_width="40dp"
+                        android:layout_height="1dp"
+                        android:layout_marginRight="10dp"
+                        android:background="#E2E2E2"/>
+
+                    <TextView
+                        android:id="@+id/visitors_vs"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:text="Or"
+                        android:gravity="center"
+                        android:background="@drawable/circle_or"
+                        android:fontFamily="@font/robobold"
+                        android:textColor="#A0A0A9"
+                        android:textSize="12sp"/>
+
+                    <View
+                        android:layout_width="40dp"
+                        android:layout_height="1dp"
+                        android:layout_marginLeft="10dp"
+                        android:background="#E2E2E2"/>
+
+                </LinearLayout>
+
+
+
+
+                <ProgressBar
+                    android:id="@+id/progressVisitor"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="5dp"
+                    android:layout_height="8dp"
+                    android:indeterminate="false"
+                    android:max="100000"
+                    android:visibility="gone"
+                    android:minHeight="10dp"
+                    android:progressDrawable="@drawable/rounded_progress_visitors"
+                    android:layout_centerVertical="true"
+                    android:layout_centerInParent="true"
+                    android:layout_alignParentLeft="true"
+                    android:layout_toLeftOf="@+id/cliam_holder2" />
+
+
+                <RelativeLayout
+                    android:id="@+id/twenty_count"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    android:layout_marginTop="5dp">
+                    <TextView
+                        android:id="@+id/visitorUser"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:fontFamily="@font/digm"
+                        android:gravity="left"
+                        android:lineSpacingExtra="-6dp"
+                        android:text="5 Visitor"
+                        android:textColor="#FF3D00"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/visitorsFill"
+                        android:layout_alignParentRight="true"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:fontFamily="@font/digm"
+                        android:gravity="left"
+                        android:lineSpacingExtra="-6dp"
+                        android:text="5,00,000"
+                        android:textColor="#FF3D00"
+                        android:textSize="16sp" />
+                </RelativeLayout>
 
             </LinearLayout>
 
@@ -1847,6 +1978,19 @@
                 android:textSize="12sp"
                 android:fontFamily="@font/ankmedium"
                 android:textColor="@color/apptheme" />
+
+            <TextView
+                android:id="@+id/visitor_info"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Giveaway ends when either Customer or Visitor target is fulfilled\n— No need to wait for both."
+                android:gravity="center"
+                android:visibility="gone"
+                android:layout_gravity="center"
+                android:layout_marginTop="15dp"
+                android:textSize="10sp"
+                android:fontFamily="@font/winzyitalic"
+                android:textColor="#ABABAB" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
@@ -1924,6 +2068,264 @@
             </RelativeLayout>
 
 
+            <androidx.cardview.widget.CardView
+                xmlns:app="http://schemas.android.com/apk/res-auto"
+                android:layout_marginLeft="15dp"
+                android:id="@+id/conditions_layout"
+                android:layout_marginRight="15dp"
+                android:layout_marginBottom="11dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                android:layout_marginTop="5dp"
+                app:cardCornerRadius="8dp"
+                android:background="@color/white"
+                app:cardElevation="2dp">
+
+
+                <LinearLayout
+                    android:id="@+id/conditions_background"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="8dp"
+                    android:background="#FFECFA"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="15dp"
+                    android:orientation="vertical">
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="10dp"
+                        android:layout_marginRight="10dp">
+
+                        <TextView
+                            android:id="@+id/textInputCondition"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Merchant Rules"
+                            android:gravity="center"
+                            android:textSize="16dp"
+                            android:visibility="visible"
+                            android:fontFamily="@font/trupaysemibold"
+                            android:textColor="#1F1E1E" />
+
+
+                        <TextView
+                            android:id="@+id/giveaway_tc"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="T &amp; C"
+                            android:layout_alignParentRight="true"
+                            android:layout_centerInParent="true"
+                            android:gravity="center"
+                            android:layout_gravity="center"
+                            android:textSize="12sp"
+                            android:visibility="gone"
+                            android:fontFamily="@font/anksemibold"
+                            android:textColor="@color/apptheme" />
+
+
+                    </RelativeLayout>
+
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginLeft="10dp"
+                        android:layout_marginRight="10dp"
+                        android:layout_marginTop="8dp"
+                        android:background="#FBCCF4"/>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginLeft="5dp"
+                        android:layout_marginTop="8dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="●"
+                            android:gravity="left"
+                            android:fontFamily="@font/ankatinregular"
+                            android:textSize="14sp"
+                            android:layout_marginLeft="5dp"
+                            android:layout_centerVertical="true"
+                            android:layout_gravity="left"
+                            android:textColor="#1F1E1E"
+                            android:lineSpacingExtra="5dp"/>
+                        <TextView
+                            android:id="@+id/conditionTxt1"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Share Your Invite Link fbfbgb bdvcvcv our Invite Link fbfbgb bdvcvcv x"
+                            android:gravity="left"
+                            android:fontFamily="@font/ankatinregular"
+                            android:textSize="14sp"
+                            android:layout_marginLeft="5dp"
+                            android:layout_centerVertical="true"
+                            android:layout_gravity="left"
+                            android:textColor="#1F1E1E"
+                            android:lineSpacingExtra="5dp"/>
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/show_condition2"
+                        android:visibility="gone"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginLeft="5dp"
+                        android:layout_marginTop="8dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="●"
+                            android:gravity="left"
+                            android:fontFamily="@font/ankatinregular"
+                            android:textSize="14sp"
+                            android:layout_marginLeft="5dp"
+                            android:layout_centerVertical="true"
+                            android:layout_gravity="left"
+                            android:textColor="#1F1E1E"
+                            android:lineSpacingExtra="5dp"/>
+                        <TextView
+                            android:id="@+id/conditionTxt2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Share Your Invite Link"
+                            android:gravity="left"
+                            android:fontFamily="@font/ankatinregular"
+                            android:textSize="14sp"
+                            android:layout_marginLeft="5dp"
+                            android:layout_centerVertical="true"
+                            android:layout_gravity="left"
+                            android:textColor="#1F1E1E"
+                            android:lineSpacingExtra="5dp"/>
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/show_condition3"
+                        android:visibility="gone"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginLeft="5dp"
+                        android:layout_marginTop="8dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="●"
+                            android:gravity="left"
+                            android:fontFamily="@font/ankatinregular"
+                            android:textSize="14sp"
+                            android:layout_marginLeft="5dp"
+                            android:layout_centerVertical="true"
+                            android:layout_gravity="left"
+                            android:textColor="#1F1E1E"
+                            android:lineSpacingExtra="5dp"/>
+                        <TextView
+                            android:id="@+id/conditionTxt3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Share Your Invite Link"
+                            android:gravity="left"
+                            android:fontFamily="@font/ankatinregular"
+                            android:textSize="14sp"
+                            android:layout_marginLeft="5dp"
+                            android:layout_centerVertical="true"
+                            android:layout_gravity="left"
+                            android:textColor="#1F1E1E"
+                            android:lineSpacingExtra="5dp"/>
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/show_condition4"
+                        android:visibility="gone"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginLeft="5dp"
+                        android:layout_marginTop="8dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="●"
+                            android:gravity="left"
+                            android:fontFamily="@font/ankatinregular"
+                            android:textSize="14sp"
+                            android:layout_marginLeft="5dp"
+                            android:layout_centerVertical="true"
+                            android:layout_gravity="left"
+                            android:textColor="#1F1E1E"
+                            android:lineSpacingExtra="5dp"/>
+                        <TextView
+                            android:id="@+id/conditionTxt4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Share Your Invite Link"
+                            android:gravity="left"
+                            android:fontFamily="@font/ankatinregular"
+                            android:textSize="14sp"
+                            android:layout_marginLeft="5dp"
+                            android:layout_centerVertical="true"
+                            android:layout_gravity="left"
+                            android:textColor="#1F1E1E"
+                            android:lineSpacingExtra="5dp"/>
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/show_condition5"
+                        android:visibility="gone"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginLeft="5dp"
+
+                        android:layout_marginTop="8dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="●"
+                            android:gravity="left"
+                            android:fontFamily="@font/ankatinregular"
+                            android:textSize="14sp"
+                            android:layout_marginLeft="5dp"
+                            android:layout_centerVertical="true"
+                            android:layout_gravity="left"
+                            android:textColor="#1F1E1E"
+                            android:lineSpacingExtra="5dp"/>
+                        <TextView
+                            android:id="@+id/conditionTxt5"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Share Your Invite Link"
+                            android:gravity="left"
+                            android:fontFamily="@font/ankatinregular"
+                            android:textSize="14sp"
+                            android:layout_marginLeft="5dp"
+                            android:layout_centerVertical="true"
+                            android:layout_gravity="left"
+                            android:textColor="#1F1E1E"
+                            android:lineSpacingExtra="5dp"/>
+
+                    </LinearLayout>
+
+
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
 
 
             <androidx.cardview.widget.CardView
@@ -2425,6 +2827,10 @@
         layout="@layout/layout_termscondition3"/>
 
     <include
+        android:id="@+id/layoutTC4"
+        layout="@layout/layout_termscondition4"/>
+
+    <include
         android:id="@+id/alertsuccess"
         layout="@layout/alert_success"/>
 
@@ -2521,13 +2927,27 @@
         android:id="@+id/alertunderReview"
         layout="@layout/alert_underreview"/>
 
-    <include
-        android:id="@+id/alerterror"
-        layout="@layout/alert_error"/>
+
 
     <include
         android:id="@+id/alertspclgiveaway"
         layout="@layout/alert_specialgiveaway"/>
+
+    <include
+        android:id="@+id/alerttrezz"
+        layout="@layout/alert_trezzoqr_error"/>
+
+    <include
+        android:id="@+id/alertqescan"
+        layout="@layout/alert_qrscanner"/>
+
+    <include
+        android:id="@+id/alertscanqr"
+        layout="@layout/alert_scan_qr"/>
+
+    <include
+        android:id="@+id/alerterror"
+        layout="@layout/alert_error"/>
 
     <ImageView
         android:id="@+id/shareimage"

@@ -576,7 +576,7 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
             holder.binding.typeCricPrize.setTextColor(Color.parseColor("#FB8C00"));
 
 
-        }else if(contestType.equals("15") ||contestType.equals("16")){
+        }else if(contestType.equals("15") ){
 
             Glide.with(context)
                     .asGif()
@@ -628,6 +628,7 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
                 holder.binding.view2.setVisibility(View.VISIBLE);
                 holder.binding.sparkle.setVisibility(View.VISIBLE);
             }
+
 
 
             if(repoGiveawayList.get(position).getVerified().equals("1")) {
@@ -688,25 +689,36 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
 
             }
 
+
+
+
             if(repoGiveawayList.get(position).getChannelType().equals("1")) {
 
 
-                if(repoGiveawayList.get(position).getPostlink().isEmpty()){
-                    holder.binding.dialogBlur.setVisibility(View.VISIBLE);
-                    float radius = 0.3f;
+                if(contestType.equals("17")){
 
-                    View decorView = activity.getWindow().getDecorView();
-                    // ViewGroup you want to start blur from. Choose root as close to BlurView in hierarchy as possible.
-                    ViewGroup rootView = (ViewGroup) decorView.findViewById(android.R.id.content);
-
-                    Drawable windowBackground = decorView.getBackground();
-
-                    holder.binding.dialogUploadscreen.setupWith(rootView) // Optionally pass RenderEffectBlur or RenderScriptBlur as the second parameter
-                            .setFrameClearDrawable(windowBackground) // Optional. Useful when your root has a lot of transparent background, which results in semi-transparent blurred content. This will make the background opaque
-                            .setBlurRadius(radius);
-                }else{
                     holder.binding.dialogBlur.setVisibility(View.GONE);
+                }else{
+
+                    if(repoGiveawayList.get(position).getPostlink().isEmpty()){
+                        holder.binding.dialogBlur.setVisibility(View.VISIBLE);
+                        float radius = 0.3f;
+
+                        View decorView = activity.getWindow().getDecorView();
+                        // ViewGroup you want to start blur from. Choose root as close to BlurView in hierarchy as possible.
+                        ViewGroup rootView = (ViewGroup) decorView.findViewById(android.R.id.content);
+
+                        Drawable windowBackground = decorView.getBackground();
+
+                        holder.binding.dialogUploadscreen.setupWith(rootView) // Optionally pass RenderEffectBlur or RenderScriptBlur as the second parameter
+                                .setFrameClearDrawable(windowBackground) // Optional. Useful when your root has a lot of transparent background, which results in semi-transparent blurred content. This will make the background opaque
+                                .setBlurRadius(radius);
+                    }else{
+                        holder.binding.dialogBlur.setVisibility(View.GONE);
+                    }
+
                 }
+
 
 
                 Drawable drawable = ContextCompat.getDrawable(
@@ -730,8 +742,15 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
                     holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
 
                 }else{
-                    holder.binding.giveawayTitle.setText("Subscribe & Win " + repoGiveawayList.get(position).getWinTitle());
-                    holder.binding.giveawayDesc.setText("Win Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
+                    if(repoGiveawayList.get(position).getWinTitle()== null || repoGiveawayList.get(position).getWinTitle().isEmpty()){
+                        holder.binding.giveawayTitle.setText("Subscribe & Win ₹" + repoGiveawayList.get(position).getContestTypeNine());
+                        holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    }else{
+                        holder.binding.giveawayTitle.setText("Win " + repoGiveawayList.get(position).getWinTitle());
+                        holder.binding.giveawayDesc.setText("Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
+
+                    }
+
                 }
 
                 holder.binding.sponsorTitle.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0000")));
@@ -739,7 +758,7 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
                 holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
               //  holder.binding.type7Progress.setVisibility(View.GONE);
 
-                holder.binding.promotedtitle.setVisibility(View.VISIBLE);
+                holder.binding.promotedtitleback.setVisibility(View.VISIBLE);
                 holder.binding.promotedtitle.setText("Subscribe");
 
 
@@ -765,23 +784,29 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
             } else if(repoGiveawayList.get(position).getChannelType().equals("2")) {
 
                 //INSTA
+                if(contestType.equals("17")){
 
-                if(repoGiveawayList.get(position).getPostlink().isEmpty()){
-                   holder.binding.dialogBlur.setVisibility(View.VISIBLE);
-                    float radius = 0.3f;
-
-                    View decorView = activity.getWindow().getDecorView();
-                    // ViewGroup you want to start blur from. Choose root as close to BlurView in hierarchy as possible.
-                    ViewGroup rootView = (ViewGroup) decorView.findViewById(android.R.id.content);
-
-                    Drawable windowBackground = decorView.getBackground();
-
-                    holder.binding.dialogUploadscreen.setupWith(rootView) // Optionally pass RenderEffectBlur or RenderScriptBlur as the second parameter
-                            .setFrameClearDrawable(windowBackground) // Optional. Useful when your root has a lot of transparent background, which results in semi-transparent blurred content. This will make the background opaque
-                            .setBlurRadius(radius);
-                }else{
                     holder.binding.dialogBlur.setVisibility(View.GONE);
+                }else{
+                    if(repoGiveawayList.get(position).getPostlink().isEmpty()){
+                        holder.binding.dialogBlur.setVisibility(View.VISIBLE);
+                        float radius = 0.3f;
+
+                        View decorView = activity.getWindow().getDecorView();
+                        // ViewGroup you want to start blur from. Choose root as close to BlurView in hierarchy as possible.
+                        ViewGroup rootView = (ViewGroup) decorView.findViewById(android.R.id.content);
+
+                        Drawable windowBackground = decorView.getBackground();
+
+                        holder.binding.dialogUploadscreen.setupWith(rootView) // Optionally pass RenderEffectBlur or RenderScriptBlur as the second parameter
+                                .setFrameClearDrawable(windowBackground) // Optional. Useful when your root has a lot of transparent background, which results in semi-transparent blurred content. This will make the background opaque
+                                .setBlurRadius(radius);
+                    }else{
+                        holder.binding.dialogBlur.setVisibility(View.GONE);
+                    }
                 }
+
+
 
                 Drawable drawable = ContextCompat.getDrawable(
                         holder.itemView.getContext(),
@@ -799,16 +824,23 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
                     holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
 
                 }else{
-                    holder.binding.giveawayTitle.setText("Follow & Win " + repoGiveawayList.get(position).getWinTitle());
-                    holder.binding.giveawayDesc.setText("Win Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
+                    if(repoGiveawayList.get(position).getWinTitle()== null || repoGiveawayList.get(position).getWinTitle().isEmpty()){
+                        holder.binding.giveawayTitle.setText("Follow & Win ₹" + repoGiveawayList.get(position).getContestTypeNine());
+                        holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    }else{
+                        holder.binding.giveawayTitle.setText("Win " + repoGiveawayList.get(position).getWinTitle());
+                        holder.binding.giveawayDesc.setText("Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
+
+                    }
+
 
                 }
 
-                holder.binding.promotedtitle.setBackgroundResource(R.drawable.insta_btn);
+                holder.binding.promotedtitleback.setBackgroundResource(R.drawable.insta_btn);
                 holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
            //     holder.binding.type7Progress.setVisibility(View.GONE);
 
-                holder.binding.promotedtitle.setVisibility(View.VISIBLE);
+                holder.binding.promotedtitleback.setVisibility(View.VISIBLE);
                 holder.binding.promotedtitle.setText("Follow");
 
 
@@ -870,21 +902,13 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
             }
 
 
-        }else if(contestType.equals("17")){
+        }else if(contestType.equals("16")){
 
             Glide.with(context)
                     .asGif()
                     .placeholder(R.drawable.sparkle) // shown while loading
                     .load(R.drawable.sparkle)
                     .into(holder.binding.sparkle);
-
-
-            int count = Integer.parseInt(repoGiveawayList.get(position).getContestTypeNine());
-            holder.binding.joinedUser.setText(repoGiveawayList.get(position).getJoinedCountSpcl() +" / " +repoGiveawayList.get(position).getContestTypeNine()+" filled");
-            holder.binding.progressBar2.setMax(count);
-            holder.binding.progressBar2.setProgress(Integer.parseInt(repoGiveawayList.get(position).getJoinedCountSpcl()));
-            holder.binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
-
 
 
 
@@ -916,7 +940,6 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
 
             if(TextUtils.isEmpty(repoGiveawayList.get(position).getResultPublished())) {
                 holder.binding.layout2.setVisibility(View.GONE);
-                holder.binding.type7Progress.setVisibility(View.VISIBLE);
             }
             else if(repoGiveawayList.get(position).getResultPublished().equals("1")){
                 holder.binding.layout2.setVisibility(View.GONE);
@@ -927,14 +950,14 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
 
 
             }else{
-                holder.binding.layout2.setVisibility(View.GONE);
-                holder.binding.type7Progress.setVisibility(View.VISIBLE);
+                holder.binding.layout2.setVisibility(View.VISIBLE);
                 holder.binding.view2.setVisibility(View.VISIBLE);
                 holder.binding.sparkle.setVisibility(View.VISIBLE);
             }
 
 
-            if(repoGiveawayList.get(position).getVerified().equals("1")) {
+
+
 
                 if(repoGiveawayList.get(position).getIsFirstTime().equals("1")){
                     holder.binding.prizeTitle.setVisibility(View.VISIBLE);
@@ -949,80 +972,44 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
                 holder.binding.layout2.setVisibility(View.GONE);
                 holder.binding.type7Progress.setVisibility(View.VISIBLE);
 
-                double getCount = Double.parseDouble(repoGiveawayList.get(position).getContestTypeNine());
+                double getCount = Double.parseDouble(repoGiveawayList.get(position).getUserLimit());
                 String getTotalCount = formatNumberIndia2(getCount);
 
-
-
-            }else if(repoGiveawayList.get(position).getVerified().equals("2")) {
-
-
-
-                if(repoGiveawayList.get(position).getIsFirstTime().equals("1")){
-                    holder.binding.prizeTitle.setVisibility(View.VISIBLE);
-                    holder.binding.assuredColor.setBackgroundTintList(
-                            ColorStateList.valueOf(Color.parseColor("#006BCD")) // example color
-                    );
-
-                }else{
-                    holder.binding.prizeTitle.setVisibility(View.GONE);
-                }
-
-                holder.binding.layout2.setVisibility(View.GONE);
-                holder.binding.type7Progress.setVisibility(View.VISIBLE);
-
-                double getCount = Double.parseDouble(repoGiveawayList.get(position).getContestTypeNine());
-                String getTotalCount = formatNumberIndia2(getCount);
-
-//                int count = Integer.parseInt(repoGiveawayList.get(position).getContestTypeNine());
-//                holder.binding.joinedUser.setText(repoGiveawayList.get(position).getTotalUniqueJoined() +" / " +getTotalCount+" filled");
-//                holder.binding.progressBar2.setMax(count);
-//                holder.binding.progressBar2.setProgress(Integer.parseInt(repoGiveawayList.get(position).getTotalUniqueJoined()));
-//                holder.binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
-//
-
-
-            }else{
-
-                if(repoGiveawayList.get(position).getIsFirstTime().equals("1")){
-                    holder.binding.prizeTitle.setVisibility(View.VISIBLE);
-
-                    holder.binding.assuredColor.setBackgroundTintList(
-                            ColorStateList.valueOf(Color.parseColor("#006BCD")) // example color
-                    );
-
-                }else{
-                    holder.binding.prizeTitle.setVisibility(View.GONE);
-                }
+                int count = Integer.parseInt(repoGiveawayList.get(position).getUserLimit());
+                holder.binding.joinedUser.setText(repoGiveawayList.get(position).getTotalUniqueJoined() +" / " +getTotalCount+" filled");
+                holder.binding.progressBar2.setMax(count);
+                holder.binding.progressBar2.setProgress(Integer.parseInt(repoGiveawayList.get(position).getTotalUniqueJoined()));
+                holder.binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
 
 
 
-                holder.binding.layout2.setVisibility(View.GONE);
-                holder.binding.type7Progress.setVisibility(View.VISIBLE);
 
 
 
-            }
 
             if(repoGiveawayList.get(position).getChannelType().equals("1")) {
 
 
-//                if(repoGiveawayList.get(position).getPostlink().isEmpty()){
-//                    holder.binding.dialogBlur.setVisibility(View.VISIBLE);
-//                    float radius = 0.3f;
-//
-//                    View decorView = activity.getWindow().getDecorView();
-//                    // ViewGroup you want to start blur from. Choose root as close to BlurView in hierarchy as possible.
-//                    ViewGroup rootView = (ViewGroup) decorView.findViewById(android.R.id.content);
-//
-//                    Drawable windowBackground = decorView.getBackground();
-//
-//                    holder.binding.dialogUploadscreen.setupWith(rootView) // Optionally pass RenderEffectBlur or RenderScriptBlur as the second parameter
-//                            .setFrameClearDrawable(windowBackground) // Optional. Useful when your root has a lot of transparent background, which results in semi-transparent blurred content. This will make the background opaque
-//                            .setBlurRadius(radius);
-//                }else{
-//                    holder.binding.dialogBlur.setVisibility(View.GONE);
-//                }
+
+                    if(repoGiveawayList.get(position).getPostlink().isEmpty()){
+                        holder.binding.dialogBlur.setVisibility(View.VISIBLE);
+                        float radius = 0.3f;
+
+                        View decorView = activity.getWindow().getDecorView();
+                        // ViewGroup you want to start blur from. Choose root as close to BlurView in hierarchy as possible.
+                        ViewGroup rootView = (ViewGroup) decorView.findViewById(android.R.id.content);
+
+                        Drawable windowBackground = decorView.getBackground();
+
+                        holder.binding.dialogUploadscreen.setupWith(rootView) // Optionally pass RenderEffectBlur or RenderScriptBlur as the second parameter
+                                .setFrameClearDrawable(windowBackground) // Optional. Useful when your root has a lot of transparent background, which results in semi-transparent blurred content. This will make the background opaque
+                                .setBlurRadius(radius);
+                    }else{
+                        holder.binding.dialogBlur.setVisibility(View.GONE);
+                    }
+
+
+
 
 
                 Drawable drawable = ContextCompat.getDrawable(
@@ -1035,19 +1022,36 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
 
                 if(repoGiveawayList.get(position).getVerified().equals("1")) {
 
-                    holder.binding.giveawayTitle.setText("Click Link & Win " + repoGiveawayList.get(position).getWinTitle());
-                    holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    if(repoGiveawayList.get(position).getWinTitle()== null || repoGiveawayList.get(position).getWinTitle().isEmpty()){
+                        holder.binding.giveawayTitle.setText("Subscribe & Win ₹" + repoGiveawayList.get(position).getContestTypeNine());
+                        holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    }else{
+                        holder.binding.giveawayTitle.setText("Win " + repoGiveawayList.get(position).getWinTitle());
+                        holder.binding.giveawayDesc.setText("Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
+
+                    }
 
 
 
-                }else if(repoGiveawayList.get(position).getVerified().equals("2")) {
 
-                    holder.binding.giveawayTitle.setText("Click Link & Win " + repoGiveawayList.get(position).getWinTitle());
-                    holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
+                }else if(repoGiveawayList.get(position).getVerified().equals("0")) {
+
+
+                    if(repoGiveawayList.get(position).getWinTitle()== null || repoGiveawayList.get(position).getWinTitle().isEmpty()){
+                        holder.binding.giveawayTitle.setText("Subscribe & Win ₹" + repoGiveawayList.get(position).getContestTypeNine());
+                        holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    }else{
+                        holder.binding.giveawayTitle.setText("Win " + repoGiveawayList.get(position).getWinTitle());
+                        holder.binding.giveawayDesc.setText("Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
+
+                    }
+
+
+
 
                 }else{
-                    holder.binding.giveawayTitle.setText("Click Link & Win " + repoGiveawayList.get(position).getWinTitle());
-                    holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    holder.binding.giveawayTitle.setText("Subscribe & Win " + repoGiveawayList.get(position).getWinTitle());
+                    holder.binding.giveawayDesc.setText("Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
                 }
 
                 holder.binding.sponsorTitle.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0000")));
@@ -1055,16 +1059,16 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
                 holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
                 //  holder.binding.type7Progress.setVisibility(View.GONE);
 
-                holder.binding.promotedtitle.setVisibility(View.GONE);
+                holder.binding.promotedtitleback.setVisibility(View.VISIBLE);
                 holder.binding.promotedtitle.setText("Subscribe");
 
 
                 Glide.with(context)
                         .asBitmap()
-                        .placeholder(android.R.color.transparent)
+                        .placeholder(android.R.color.transparent) // shown while loading
                         .skipMemoryCache(true)
                         .diskCacheStrategy(DiskCacheStrategy.NONE)// shown while loading
-                        .load(repoGiveawayList.get(position).getGiveawayImage())
+                        .load(repoGiveawayList.get(position).getPageImage())
                         .into(holder.binding.giveawayInfoImg);
 
                 holder.binding.iconText.setVisibility(View.VISIBLE);
@@ -1072,30 +1076,35 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
                 int randomIndex = random.nextInt(androidColors.length);
                 int randomAndroidColor = androidColors[randomIndex];
                 String colorCode = String.format("#%06x", randomAndroidColor);
+
                 holder.binding.imgProfile.setImageResource(R.drawable.user_name_profile);
                 holder.binding.imgProfile.setColorFilter(Color.parseColor(colorCode), PorterDuff.Mode.SRC_ATOP);
+
 
 
             } else if(repoGiveawayList.get(position).getChannelType().equals("2")) {
 
                 //INSTA
 
-//                if(repoGiveawayList.get(position).getPostlink().isEmpty()){
-//                    holder.binding.dialogBlur.setVisibility(View.VISIBLE);
-//                    float radius = 0.3f;
-//
-//                    View decorView = activity.getWindow().getDecorView();
-//                    // ViewGroup you want to start blur from. Choose root as close to BlurView in hierarchy as possible.
-//                    ViewGroup rootView = (ViewGroup) decorView.findViewById(android.R.id.content);
-//
-//                    Drawable windowBackground = decorView.getBackground();
-//
-//                    holder.binding.dialogUploadscreen.setupWith(rootView) // Optionally pass RenderEffectBlur or RenderScriptBlur as the second parameter
-//                            .setFrameClearDrawable(windowBackground) // Optional. Useful when your root has a lot of transparent background, which results in semi-transparent blurred content. This will make the background opaque
-//                            .setBlurRadius(radius);
-//                }else{
-//                    holder.binding.dialogBlur.setVisibility(View.GONE);
-//                }
+                    if(repoGiveawayList.get(position).getPostlink().isEmpty()){
+                        holder.binding.dialogBlur.setVisibility(View.VISIBLE);
+                        float radius = 0.3f;
+
+                        View decorView = activity.getWindow().getDecorView();
+                        // ViewGroup you want to start blur from. Choose root as close to BlurView in hierarchy as possible.
+                        ViewGroup rootView = (ViewGroup) decorView.findViewById(android.R.id.content);
+
+                        Drawable windowBackground = decorView.getBackground();
+
+                        holder.binding.dialogUploadscreen.setupWith(rootView) // Optionally pass RenderEffectBlur or RenderScriptBlur as the second parameter
+                                .setFrameClearDrawable(windowBackground) // Optional. Useful when your root has a lot of transparent background, which results in semi-transparent blurred content. This will make the background opaque
+                                .setBlurRadius(radius);
+                    }else{
+                        holder.binding.dialogBlur.setVisibility(View.GONE);
+                    }
+
+
+
 
                 Drawable drawable = ContextCompat.getDrawable(
                         holder.itemView.getContext(),
@@ -1104,25 +1113,34 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
                 // holder.binding.mainLayout.setBackground(drawable);
 
                 if(repoGiveawayList.get(position).getVerified().equals("1")) {
-                    holder.binding.giveawayTitle.setText("Click Link & Win " + repoGiveawayList.get(position).getWinTitle());
-                    holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
+//                    holder.binding.giveawayTitle.setText("Follow & Win ₹" + repoGiveawayList.get(position).getWinTitle());
+//                    holder.binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
+
+                    if(repoGiveawayList.get(position).getWinTitle()== null || repoGiveawayList.get(position).getWinTitle().isEmpty()){
+                        holder.binding.giveawayTitle.setText("Follow & Win ₹" + repoGiveawayList.get(position).getContestTypeNine());
+                        holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    }else{
+                        holder.binding.giveawayTitle.setText("Win " + repoGiveawayList.get(position).getWinTitle());
+                        holder.binding.giveawayDesc.setText("Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
+
+                    }
 
                 }else if(repoGiveawayList.get(position).getVerified().equals("2")) {
 
-                    holder.binding.giveawayTitle.setText("Click Link & Win " + repoGiveawayList.get(position).getWinTitle());
+                    holder.binding.giveawayTitle.setText("Follow & Win " + repoGiveawayList.get(position).getWinTitle());
                     holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
 
                 }else{
-                    holder.binding.giveawayTitle.setText("Click Link & Win " + repoGiveawayList.get(position).getWinTitle());
-                    holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    holder.binding.giveawayTitle.setText("Follow & Win " + repoGiveawayList.get(position).getWinTitle());
+                    holder.binding.giveawayDesc.setText("Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
 
                 }
 
-                holder.binding.promotedtitle.setBackgroundResource(R.drawable.insta_btn);
+                holder.binding.promotedtitleback.setBackgroundResource(R.drawable.insta_btn);
                 holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
                 //     holder.binding.type7Progress.setVisibility(View.GONE);
 
-                holder.binding.promotedtitle.setVisibility(View.GONE);
+                holder.binding.promotedtitleback.setVisibility(View.VISIBLE);
                 holder.binding.promotedtitle.setText("Follow");
 
 
@@ -1131,7 +1149,7 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
                         .placeholder(android.R.color.transparent) // shown while loading
                         .skipMemoryCache(true)
                         .diskCacheStrategy(DiskCacheStrategy.NONE)// shown while loading
-                        .load(repoGiveawayList.get(position).getGiveawayImage())
+                        .load(repoGiveawayList.get(position).getPageImage())
                         .into(holder.binding.giveawayInfoImg);
 
                 holder.binding.iconText.setVisibility(View.VISIBLE);
@@ -1139,6 +1157,7 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
                 int randomIndex = random.nextInt(androidColors.length);
                 int randomAndroidColor = androidColors[randomIndex];
                 String colorCode = String.format("#%06x", randomAndroidColor);
+
                 holder.binding.imgProfile.setImageResource(R.drawable.user_name_profile);
                 holder.binding.imgProfile.setColorFilter(Color.parseColor(colorCode), PorterDuff.Mode.SRC_ATOP);
 
@@ -1182,8 +1201,7 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
 
             }
 
-
-        }else if(contestType.equals("18")){
+        }else if(contestType.equals("17")){
 
             Glide.with(context)
                     .asGif()
@@ -1192,12 +1210,362 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
                     .into(holder.binding.sparkle);
 
 
-            int count = Integer.parseInt(repoGiveawayList.get(position).getContestTypeNine());
-            holder.binding.joinedUser.setText(repoGiveawayList.get(position).getJoinedCountSpcl() +" / " +repoGiveawayList.get(position).getContestTypeNine()+" filled");
+
+//            new Handler().postDelayed(new Runnable() {
+//                @Override
+//                public void run() {
+//                    holder.binding.giveawayInfoLay.setVisibility(View.GONE);
+//                    holder.binding.giveawayInfo.setVisibility(View.VISIBLE);
+//                }
+//            }, 3000);
+
+            // Input format
+            SimpleDateFormat inputFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss", Locale.ENGLISH);
+            SimpleDateFormat outputFormat = new SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH);
+            Date date = null;
+            try {
+                date = inputFormat.parse(repoGiveawayList.get(position).getGiveawayEnddate());
+            } catch (ParseException e) {
+                throw new RuntimeException(e);
+            }
+            String output = outputFormat.format(date);
+            holder.binding.giveawayDate.setText(output);
+
+            Glide.with(context)
+                    .asGif()
+                    .placeholder(R.drawable.sonytv) // shown while loading
+                    .load(R.drawable.sonytv)
+                    .into(holder.binding.giveawayImg);
+
+            if(TextUtils.isEmpty(repoGiveawayList.get(position).getResultPublished())) {
+                holder.binding.layout2.setVisibility(View.GONE);
+            }
+            else if(repoGiveawayList.get(position).getResultPublished().equals("1")){
+                holder.binding.layout2.setVisibility(View.GONE);
+                holder.binding.view2.setVisibility(View.GONE);
+                holder.binding.sparkle.setVisibility(View.GONE);
+                holder.binding.type7Progress.setVisibility(View.GONE);
+                holder.binding.layout3.setVisibility(View.VISIBLE);
+
+
+            }else{
+                holder.binding.layout2.setVisibility(View.VISIBLE);
+                holder.binding.view2.setVisibility(View.VISIBLE);
+                holder.binding.sparkle.setVisibility(View.VISIBLE);
+            }
+
+
+
+            if(repoGiveawayList.get(position).getVerified().equals("1")) {
+
+                holder.binding.prizeTitle.setVisibility(View.VISIBLE);
+
+                holder.binding.layout2.setVisibility(View.VISIBLE);
+                holder.binding.type7Progress.setVisibility(View.GONE);
+
+
+            }else if(repoGiveawayList.get(position).getVerified().equals("0")) {
+
+
+
+                if(repoGiveawayList.get(position).getIsFirstTime().equals("1")){
+                    holder.binding.prizeTitle.setVisibility(View.VISIBLE);
+                    holder.binding.assuredColor.setBackgroundTintList(
+                            ColorStateList.valueOf(Color.parseColor("#006BCD")) // example color
+                    );
+
+                }else{
+                    holder.binding.prizeTitle.setVisibility(View.GONE);
+                }
+
+                holder.binding.layout2.setVisibility(View.GONE);
+                holder.binding.type7Progress.setVisibility(View.VISIBLE);
+
+                double getCount = Double.parseDouble(repoGiveawayList.get(position).getUserLimit());
+                String getTotalCount = formatNumberIndia2(getCount);
+
+                int count = Integer.parseInt(repoGiveawayList.get(position).getUserLimit());
+                holder.binding.joinedUser.setText(repoGiveawayList.get(position).getTotalUniqueJoined() +" / " +getTotalCount+" filled");
+                holder.binding.progressBar2.setMax(count);
+                holder.binding.progressBar2.setProgress(Integer.parseInt(repoGiveawayList.get(position).getTotalUniqueJoined()));
+                holder.binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
+
+
+
+            }else{
+
+                if(repoGiveawayList.get(position).getIsFirstTime().equals("1")){
+                    holder.binding.prizeTitle.setVisibility(View.VISIBLE);
+
+                    holder.binding.assuredColor.setBackgroundTintList(
+                            ColorStateList.valueOf(Color.parseColor("#006BCD")) // example color
+                    );
+
+                }else{
+                    holder.binding.prizeTitle.setVisibility(View.GONE);
+                }
+
+
+
+                holder.binding.layout2.setVisibility(View.VISIBLE);
+                holder.binding.type7Progress.setVisibility(View.GONE);
+
+
+
+            }
+
+
+
+
+            if(repoGiveawayList.get(position).getChannelType().equals("1")) {
+
+
+                if(contestType.equals("17")){
+
+                    holder.binding.dialogBlur.setVisibility(View.GONE);
+                }else{
+
+                    if(repoGiveawayList.get(position).getPostlink().isEmpty()){
+                        holder.binding.dialogBlur.setVisibility(View.VISIBLE);
+                        float radius = 0.3f;
+
+                        View decorView = activity.getWindow().getDecorView();
+                        // ViewGroup you want to start blur from. Choose root as close to BlurView in hierarchy as possible.
+                        ViewGroup rootView = (ViewGroup) decorView.findViewById(android.R.id.content);
+
+                        Drawable windowBackground = decorView.getBackground();
+
+                        holder.binding.dialogUploadscreen.setupWith(rootView) // Optionally pass RenderEffectBlur or RenderScriptBlur as the second parameter
+                                .setFrameClearDrawable(windowBackground) // Optional. Useful when your root has a lot of transparent background, which results in semi-transparent blurred content. This will make the background opaque
+                                .setBlurRadius(radius);
+                    }else{
+                        holder.binding.dialogBlur.setVisibility(View.GONE);
+                    }
+
+                }
+
+
+
+                Drawable drawable = ContextCompat.getDrawable(
+                        holder.itemView.getContext(),
+                        R.drawable.cardback_youtube
+                );
+                // holder.binding.mainLayout.setBackground(drawable);
+
+                //YOUTUBE
+
+                if(repoGiveawayList.get(position).getVerified().equals("1")) {
+
+                    if(repoGiveawayList.get(position).getWinTitle()== null || repoGiveawayList.get(position).getWinTitle().isEmpty()){
+                        holder.binding.giveawayTitle.setText("Subscribe & Win ₹" + repoGiveawayList.get(position).getContestTypeNine());
+                        holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    }else{
+                        holder.binding.giveawayTitle.setText("Win " + repoGiveawayList.get(position).getWinTitle());
+                        holder.binding.giveawayDesc.setText("Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
+
+                    }
+
+
+
+
+                }else if(repoGiveawayList.get(position).getVerified().equals("0")) {
+
+
+                    holder.binding.giveawayTitle.setText("Subscribe & Win " + repoGiveawayList.get(position).getWinTitle());
+                    holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
+
+                }else{
+                    holder.binding.giveawayTitle.setText("Subscribe & Win " + repoGiveawayList.get(position).getWinTitle());
+                    holder.binding.giveawayDesc.setText("Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
+                }
+
+                holder.binding.sponsorTitle.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0000")));
+
+                holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
+                //  holder.binding.type7Progress.setVisibility(View.GONE);
+
+                holder.binding.promotedtitleback.setVisibility(View.VISIBLE);
+                holder.binding.promotedtitle.setText("Subscribe");
+
+
+                Glide.with(context)
+                        .asBitmap()
+                        .placeholder(android.R.color.transparent) // shown while loading
+                        .skipMemoryCache(true)
+                        .diskCacheStrategy(DiskCacheStrategy.NONE)// shown while loading
+                        .load(repoGiveawayList.get(position).getPageImage())
+                        .into(holder.binding.giveawayInfoImg);
+
+                holder.binding.iconText.setVisibility(View.VISIBLE);
+                holder.binding.iconText.setText(item.getGiveawayName());
+                int randomIndex = random.nextInt(androidColors.length);
+                int randomAndroidColor = androidColors[randomIndex];
+                String colorCode = String.format("#%06x", randomAndroidColor);
+
+                holder.binding.imgProfile.setImageResource(R.drawable.user_name_profile);
+                holder.binding.imgProfile.setColorFilter(Color.parseColor(colorCode), PorterDuff.Mode.SRC_ATOP);
+
+
+
+            } else if(repoGiveawayList.get(position).getChannelType().equals("2")) {
+
+                //INSTA
+                if(contestType.equals("17")){
+
+                    holder.binding.dialogBlur.setVisibility(View.GONE);
+                }else{
+                    if(repoGiveawayList.get(position).getPostlink().isEmpty()){
+                        holder.binding.dialogBlur.setVisibility(View.VISIBLE);
+                        float radius = 0.3f;
+
+                        View decorView = activity.getWindow().getDecorView();
+                        // ViewGroup you want to start blur from. Choose root as close to BlurView in hierarchy as possible.
+                        ViewGroup rootView = (ViewGroup) decorView.findViewById(android.R.id.content);
+
+                        Drawable windowBackground = decorView.getBackground();
+
+                        holder.binding.dialogUploadscreen.setupWith(rootView) // Optionally pass RenderEffectBlur or RenderScriptBlur as the second parameter
+                                .setFrameClearDrawable(windowBackground) // Optional. Useful when your root has a lot of transparent background, which results in semi-transparent blurred content. This will make the background opaque
+                                .setBlurRadius(radius);
+                    }else{
+                        holder.binding.dialogBlur.setVisibility(View.GONE);
+                    }
+                }
+
+
+
+                Drawable drawable = ContextCompat.getDrawable(
+                        holder.itemView.getContext(),
+                        R.drawable.cardback_insta
+                );
+                // holder.binding.mainLayout.setBackground(drawable);
+
+                if(repoGiveawayList.get(position).getVerified().equals("1")) {
+//                    holder.binding.giveawayTitle.setText("Follow & Win ₹" + repoGiveawayList.get(position).getWinTitle());
+//                    holder.binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
+
+                    if(repoGiveawayList.get(position).getWinTitle()== null || repoGiveawayList.get(position).getWinTitle().isEmpty()){
+                        holder.binding.giveawayTitle.setText("Follow & Win ₹" + repoGiveawayList.get(position).getContestTypeNine());
+                        holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
+                    }else{
+                        holder.binding.giveawayTitle.setText("Win " + repoGiveawayList.get(position).getWinTitle());
+                        holder.binding.giveawayDesc.setText("Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
+
+                    }
+
+                }else if(repoGiveawayList.get(position).getVerified().equals("2")) {
+
+                    holder.binding.giveawayTitle.setText("Follow & Win " + repoGiveawayList.get(position).getWinTitle());
+                    holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
+
+                }else{
+                    holder.binding.giveawayTitle.setText("Follow & Win " + repoGiveawayList.get(position).getWinTitle());
+                    holder.binding.giveawayDesc.setText("Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
+
+                }
+
+                holder.binding.promotedtitleback.setBackgroundResource(R.drawable.insta_btn);
+                holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
+                //     holder.binding.type7Progress.setVisibility(View.GONE);
+
+                holder.binding.promotedtitleback.setVisibility(View.VISIBLE);
+                holder.binding.promotedtitle.setText("Follow");
+
+
+                Glide.with(context)
+                        .asBitmap()
+                        .placeholder(android.R.color.transparent) // shown while loading
+                        .skipMemoryCache(true)
+                        .diskCacheStrategy(DiskCacheStrategy.NONE)// shown while loading
+                        .load(repoGiveawayList.get(position).getPageImage())
+                        .into(holder.binding.giveawayInfoImg);
+
+                holder.binding.iconText.setVisibility(View.VISIBLE);
+                holder.binding.iconText.setText(item.getGiveawayName());
+                int randomIndex = random.nextInt(androidColors.length);
+                int randomAndroidColor = androidColors[randomIndex];
+                String colorCode = String.format("#%06x", randomAndroidColor);
+
+                holder.binding.imgProfile.setImageResource(R.drawable.user_name_profile);
+                holder.binding.imgProfile.setColorFilter(Color.parseColor(colorCode), PorterDuff.Mode.SRC_ATOP);
+
+
+
+
+            } else if(repoGiveawayList.get(position).getChannelType().equals("4")) {
+
+                //PLAYSTORE
+                holder.binding.alertPredictionClick.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#222936")));
+
+                holder.binding.giveawayDesc.setText("Predict 5 Digit Number & Win Cash Prize");
+                holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
+                //    holder.binding.type7Progress.setVisibility(View.GONE);
+                holder.binding.type7Click.setVisibility(View.VISIBLE);
+                holder.binding.btnTxt.setText("Install");
+
+                Glide.with(context)
+                        .asBitmap()
+                        .placeholder(R.drawable.sampleback4) // shown while loading
+                        .load(R.drawable.sampleback4)
+                        .into(holder.binding.giveawayInfoImg);
+
+            }else{
+
+                holder.binding.type7Progress.setVisibility(View.VISIBLE);
+                holder.binding.type7Click.setVisibility(View.GONE);
+                holder.binding.giveawayDesc.setText("Predict 2 Digit Number\n(00 to 99)");
+                holder.binding.joinedUser.setText(repoGiveawayList.get(position).getTotalUniqueJoined() +" / 1,00,000 filled");
+                holder.binding.progressBar2.setMax(100000);
+                holder.binding.progressBar2.setProgress(Integer.parseInt(repoGiveawayList.get(position).getTotalJoined()));
+                holder.binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
+                holder.binding.sponsorTitle.setVisibility(View.GONE);
+
+                Glide.with(context)
+                        .asGif()
+                        .placeholder(R.drawable.splgiveaway) // shown while loading
+                        .load(R.drawable.splgiveaway)
+                        .into(holder.binding.giveawayInfoImg);
+
+
+            }
+
+        }else if(contestType.equals("18")){
+
+
+            Glide.with(context)
+                    .asGif()
+                    .placeholder(R.drawable.sparkle) // shown while loading
+                    .load(R.drawable.sparkle)
+                    .into(holder.binding.sparkle);
+
+
+            int count = Integer.parseInt(repoGiveawayList.get(position).getUserLimit());
+            holder.binding.joinedUser.setText(repoGiveawayList.get(position).getJoinedCountSpcl() +" / " +repoGiveawayList.get(position).getUserLimit()+" filled");
             holder.binding.progressBar2.setMax(count);
             holder.binding.progressBar2.setProgress(Integer.parseInt(repoGiveawayList.get(position).getJoinedCountSpcl()));
             holder.binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
 
+
+            if(repoGiveawayList.get(position).getDistanceKm()== null || repoGiveawayList.get(position).getDistanceKm().isEmpty()){
+
+                holder.binding.sponsorTitle.setVisibility(View.GONE);
+                //  holder.binding.type7Progress.setVisibility(View.GONE);
+
+                holder.binding.promotedtitleback.setVisibility(View.GONE);
+
+            }else{
+
+                holder.binding.promotedtitleback.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#26a69a")));
+
+                holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
+                //  holder.binding.type7Progress.setVisibility(View.GONE);
+
+                holder.binding.promotedtitleback.setVisibility(View.VISIBLE);
+                holder.binding.giveawayLctnImg.setVisibility(View.VISIBLE);
+                String disance = repoGiveawayList.get(position).getDistanceKm();
+                holder.binding.promotedtitle.setText(repoGiveawayList.get(position).getDistanceKm()+" km");
+
+            }
 
 
 
@@ -1363,12 +1731,12 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
                     holder.binding.giveawayDesc.setText("Join Now & Win Rewards");
                 }
 
-                holder.binding.sponsorTitle.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0000")));
+              //  holder.binding.sponsorTitle.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0000")));
 
-                holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
+              //  holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
                 //  holder.binding.type7Progress.setVisibility(View.GONE);
 
-                holder.binding.promotedtitle.setVisibility(View.GONE);
+                holder.binding.promotedtitleback.setVisibility(View.GONE);
                 holder.binding.promotedtitle.setText("Subscribe");
 
 
@@ -1431,11 +1799,11 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
 
                 }
 
-                holder.binding.promotedtitle.setBackgroundResource(R.drawable.insta_btn);
-                holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
+               // holder.binding.promotedtitleback.setBackgroundResource(R.drawable.insta_btn);
+              //  holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
                 //     holder.binding.type7Progress.setVisibility(View.GONE);
 
-                holder.binding.promotedtitle.setVisibility(View.GONE);
+                holder.binding.promotedtitleback.setVisibility(View.GONE);
                 holder.binding.promotedtitle.setText("Follow");
 
 
@@ -1651,7 +2019,7 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
 
                 }else{
                     holder.binding.giveawayTitle.setText("Join & Win " + repoGiveawayList.get(position).getWinTitle());
-                    holder.binding.giveawayDesc.setText("Win Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
+                    holder.binding.giveawayDesc.setText("Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
                 }
 
                 holder.binding.sponsorTitle.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0000")));
@@ -1659,7 +2027,7 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
                 holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
                 //  holder.binding.type7Progress.setVisibility(View.GONE);
 
-                holder.binding.promotedtitle.setVisibility(View.GONE);
+                holder.binding.promotedtitleback.setVisibility(View.GONE);
                 holder.binding.promotedtitle.setText("Subscribe");
 
 
@@ -1720,15 +2088,15 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
 
                 }else{
                     holder.binding.giveawayTitle.setText("Join & Win " + repoGiveawayList.get(position).getWinTitle());
-                    holder.binding.giveawayDesc.setText("Win Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
+                    holder.binding.giveawayDesc.setText("Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
 
                 }
 
-                holder.binding.promotedtitle.setBackgroundResource(R.drawable.insta_btn);
+                holder.binding.promotedtitleback.setBackgroundResource(R.drawable.insta_btn);
                 holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
                 //     holder.binding.type7Progress.setVisibility(View.GONE);
 
-                holder.binding.promotedtitle.setVisibility(View.GONE);
+                holder.binding.promotedtitleback.setVisibility(View.GONE);
                 holder.binding.promotedtitle.setText("Follow");
 
 
@@ -1788,7 +2156,214 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
             }
 
 
-        }else{
+        }else if(contestType.equals("20")){
+
+            Glide.with(context)
+                    .asGif()
+                    .placeholder(R.drawable.sparkle) // shown while loading
+                    .load(R.drawable.sparkle)
+                    .into(holder.binding.sparkle);
+
+
+            if(repoGiveawayList.get(position).getDistanceKm()== null || repoGiveawayList.get(position).getDistanceKm().isEmpty()){
+
+                holder.binding.sponsorTitle.setVisibility(View.GONE);
+                //  holder.binding.type7Progress.setVisibility(View.GONE);
+
+                holder.binding.promotedtitleback.setVisibility(View.GONE);
+
+            }else{
+
+                holder.binding.promotedtitleback.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#26a69a")));
+
+                holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
+                //  holder.binding.type7Progress.setVisibility(View.GONE);
+
+                holder.binding.promotedtitleback.setVisibility(View.VISIBLE);
+                holder.binding.giveawayLctnImg.setVisibility(View.VISIBLE);
+                String disance = repoGiveawayList.get(position).getDistanceKm();
+                holder.binding.promotedtitle.setText(repoGiveawayList.get(position).getDistanceKm()+" km");
+
+            }
+
+
+
+//            new Handler().postDelayed(new Runnable() {
+//                @Override
+//                public void run() {
+//                    holder.binding.giveawayInfoLay.setVisibility(View.GONE);
+//                    holder.binding.giveawayInfo.setVisibility(View.VISIBLE);
+//                }
+//            }, 3000);
+
+            // Input format
+            SimpleDateFormat inputFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss", Locale.ENGLISH);
+            SimpleDateFormat outputFormat = new SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH);
+            Date date = null;
+            try {
+                date = inputFormat.parse(repoGiveawayList.get(position).getGiveawayEnddate());
+            } catch (ParseException e) {
+                throw new RuntimeException(e);
+            }
+            String output = outputFormat.format(date);
+            holder.binding.giveawayDate.setText(output);
+
+            Glide.with(context)
+                    .asGif()
+                    .placeholder(R.drawable.sonytv) // shown while loading
+                    .load(R.drawable.sonytv)
+                    .into(holder.binding.giveawayImg);
+
+            if(TextUtils.isEmpty(repoGiveawayList.get(position).getResultPublished())) {
+                holder.binding.layout2.setVisibility(View.GONE);
+            }
+            else if(repoGiveawayList.get(position).getResultPublished().equals("1")){
+                holder.binding.layout2.setVisibility(View.GONE);
+                holder.binding.view2.setVisibility(View.GONE);
+                holder.binding.sparkle.setVisibility(View.GONE);
+                holder.binding.type7Progress.setVisibility(View.GONE);
+                holder.binding.layout3.setVisibility(View.VISIBLE);
+
+
+            }else{
+                holder.binding.layout2.setVisibility(View.VISIBLE);
+                holder.binding.view2.setVisibility(View.VISIBLE);
+                holder.binding.sparkle.setVisibility(View.VISIBLE);
+            }
+
+
+
+            if(repoGiveawayList.get(position).getVerified().equals("1")) {
+
+                holder.binding.prizeTitle.setVisibility(View.VISIBLE);
+
+                holder.binding.layout2.setVisibility(View.VISIBLE);
+                holder.binding.type7Progress.setVisibility(View.GONE);
+
+
+            }else if(repoGiveawayList.get(position).getVerified().equals("0")) {
+
+
+
+                if(repoGiveawayList.get(position).getIsFirstTime().equals("1")){
+                    holder.binding.prizeTitle.setVisibility(View.VISIBLE);
+                    holder.binding.assuredColor.setBackgroundTintList(
+                            ColorStateList.valueOf(Color.parseColor("#006BCD")) // example color
+                    );
+
+                }else{
+                    holder.binding.prizeTitle.setVisibility(View.GONE);
+                }
+
+                holder.binding.layout2.setVisibility(View.GONE);
+                holder.binding.type7Progress.setVisibility(View.VISIBLE);
+
+                double getCount = Double.parseDouble(repoGiveawayList.get(position).getUserLimit());
+                String getTotalCount = formatNumberIndia2(getCount);
+
+                int count = Integer.parseInt(repoGiveawayList.get(position).getUserLimit());
+                holder.binding.joinedUser.setText(repoGiveawayList.get(position).getJoinedCountSpcl() +" / " +getTotalCount+" filled");
+                holder.binding.progressBar2.setMax(count);
+                holder.binding.progressBar2.setProgress(Integer.parseInt(repoGiveawayList.get(position).getJoinedCountSpcl()));
+                holder.binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
+
+
+
+            }else{
+
+                if(repoGiveawayList.get(position).getIsFirstTime().equals("1")){
+                    holder.binding.prizeTitle.setVisibility(View.VISIBLE);
+
+                    holder.binding.assuredColor.setBackgroundTintList(
+                            ColorStateList.valueOf(Color.parseColor("#006BCD")) // example color
+                    );
+
+                }else{
+                    holder.binding.prizeTitle.setVisibility(View.GONE);
+                }
+
+
+
+                holder.binding.layout2.setVisibility(View.VISIBLE);
+                holder.binding.type7Progress.setVisibility(View.GONE);
+
+
+
+            }
+
+
+
+
+
+
+                if(contestType.equals("20")){
+
+                    holder.binding.dialogBlur.setVisibility(View.GONE);
+                }else{
+
+                    if(repoGiveawayList.get(position).getPostlink().isEmpty()){
+                        holder.binding.dialogBlur.setVisibility(View.VISIBLE);
+                        float radius = 0.3f;
+
+                        View decorView = activity.getWindow().getDecorView();
+                        // ViewGroup you want to start blur from. Choose root as close to BlurView in hierarchy as possible.
+                        ViewGroup rootView = (ViewGroup) decorView.findViewById(android.R.id.content);
+
+                        Drawable windowBackground = decorView.getBackground();
+
+                        holder.binding.dialogUploadscreen.setupWith(rootView) // Optionally pass RenderEffectBlur or RenderScriptBlur as the second parameter
+                                .setFrameClearDrawable(windowBackground) // Optional. Useful when your root has a lot of transparent background, which results in semi-transparent blurred content. This will make the background opaque
+                                .setBlurRadius(radius);
+                    }else{
+                        holder.binding.dialogBlur.setVisibility(View.GONE);
+                    }
+
+                }
+
+
+
+                Drawable drawable = ContextCompat.getDrawable(
+                        holder.itemView.getContext(),
+                        R.drawable.cardback_youtube
+                );
+                // holder.binding.mainLayout.setBackground(drawable);
+
+                //YOUTUBE
+
+
+            if(repoGiveawayList.get(position).getWinTitle()== null || repoGiveawayList.get(position).getWinTitle().isEmpty()){
+                holder.binding.giveawayTitle.setText(repoGiveawayList.get(position).getGiveawayName());
+                holder.binding.giveawayDesc.setText("Visit & Win ₹"+repoGiveawayList.get(position).getContestTypeNine());
+
+            }else{
+                holder.binding.giveawayTitle.setText(repoGiveawayList.get(position).getGiveawayName());
+                holder.binding.giveawayDesc.setText("Win "+repoGiveawayList.get(position).getWinTitle());
+
+            }
+
+
+
+
+                Glide.with(context)
+                        .asBitmap()
+                        .placeholder(android.R.color.transparent) // shown while loading
+                        .skipMemoryCache(true)
+                        .diskCacheStrategy(DiskCacheStrategy.NONE)// shown while loading
+                        .load(repoGiveawayList.get(position).getGiveawayImage())
+                        .into(holder.binding.giveawayInfoImg);
+
+                holder.binding.iconText.setVisibility(View.VISIBLE);
+                holder.binding.iconText.setText(item.getGiveawayName());
+                int randomIndex = random.nextInt(androidColors.length);
+                int randomAndroidColor = androidColors[randomIndex];
+                String colorCode = String.format("#%06x", randomAndroidColor);
+
+                holder.binding.imgProfile.setImageResource(R.drawable.user_name_profile);
+                holder.binding.imgProfile.setColorFilter(Color.parseColor(colorCode), PorterDuff.Mode.SRC_ATOP);
+
+
+
+            }else{
 
             // Input format
             SimpleDateFormat inputFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss", Locale.ENGLISH);
@@ -1820,19 +2395,6 @@ public class AdapterCreatorList extends RecyclerView.Adapter<AdapterCreatorList.
             holder.binding.giveawayTitle.setLayoutParams(params);
 
         }
-
-        // Input format
-//        SimpleDateFormat inputFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss", Locale.ENGLISH);
-//        SimpleDateFormat outputFormat = new SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH);
-//        Date date = null;
-//        try {
-//            date = inputFormat.parse(repoGiveawayList.get(position).getGiveawayStartdate());
-//        } catch (ParseException e) {
-//            throw new RuntimeException(e);
-//        }
-//        String output = outputFormat.format(date);
-//        holder.binding.giveawayDate.setText(output);
-
 
 
         // Set click listener for the item

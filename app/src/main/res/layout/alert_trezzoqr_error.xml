@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:card_view="http://schemas.android.com/apk/res-auto"
+
+    android:id="@+id/alert_trezz_lay"
+    android:layout_width="match_parent"
+    android:visibility="gone"
+    android:clickable="true"
+    android:layout_height="match_parent"
+    android:background="#AD000000">
+
+
+    <RelativeLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="100dp"
+        android:layout_marginLeft="24dp"
+        android:layout_marginRight="24dp"
+        android:layout_centerInParent="true">
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="70dp"
+            android:foreground="?android:attr/selectableItemBackground"
+            card_view:cardBackgroundColor="#ffffff"
+            card_view:cardCornerRadius="4dp"
+            card_view:cardElevation="0dp"
+            card_view:cardUseCompatPadding="false" >
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:padding="15dp">
+
+                <TextView
+                    android:id="@+id/sellsuccess_txt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="70dp"
+                    android:fontFamily="@font/trupayextrabold"
+                    android:gravity="center"
+                    android:text="Already Joined"
+                    android:textColor="@color/black"
+                    android:textSize="30sp" />
+
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="You’ve already participated in the “Trezzo Sponsored” giveaway—remember, each user can join this giveaway only once.\n\nBut don’t worry! You can join other giveaways by simply scanning ANY UPI QR CODE at ANY SHOP"
+                    android:gravity="center"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/trupayregular"
+                    android:textSize="16sp"
+                    android:layout_gravity="center"
+                    android:textColor="@color/black" />
+
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="#113949AB"
+                        android:layout_marginTop="15dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Note: This does not involve any payment"
+                            android:gravity="center"
+                            android:padding="4dp"
+                            android:fontFamily="@font/winzyitalic"
+                            android:textSize="12sp"
+                            android:layout_gravity="center"
+                            android:textColor="#3949AB" />
+
+
+                    </LinearLayout>
+
+
+
+                <RelativeLayout
+                    android:id="@+id/alert_trezz_click"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="20dp"
+                    android:visibility="visible"
+                    android:background="@drawable/corner_button"
+                    android:backgroundTint="@color/themeblack">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Okay"
+                        android:fontFamily="@font/trupaysemibold"
+                        android:textSize="18sp"
+                        android:layout_centerInParent="true"
+                        android:layout_marginLeft="10dp"
+                        android:textColor="@color/white" />
+                </RelativeLayout>
+
+
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <ImageView
+            android:layout_width="150dp"
+            android:layout_height="150dp"
+            android:src="@drawable/threat"
+            android:layout_centerHorizontal="true" />
+
+
+    </RelativeLayout>
+</RelativeLayout>

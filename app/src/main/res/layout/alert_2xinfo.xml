@@ -62,7 +62,22 @@
 
 
 
-
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="15dp"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="➢"
+                        android:gravity="left"
+                        android:lineSpacingExtra="1dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textSize="14sp"
+                        android:layout_marginRight="5dp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -70,11 +85,12 @@
                         android:text="Creators can set a target number of followers that must be reached to complete the giveaway and distribute prizes."
                         android:gravity="left"
                         android:lineSpacingExtra="1dp"
-                        android:layout_marginTop="15dp"
                         android:fontFamily="@font/trupayregular"
                         android:textSize="14sp"
                         android:layout_gravity="left"
                         android:textColor="@color/black" />
+
+                </LinearLayout>
 
 
                     <TextView
@@ -94,10 +110,28 @@ If a creator already has 1 lakh followers on their Instagram account, they can s
                         android:textColor="#00897B" />
 
 
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:layout_marginBottom="10dp"
+                    android:orientation="horizontal">
+
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Creators are responsible for distributing the prizes (except for the first-time giveaway)."
+                        android:text="➢"
+                        android:gravity="left"
+                        android:lineSpacingExtra="1dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textSize="14sp"
+                        android:layout_marginRight="5dp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Creators are responsible for distributing the prizes."
                         android:gravity="left"
                         android:lineSpacingExtra="1dp"
                         android:layout_marginTop="5dp"
@@ -106,6 +140,7 @@ If a creator already has 1 lakh followers on their Instagram account, they can s
                         android:layout_gravity="left"
                         android:textColor="@color/black" />
 
+                </LinearLayout>
 
 
                     <RelativeLayout
@@ -114,7 +149,7 @@ If a creator already has 1 lakh followers on their Instagram account, they can s
                         android:layout_height="50dp"
                         android:layout_marginTop="25dp"
                         android:layout_marginBottom="5dp"
-                        android:visibility="visible"
+                        android:visibility="gone"
                         android:background="@drawable/corner_button">
 
                         <TextView

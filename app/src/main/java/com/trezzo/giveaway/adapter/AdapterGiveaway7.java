@@ -703,7 +703,7 @@ public class AdapterGiveaway7 extends RecyclerView.Adapter<AdapterGiveaway7.Cust
             holder.binding.typeCricPrize.setTextColor(Color.parseColor("#FB8C00"));
 
 
-        }else if(contestType.equals("15") || contestType.equals("16")){
+        }else if(contestType.equals("15") || contestType.equals("16")|| contestType.equals("17")){
 
             Glide.with(context)
                     .asGif()
@@ -786,8 +786,8 @@ public class AdapterGiveaway7 extends RecyclerView.Adapter<AdapterGiveaway7.Cust
                     holder.binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
 
                 }else{
-                    holder.binding.giveawayTitle.setText("Subscribe & Win " + repoGiveawayList.get(position).getWinTitle());
-                    holder.binding.giveawayDesc.setText("Win Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
+                    holder.binding.giveawayTitle.setText("Win " + repoGiveawayList.get(position).getWinTitle());
+                    holder.binding.giveawayDesc.setText("Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
                 }
 
                 holder.binding.sponsorTitle.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0000")));
@@ -820,188 +820,12 @@ public class AdapterGiveaway7 extends RecyclerView.Adapter<AdapterGiveaway7.Cust
                     holder.binding.giveawayTitle.setText("Follow & Win ₹" + repoGiveawayList.get(position).getWinTitle());
                     holder.binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
                 }else{
-                    holder.binding.giveawayTitle.setText("Follow & Win " + repoGiveawayList.get(position).getWinTitle());
+                    holder.binding.giveawayTitle.setText("Win " + repoGiveawayList.get(position).getWinTitle());
                     holder.binding.giveawayDesc.setText("Win Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
 
                 }
 
                  holder.binding.promotedtitle.setBackgroundResource(R.drawable.insta_btn);
-                holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
-                holder.binding.type7Progress.setVisibility(View.GONE);
-
-                holder.binding.promotedtitle.setVisibility(View.VISIBLE);
-                holder.binding.promotedtitle.setText("Follow");
-
-
-                Glide.with(context)
-                        .asBitmap()
-                        .placeholder(R.drawable.card_background) // shown while loading
-                        .load(repoGiveawayList.get(position).getPageImage())
-                        .into(holder.binding.giveawayInfoImg);
-
-
-
-            } else if(repoGiveawayList.get(position).getChannelType().equals("4")) {
-
-                //PLAYSTORE
-                holder.binding.alertPredictionClick.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#222936")));
-
-                holder.binding.giveawayDesc.setText("Predict 5 Digit Number & Win Cash Prize");
-                holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
-                holder.binding.type7Progress.setVisibility(View.GONE);
-                holder.binding.type7Click.setVisibility(View.VISIBLE);
-                holder.binding.btnTxt.setText("Install");
-
-                Glide.with(context)
-                        .asBitmap()
-                        .placeholder(R.drawable.sampleback4) // shown while loading
-                        .load(R.drawable.sampleback4)
-                        .into(holder.binding.giveawayInfoImg);
-
-            }else{
-
-                holder.binding.type7Progress.setVisibility(View.VISIBLE);
-                holder.binding.type7Click.setVisibility(View.GONE);
-                holder.binding.giveawayDesc.setText("Predict 2 Digit Number\n(00 to 99)");
-                holder.binding.joinedUser.setText(repoGiveawayList.get(position).getTotalJoined() +" / 1,00,000 filled");
-                holder.binding.progressBar2.setMax(100000);
-                holder.binding.progressBar2.setProgress(Integer.parseInt(repoGiveawayList.get(position).getTotalJoined()));
-                holder.binding.progressBar2.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
-                holder.binding.sponsorTitle.setVisibility(View.GONE);
-
-                Glide.with(context)
-                        .asGif()
-                        .placeholder(R.drawable.splgiveaway) // shown while loading
-                        .load(R.drawable.splgiveaway)
-                        .into(holder.binding.giveawayInfoImg);
-
-
-            }
-
-
-        }else if(contestType.equals("17")){
-
-            Glide.with(context)
-                    .asGif()
-                    .placeholder(R.drawable.sparkle) // shown while loading
-                    .load(R.drawable.sparkle)
-                    .into(holder.binding.sparkle);
-
-
-
-//            new Handler().postDelayed(new Runnable() {
-//                @Override
-//                public void run() {
-//                    holder.binding.giveawayInfoLay.setVisibility(View.GONE);
-//                    holder.binding.giveawayInfo.setVisibility(View.VISIBLE);
-//                }
-//            }, 3000);
-
-            // Input format
-            SimpleDateFormat inputFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss", Locale.ENGLISH);
-            SimpleDateFormat outputFormat = new SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH);
-            Date date = null;
-            try {
-                date = inputFormat.parse(repoGiveawayList.get(position).getGiveawayEnddate());
-            } catch (ParseException e) {
-                throw new RuntimeException(e);
-            }
-            String output = outputFormat.format(date);
-            holder.binding.giveawayDate.setText(output);
-
-            Glide.with(context)
-                    .asGif()
-                    .placeholder(R.drawable.sonytv) // shown while loading
-                    .load(R.drawable.sonytv)
-                    .into(holder.binding.giveawayImg);
-
-            if(TextUtils.isEmpty(repoGiveawayList.get(position).getResultPublished())) {
-                holder.binding.layout2.setVisibility(View.VISIBLE);
-            }
-            else if(repoGiveawayList.get(position).getResultPublished().equals("1")){
-                holder.binding.layout2.setVisibility(View.GONE);
-                holder.binding.view2.setVisibility(View.GONE);
-                holder.binding.sparkle.setVisibility(View.GONE);
-
-            }else{
-                holder.binding.layout2.setVisibility(View.VISIBLE);
-                holder.binding.view2.setVisibility(View.VISIBLE);
-                holder.binding.sparkle.setVisibility(View.VISIBLE);
-            }
-
-
-            if(repoGiveawayList.get(position).getVerified().equals("1")) {
-
-                holder.binding.prizeTitle.setVisibility(View.VISIBLE);
-
-            }else if(repoGiveawayList.get(position).getVerified().equals("2")) {
-
-                holder.binding.prizeTitle.setVisibility(View.GONE);
-                holder.binding.layout2.setVisibility(View.GONE);
-                holder.binding.type7Progress.setVisibility(View.VISIBLE);
-
-
-            }else{
-                holder.binding.prizeTitle.setVisibility(View.GONE);
-            }
-
-
-            if(repoGiveawayList.get(position).getChannelType().equals("1")) {
-
-                Drawable drawable = ContextCompat.getDrawable(
-                        holder.itemView.getContext(),
-                        R.drawable.cardback_youtube
-                );
-                // holder.binding.mainLayout.setBackground(drawable);
-
-                //YOUTUBE
-
-                if(repoGiveawayList.get(position).getVerified().equals("1")) {
-
-                    holder.binding.giveawayTitle.setText("Subscribe & Win ₹" + repoGiveawayList.get(position).getWinTitle());
-                    holder.binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
-
-                }else{
-                    holder.binding.giveawayTitle.setText("Subscribe & Win " + repoGiveawayList.get(position).getWinTitle());
-                    holder.binding.giveawayDesc.setText("Win Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
-                }
-
-                holder.binding.sponsorTitle.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0000")));
-
-                holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
-                holder.binding.type7Progress.setVisibility(View.GONE);
-
-                holder.binding.promotedtitle.setVisibility(View.VISIBLE);
-                holder.binding.promotedtitle.setText("Subscribe");
-
-
-                Glide.with(context)
-                        .asBitmap()
-                        .placeholder(R.drawable.card_background) // shown while loading
-                        .load(repoGiveawayList.get(position).getPageImage())
-                        .into(holder.binding.giveawayInfoImg);
-
-
-            } else if(repoGiveawayList.get(position).getChannelType().equals("2")) {
-
-                //INSTA
-
-                Drawable drawable = ContextCompat.getDrawable(
-                        holder.itemView.getContext(),
-                        R.drawable.cardback_insta
-                );
-                // holder.binding.mainLayout.setBackground(drawable);
-
-                if(repoGiveawayList.get(position).getVerified().equals("1")) {
-                    holder.binding.giveawayTitle.setText("Follow & Win ₹" + repoGiveawayList.get(position).getWinTitle());
-                    holder.binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
-                }else{
-                    holder.binding.giveawayTitle.setText("Follow & Win " + repoGiveawayList.get(position).getWinTitle());
-                    holder.binding.giveawayDesc.setText("Win Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
-
-                }
-
-                holder.binding.promotedtitle.setBackgroundResource(R.drawable.insta_btn);
                 holder.binding.sponsorTitle.setVisibility(View.VISIBLE);
                 holder.binding.type7Progress.setVisibility(View.GONE);
 
@@ -1138,7 +962,7 @@ public class AdapterGiveaway7 extends RecyclerView.Adapter<AdapterGiveaway7.Cust
                     holder.binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
 
                 }else{
-                    holder.binding.giveawayTitle.setText("Subscribe & Win " + repoGiveawayList.get(position).getWinTitle());
+                    holder.binding.giveawayTitle.setText("Win " + repoGiveawayList.get(position).getWinTitle());
                     holder.binding.giveawayDesc.setText("Win Rewards Worth ₹"+repoGiveawayList.get(position).getContestTypeNine());
                 }
 

@@ -1,5 +1,8 @@
 package com.trezzo.giveaway.views.activity;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -154,12 +157,19 @@ public class LinkPreview extends AppCompatActivity {
                     tvDescription.setText(sourceContent.getDescription());
                     tvUrl.setText(sourceContent.getFinalUrl());
 
+
                     if (sourceContent.getImages() != null
                             && !sourceContent.getImages().isEmpty()) {
                         String imageUrl = sourceContent.getImages().get(0);
                         Glide.with(LinkPreview.this)
                                 .load(imageUrl)
                                 .into(ivPreviewImage);
+                        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                        ClipData clip = ClipData.newPlainText("copy", imageUrl);
+                        clipboard.setPrimaryClip(clip);
+
+                        Toast.makeText(LinkPreview.this, "Link Copied", Toast.LENGTH_SHORT).show();
+
                     } else {
                         ivPreviewImage.setImageResource(R.drawable.ic_launcher_foreground);
                     }

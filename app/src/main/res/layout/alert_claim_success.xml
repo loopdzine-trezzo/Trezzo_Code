@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:card_view="http://schemas.android.com/apk/res-auto"
+
+    android:id="@+id/alert_prediction"
+    android:layout_width="match_parent"
+    android:visibility="visible"
+    android:clickable="true"
+    android:layout_height="match_parent"
+    android:background="#AD000000">
+
+
+    <RelativeLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="100dp"
+        android:layout_marginLeft="24dp"
+        android:layout_marginRight="24dp"
+        android:layout_centerInParent="true">
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="70dp"
+            android:foreground="?android:attr/selectableItemBackground"
+            card_view:cardBackgroundColor="#ffffff"
+            card_view:cardCornerRadius="15dp"
+            card_view:cardElevation="0dp"
+            card_view:cardUseCompatPadding="false" >
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:background="@drawable/cardback_new_succ3"
+                android:padding="15dp">
+
+                <TextView
+                    android:id="@+id/sellsuccess_txt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="70dp"
+                    android:fontFamily="@font/trupayextrabold"
+                    android:gravity="center"
+                    android:text="🎉Reward Unlocked!"
+                    android:textColor="@color/black"
+                    android:textSize="30sp" />
+
+
+                <TextView
+                    android:id="@+id/reward_succ_cnt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Your customer is now eligible to claim the reward."
+                    android:gravity="center"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/trupayregular"
+                    android:textSize="16sp"
+                    android:layout_gravity="center"
+                    android:textColor="@color/black" />
+
+
+                <LinearLayout
+                    android:id="@+id/predict_txtinfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="15dp"
+                    android:background="#1200897B"
+                    android:padding="3dp"
+                    android:visibility="gone"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Your inviter will earn ₹0.25 every time you join a giveaway."
+                        android:layout_marginRight="3dp"
+                        android:gravity="center"
+                        android:lineSpacingExtra="1dp"
+                        android:fontFamily="@font/trupayregular"
+                        android:textSize="11sp"
+                        android:layout_gravity="center"
+                        android:textColor="#00897B" />
+                </LinearLayout>
+
+
+
+
+                <RelativeLayout
+                    android:id="@+id/alert_prediction_click"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="20dp"
+                    android:visibility="visible"
+                    android:background="@drawable/corner_button"
+                    android:backgroundTint="@color/themeblack">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Okay"
+                        android:fontFamily="@font/trupaysemibold"
+                        android:textSize="18sp"
+                        android:layout_centerInParent="true"
+                        android:layout_marginLeft="10dp"
+                        android:textColor="@color/white" />
+                </RelativeLayout>
+
+
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <ImageView
+            android:layout_width="150dp"
+            android:layout_height="150dp"
+            android:src="@drawable/success"
+            android:layout_centerHorizontal="true" />
+
+        <ImageView
+            android:id="@+id/confitee_glitter"
+            android:layout_width="match_parent"
+            android:layout_height="70dp"
+            android:layout_marginTop="75dp"
+            android:layout_centerHorizontal="true" />
+
+
+
+
+    </RelativeLayout>
+</RelativeLayout>

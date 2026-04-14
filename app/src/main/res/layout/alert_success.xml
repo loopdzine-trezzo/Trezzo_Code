@@ -361,6 +361,7 @@
                 android:layout_marginTop="15dp"
                 android:background="#1200897B"
                 android:padding="3dp"
+                android:visibility="gone"
                 android:orientation="horizontal">
 
                 <TextView

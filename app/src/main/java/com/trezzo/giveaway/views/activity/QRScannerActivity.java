@@ -4,7 +4,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
@@ -12,6 +14,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.budiyev.android.codescanner.CodeScanner;
@@ -22,16 +25,22 @@ import com.trezzo.giveaway.R;
 import com.trezzo.giveaway.controllers.APICheckGiveaway;
 import com.trezzo.giveaway.controllers.APIFollowStatus;
 import com.trezzo.giveaway.controllers.APIGiveawayByLink;
+import com.trezzo.giveaway.controllers.APIGiveawayByUserId;
 import com.trezzo.giveaway.databinding.ActivityJoinedGiveawayBinding;
 import com.trezzo.giveaway.databinding.ActivityQrscannerBinding;
+import com.trezzo.giveaway.helper.AESHelper;
 import com.trezzo.giveaway.repository.RepoCheckGiveaway;
 import com.trezzo.giveaway.repository.RepoGiveawayByLink;
+import com.trezzo.giveaway.repository.RepoGiveawayByUserId;
 import com.trezzo.giveaway.repository.RepoGiveawayContest;
 import com.trezzo.giveaway.views.activity.creategiveaway.CreateGiveawayActivity;
 import com.trezzo.giveaway.views.activity.detailpage.DetailActivity;
 import com.trezzo.giveaway.views.activity.detailpage.DetailActivityCompleted;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class QRScannerActivity extends AppCompatActivity {
 
@@ -74,22 +83,92 @@ public class QRScannerActivity extends AppCompatActivity {
             @Override
             public void onDecoded(@NonNull final Result result) {
                 runOnUiThread(new Runnable() {
+                    @RequiresApi(api = Build.VERSION_CODES.O)
                     @Override
                     public void run() {
                        // qrText.setText("QR Code Scanning...");
+
                         String qrCopy = result.getText();
-                        Uri uri = Uri.parse(qrCopy);
-                        String paValue = uri.getQueryParameter("pa");
-                      //  Toast.makeText(QRScannerActivity.this, paValue, Toast.LENGTH_SHORT).show();
+                        if(qrCopy.contains("https://mytrezzo.com/")){
 
-//                        if(!result.getText().isEmpty()){
-//                            progressBar.setVisibility(View.GONE);
-//                        }else{
-//                            progressBar.setVisibility(View.VISIBLE);
-//                        }
 
-                        binding.progressCircular.setVisibility(View.VISIBLE);
-                        checkGiveawayLive(saveduserID,paValue);
+
+                            String key = "eNwEkCgUvBp29imvp8x6H7WsUMD4fI+q0arwaa0p+XA=";
+                            String decrypted;
+                            String decryptValue = qrCopy.replace("https://mytrezzo.com/giveaway/","").replace("_","/").replace("@","+");
+
+                            try {
+                                decrypted = AESHelper.decrypt(decryptValue, key);
+
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                                return;
+                            }
+
+                            String[] parts = decrypted.split("/");
+
+                            if (parts.length < 4) {
+                                Log.e("DEEPLINK", "Invalid decrypted parts");
+                                return;
+                            }
+
+                            String shopType = parts[0];   // "shop" or "shops"
+                            String number = parts[1];
+                            String accessName = parts[2];
+                            String accessDate = parts[3];
+                            String accessVisitor= parts[4];
+
+                            try {
+                                SimpleDateFormat format = new SimpleDateFormat(
+                                        "dd-MM-yyyy HH:mm:ss",
+                                        Locale.getDefault()
+                                );
+
+                                Date givenDate = format.parse(accessDate);
+                                Date currentDate = new Date();
+
+                                long diffMillis = currentDate.getTime() - givenDate.getTime();
+                                long diffMinutes = diffMillis / (60 * 1000);
+
+                                if (diffMinutes <= 1) {
+
+                                    binding.progressCircular.setVisibility(View.VISIBLE);
+                                    callGiveawayUserId(number,accessDate,accessVisitor);
+
+                                } else {
+
+                                    Intent intent = new Intent(getApplicationContext(), OwnGiveaway.class);
+                                    intent.putExtra("creatorID", number);
+                                    intent.putExtra("chooseTab", "0");
+                                    startActivity(intent);
+                                    finish();
+
+                                }
+
+                            } catch (Exception e) {
+                                e.printStackTrace();
+
+
+                            }
+                        }else{
+
+                            if (qrCopy.contains("play.google.com")) {
+
+                                binding.progressCircular.setVisibility(View.VISIBLE);
+                                checkGiveawayLive(saveduserID,"trezzo-1@ybl");
+
+                            }else{
+
+                                Uri uri = Uri.parse(qrCopy);
+                                String paValue = uri.getQueryParameter("pa");
+                                binding.progressCircular.setVisibility(View.VISIBLE);
+                                checkGiveawayLive(saveduserID,paValue);
+
+                            }
+
+
+                        }
+
 
 //                        Intent intent = new Intent(getApplicationContext(), CreateGiveawayActivity.class);
 //                        intent.putExtra("createType", "18");
@@ -173,11 +252,12 @@ public class QRScannerActivity extends AppCompatActivity {
 
 
             @Override
-            public void onSuccess(List<RepoGiveawayByLink> modifiedList, String giveawayId, String giveawayName, String giveawayType, String giveawayPdf, String giveawayStartDate, String giveawayServerDate, String giveawayEndDate, String giveawayWinType, String giveawayWinHint, String winInviter, String team1Name, String team2Name, String team1Image, String team2Image, String joinedCount, String contestTypeNine, String pageTitle, String pageImage, String pageLink, String language, String channelType, String winTitle, String createdbyID, String verified, String postLink, String isFirstTime, String uniquejoinedCount, String isSelfie, String isSelfieImg, String giveawayImage, String creatorWinAmount, String resultPublished, String giveawayPassword, String winnerCode, String winnerAvailable, String statusDone, String joinedCountSpcl) {
+            public void onSuccess(List<RepoGiveawayByLink> modifiedList, String giveawayId, String giveawayName, String giveawayType, String giveawayPdf, String giveawayStartDate, String giveawayServerDate, String giveawayEndDate, String giveawayWinType, String giveawayWinHint, String winInviter, String team1Name, String team2Name, String team1Image, String team2Image, String joinedCount, String contestTypeNine, String pageTitle, String pageImage, String pageLink, String language, String channelType, String winTitle, String createdbyID, String verified, String postLink, String isFirstTime, String uniquejoinedCount, String isSelfie, String isSelfieImg, String giveawayImage, String creatorWinAmount, String resultPublished, String giveawayPassword, String winnerCode, String winnerAvailable, String statusDone, String joinedCountSpcl, String userLimit) {
 
 //                if(resultPublished.equals("0")){
 
                 if(giveawayType.equals("18")){
+
 
                     Intent intent = new Intent(getApplicationContext(), DetailActivity.class);
                     intent.putExtra("giveawayId", giveawayId);
@@ -217,6 +297,96 @@ public class QRScannerActivity extends AppCompatActivity {
                     intent.putExtra("creatorWinAmount", creatorWinAmount);
                     intent.putExtra("joinedCountSpcl", joinedCountSpcl);
                     intent.putExtra("qrClick", "1");
+                    intent.putExtra("userLimit", userLimit);
+                    startActivity(intent);
+                    finish();
+
+                }else{
+                    binding.giveawayNofound.setVisibility(View.VISIBLE);
+                    binding.progressCircular.setVisibility(View.GONE);
+                }
+
+
+
+            }
+
+
+            @Override
+            public void onError(String errorCode) {
+
+                binding.giveawayNofound.setVisibility(View.VISIBLE);
+                binding.progressCircular.setVisibility(View.GONE);
+            }
+
+
+        });
+
+
+    }
+
+    private void callGiveawayUserId(String userId, String accessDate, String accessVisitor) {
+
+        APIGiveawayByUserId apiGiveawayByUserId = new APIGiveawayByUserId();
+        apiGiveawayByUserId.getgiveawayByUserId(userId, new APIGiveawayByUserId.AuthResponseCallback() {
+
+
+            @Override
+            public void onSuccess(List<RepoGiveawayByUserId> modifiedList, String giveawayId, String giveawayName, String giveawayType, String giveawayPdf, String giveawayStartDate, String giveawayServerDate, String giveawayEndDate, String giveawayWinType, String giveawayWinHint, String winInviter, String team1Name, String team2Name, String team1Image, String team2Image, String joinedCount, String contestTypeNine, String pageTitle, String pageImage, String pageLink, String language, String channelType, String winTitle, String createdbyID, String verified, String postLink, String isFirstTime, String uniquejoinedCount, String isSelfie, String isSelfieImg, String giveawayImage, String creatorWinAmount, String resultPublished, String giveawayPassword, String winnerCode, String winnerAvailable, String statusDone, String joinedCountSpcl, String userLimit, String conditions, String distancekm,String latitude, String longitude,String visitorLimit,String visitorJoined) {
+
+//                if(resultPublished.equals("0")){
+
+                if(giveawayType.equals("20")){
+
+
+                    Intent intent = new Intent(getApplicationContext(), DetailActivity.class);
+                    intent.putExtra("giveawayId", giveawayId);
+                    intent.putExtra("giveawayName", giveawayName);
+                    intent.putExtra("giveawayType",giveawayType);
+                    intent.putExtra("giveawayPdf", giveawayPdf);
+                    intent.putExtra("giveawayStartDate", giveawayStartDate);
+                    intent.putExtra("giveawayServerDate", giveawayServerDate);
+                    intent.putExtra("giveawayEndDate", giveawayEndDate);
+                    intent.putExtra("giveawayWinType", giveawayWinType);
+                    intent.putExtra("giveawayWinHint", giveawayWinHint);
+                    intent.putExtra("winInviter", winInviter);
+
+                    intent.putExtra("team1Name", team1Name);
+                    intent.putExtra("team2Name", team2Name);
+                    intent.putExtra("team1Image", team1Image);
+                    intent.putExtra("team2Image", team2Image);
+                    intent.putExtra("joinedCount", joinedCount);
+
+                    intent.putExtra("contestTypeNine", contestTypeNine);
+
+                    intent.putExtra("pageTitle", pageTitle);
+                    intent.putExtra("pageImage",pageImage);
+                    intent.putExtra("pageLink", pageLink);
+                    intent.putExtra("language", language);
+                    intent.putExtra("channelType", channelType);
+
+                    intent.putExtra("winTitle", winTitle);
+                    intent.putExtra("createdbyID", createdbyID);
+                    intent.putExtra("verified", verified);
+                    intent.putExtra("postLink", postLink);
+                    intent.putExtra("isFirstTime", isFirstTime);
+                    intent.putExtra("uniquejoinedCount", uniquejoinedCount);
+                    intent.putExtra("isSelfie", isSelfie);
+                    intent.putExtra("isSelfieImg", isSelfieImg);
+                    intent.putExtra("giveawayImage", giveawayImage);
+                    intent.putExtra("creatorWinAmount", creatorWinAmount);
+                    intent.putExtra("joinedCountSpcl", joinedCountSpcl);
+                    intent.putExtra("qrClick", "1");
+                    intent.putExtra("userLimit", userLimit);
+                    intent.putExtra("conditions", conditions);
+                    intent.putExtra("distanceKm", distancekm);
+                    intent.putExtra("latitude", latitude);
+                    intent.putExtra("longitude", longitude);
+                    intent.putExtra("accessDate", accessDate);
+                    intent.putExtra("qrClicked", "1");
+                    intent.putExtra("visitor_limit", visitorLimit);
+                    intent.putExtra("visitor_joined", visitorJoined);
+                    intent.putExtra("accessVisitor", accessVisitor);
+
                     startActivity(intent);
                     finish();
 
@@ -226,56 +396,14 @@ public class QRScannerActivity extends AppCompatActivity {
 
 
 
-//                }else{
-//
-//                    Intent intent = new Intent(getApplicationContext(), DetailActivityCompleted.class);
-//                    intent.putExtra("giveawayId", giveawayId);
-//                    intent.putExtra("giveawayName", giveawayName);
-//                    intent.putExtra("giveawayType",giveawayType);
-//                    intent.putExtra("giveawayPdf", giveawayPdf);
-//                    intent.putExtra("giveawayStartDate", giveawayStartDate);
-//                    intent.putExtra("giveawayServerDate", giveawayServerDate);
-//                    intent.putExtra("giveawayEndDate", giveawayEndDate);
-//                    intent.putExtra("giveawayWinType", giveawayWinType);
-//                    intent.putExtra("giveawayWinHint", giveawayWinHint);
-//                    intent.putExtra("winInviter", winInviter);
-//
-//                    intent.putExtra("team1Name", team1Name);
-//                    intent.putExtra("team2Name", team2Name);
-//                    intent.putExtra("team1Image", team1Image);
-//                    intent.putExtra("team2Image", team2Image);
-//                    intent.putExtra("joinedCount", joinedCount);
-//
-//                    intent.putExtra("contestTypeNine", contestTypeNine);
-//
-//                    intent.putExtra("pageTitle", pageTitle);
-//                    intent.putExtra("pageImage",pageImage);
-//                    intent.putExtra("pageLink", pageLink);
-//                    intent.putExtra("language", language);
-//                    intent.putExtra("channelType", channelType);
-//
-//                    intent.putExtra("winTitle", winTitle);
-//                    intent.putExtra("createdbyID", createdbyID);
-//                    intent.putExtra("verified", verified);
-//                    intent.putExtra("postLink", postLink);
-//                    intent.putExtra("isFirstTime", isFirstTime);
-//                    intent.putExtra("uniquejoinedCount", uniquejoinedCount);
-//                    intent.putExtra("isSelfie", isSelfie);
-//                    intent.putExtra("isSelfieImg", isSelfieImg);
-//                    intent.putExtra("giveawayImage", giveawayImage);
-//                    intent.putExtra("creatorWinAmount", creatorWinAmount);
-//                    startActivity(intent);
-//                    finish();
-//
-//                }
-
-
             }
 
 
             @Override
             public void onError(String errorCode) {
 
+               binding.giveawayNofound.setVisibility(View.VISIBLE);
+               binding.progressCircular.setVisibility(View.GONE);
             }
 
 

@@ -426,6 +426,24 @@
 
                                 </LinearLayout>
 
+                                <TextView
+                                    android:id="@+id/giveaway_condition"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="T &amp; C"
+                                    android:layout_alignParentRight="true"
+                                    android:layout_centerInParent="true"
+                                    android:gravity="center"
+                                    android:layout_gravity="center"
+                                    android:layout_marginTop="15dp"
+                                    android:layout_marginRight="15dp"
+                                    android:layout_marginBottom="5dp"
+                                    android:textSize="12sp"
+                                    android:visibility="gone"
+                                    android:fontFamily="@font/ankmedium"
+                                    android:textColor="@color/apptheme" />
+
+
 
                                 <RelativeLayout
                                     android:id="@+id/sponLink"
@@ -545,6 +563,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_centerInParent="true"
+                                android:visibility="visible"
                                 android:layout_alignParentRight="true">
 
                                 <ImageView
@@ -554,6 +573,7 @@
                                     android:src="@drawable/iphone"/>
 
                             </LinearLayout>
+
 
                         </RelativeLayout>
 
@@ -2154,5 +2174,9 @@
     <include
         android:id="@+id/alertspclgiveaway"
         layout="@layout/alert_specialgiveaway"/>
+
+    <include
+        android:id="@+id/alertcondition"
+        layout="@layout/alert_conditions"/>
 
 </RelativeLayout>

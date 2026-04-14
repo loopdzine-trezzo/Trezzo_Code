@@ -4,6 +4,7 @@ import static android.app.Activity.RESULT_OK;
 import static com.google.firebase.inappmessaging.internal.Logging.TAG;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
@@ -25,11 +26,17 @@ import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.location.Address;
+import android.location.Geocoder;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
+import android.os.Looper;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.provider.Settings;
@@ -54,6 +61,7 @@ import android.view.animation.OvershootInterpolator;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
@@ -61,6 +69,7 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.IntentSenderRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -81,6 +90,18 @@ import com.budiyev.android.codescanner.CodeScanner;
 import com.budiyev.android.codescanner.CodeScannerView;
 import com.budiyev.android.codescanner.DecodeCallback;
 import com.bumptech.glide.Glide;
+import com.google.android.gms.common.api.ResolvableApiException;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationCallback;
+import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationResult;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.LocationSettingsRequest;
+import com.google.android.gms.location.Priority;
+import com.google.android.gms.location.SettingsClient;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.gms.tasks.Task;
 import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
@@ -106,6 +127,7 @@ import com.trezzo.giveaway.controllers.APICheckGiveaway;
 import com.trezzo.giveaway.controllers.APICheckLink;
 import com.trezzo.giveaway.controllers.APICreateGiveaway;
 import com.trezzo.giveaway.controllers.APICreateGiveawaySpecial;
+import com.trezzo.giveaway.controllers.APICreateGiveawaySuper;
 import com.trezzo.giveaway.controllers.APICreateGiveawayType;
 import com.trezzo.giveaway.controllers.APIGiveawayJoinedType;
 import com.trezzo.giveaway.controllers.APIProfile;
@@ -140,6 +162,8 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -178,8 +202,12 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
     private String userNameQr;
 
+    int locationisFirstTime = 0;
+
     private ActivityResultLauncher<String[]> pickPdfLauncher;
 
+
+    String chooseLanguage = "1";
     private String[] userLanguage = {
             "All","Hindi", "English",
             "Bengali", "Tamil",
@@ -188,6 +216,16 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
     };
 
     boolean[] selectedLanguages = new boolean[userLanguage.length];
+
+    private String[] userLanguage2 = {
+            "Food & Dining", "Grocery & Daily Needs",
+            "Electronics & Mobiles", "Fashion & Accessories",
+            "Health & Pharmacy", "Home Services", "Automobiles",
+            "Beauty & Personal Care", "Education & Training", "Entertainment & Leisure", "Home, Furniture & Hardware", "Financial, Legal & Real Estate",
+            "Gifts, Stationery & Printing","Pet Shops & Services","Travel & Transport"
+    };
+
+    boolean[] selectedLanguages2 = new boolean[userLanguage2.length];
     ArrayList<Integer> langList = new ArrayList<>();
 
     private ApiDeductTicket apiDeductTicket;
@@ -210,6 +248,8 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
     String channelIDVALUE;
 
     String ticketVerifyCheck="0";
+
+    String prizeWorthCash="0";
 
     //CREATE PDF
     private ActivityResultLauncher<String> requestPermissionLauncher;
@@ -247,11 +287,98 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
     private ActivityResultLauncher<String> cameraPermissionLauncher;
 
     private Uri photoUri;
-    private String currentPhotoPath,isFisrtTimeGet;
+    private String currentPhotoPath,isFisrtTimeGet,backendisFisrtTimeGet;
 
     private  APIProfile apiProfile;
 
+    private ActivityResultLauncher<String> locationPermissionLauncher;
+
     private  String verfiedSpecial = "0";
+
+    int PERMISSION_ID = 44;
+    private static final int REQUEST_GALLERY = 200;
+
+
+    static String latitudeTextView;
+    String longitTextView;
+
+    //LOCATION
+    private static final String TAG = "LocationActivity";
+
+    // SharedPreferences keys
+    private static final String PREFS_NAME     = "location_prefs";
+    private static final String KEY_LATITUDE   = "last_latitude";
+    private static final String KEY_LONGITUDE  = "last_longitude";
+    private static final String KEY_ACCURACY   = "last_accuracy";
+    private static final String KEY_PROVIDER   = "last_provider";
+    private static final String KEY_TIMESTAMP  = "last_timestamp";
+    private static final double NO_VALUE       = Double.MIN_VALUE;
+
+    private LocationManager locationManager;
+    private FusedLocationProviderClient fusedLocationClient;
+    private SettingsClient settingsClient;
+    private SharedPreferences           prefs;
+
+    private boolean preciseGranted = false;
+    private boolean isListening    = false;
+
+    private static final long  MIN_TIME_MS = 500;
+    private static final float MIN_DIST_M  = 0;
+    private static final long  TIMEOUT_MS  = 60_000;
+
+    private final Handler  timeoutHandler = new Handler(Looper.getMainLooper());
+    private Runnable       timeoutRunnable;
+
+    // =========================================================================
+    // Location Listeners
+    // =========================================================================
+    private final LocationListener gpsListener = new LocationListener() {
+        @Override
+        public void onLocationChanged(@NonNull Location location) {
+            Log.d(TAG, "GPS: " + location.getLatitude() + ", " + location.getLongitude());
+            handleLocationReceived(location);
+        }
+        @Override public void onProviderEnabled(@NonNull String p)  { setStatus("📡 GPS enabled — locking…"); }
+        @Override public void onProviderDisabled(@NonNull String p) { setStatus("⚠ GPS disabled."); }
+        @Override public void onStatusChanged(String p, int s, Bundle e) {}
+    };
+
+    private final LocationListener networkListener = new LocationListener() {
+        @Override
+        public void onLocationChanged(@NonNull Location location) {
+            Log.d(TAG, "Network: " + location.getLatitude() + ", " + location.getLongitude());
+            handleLocationReceived(location);
+        }
+        @Override public void onProviderEnabled(@NonNull String p)  {}
+        @Override public void onProviderDisabled(@NonNull String p) {}
+        @Override public void onStatusChanged(String p, int s, Bundle e) {}
+    };
+
+    // =========================================================================
+    // Launchers
+    // =========================================================================
+    private final ActivityResultLauncher<String[]> permissionLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.RequestMultiplePermissions(),
+                    this::handlePermissionResult
+            );
+
+    private final ActivityResultLauncher<IntentSenderRequest> gpsResolutionLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.StartIntentSenderForResult(),
+                    result -> {
+                        if (result.getResultCode() == RESULT_OK) {
+                            setStatus("GPS enabled ✓  Acquiring fix…");
+                            startListening();
+                        } else {
+                            //btnGetLocation.setEnabled(true);
+                            setStatus("GPS not enabled.");
+                            showGpsManualDialog();
+                        }
+                    }
+            );
+
+
     private Uri createImageUri() throws IOException {
         String fileName = "selfie_" + System.currentTimeMillis();
         File storageDir = getActivity().getExternalFilesDir(Environment.DIRECTORY_PICTURES);
@@ -265,6 +392,8 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                 image
         );
     }
+
+
 
 
     public static Fragment newInstance(String shopCreate, String qrUPIId,String isFisrtTime,String prizeSplValue,String userSplLimit,String creatorSplValue, String prizeValue,String userLimit,String creatorValue) {
@@ -383,18 +512,20 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
 
 // Assume index 0 = "All"
+
         selectedLanguages = new boolean[userLanguage.length];
+        selectedLanguages2 = new boolean[userLanguage2.length];
 
 // Select all by default
-        for (int i = 0; i < selectedLanguages.length; i++) {
-            selectedLanguages[i] = true;
-        }
+//        for (int i = 0; i < selectedLanguages.length; i++) {
+//            selectedLanguages[i] = true;
+//        }
 
 // Fill langList with all indexes
-        langList.clear();
-        for (int i = 0; i < userLanguage.length; i++) {
-            langList.add(i);
-        }
+//        langList.clear();
+//        for (int i = 0; i < userLanguage.length; i++) {
+//            langList.add(i);
+//        }
 
         binding.languagespinner.setOnTouchListener((v, event) -> {
             if (event.getAction() == MotionEvent.ACTION_UP) {
@@ -403,11 +534,8 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             return true; // prevents default spinner dropdown
         });
 
-        binding.languagespinner.setAdapter(
-                new ArrayAdapter<>(getActivity(),
-                        android.R.layout.simple_spinner_item,
-                        new String[]{"Choose audience language"})
-        );
+
+
 
 //        selectedLanguages = new boolean[userLanguage.length];
 //        langList.clear();
@@ -435,6 +563,84 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 //
 //        // Set the ArrayAdapter (ad) data on the Spinner which binds data to spinner
 //        binding.languagespinner.setAdapter(ad);
+
+
+
+        binding.btnAddloc.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                if(radioString.equals("3")){
+                    binding.progressloc.setVisibility(View.VISIBLE);
+                    binding.btnAddloc.setVisibility(View.GONE);
+
+                    //LOCATION
+                    checkPermissionAndProceed();
+                }else{
+
+                    String[] options = {"Auto Fetch Location", "Add Location Manually"};
+
+                    AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+                    builder.setTitle("Enable GPS");
+
+                    builder.setItems(options, (dialog, which) -> {
+                        if (which == 0) {
+
+                            binding.progressloc.setVisibility(View.VISIBLE);
+                            binding.btnAddloc.setVisibility(View.GONE);
+
+                            //LOCATION
+                            checkPermissionAndProceed();
+
+                        } else {
+
+                            binding.alertlocationGPS.alertLocationlay.setVisibility(View.VISIBLE);
+
+                        }
+                    });
+
+                    builder.show();
+                }
+
+
+
+            }
+        });
+
+        binding.alertlocationGPS.alertLocationClose.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                binding.alertlocationGPS.alertLocationlay.setVisibility(View.GONE);
+            }
+        });
+
+        binding.alertlocationGPS.btnAddLocation.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String latInput = binding.alertlocationGPS.editLatitude.getText().toString().trim();
+                String logInput = binding.alertlocationGPS.editLongitude.getText().toString().trim();
+
+
+                if (!isValidLatitude(latInput)) {
+                    binding.alertlocationGPS.textInputLatitude.setError("Invalid latitude");
+                    binding.alertlocationGPS.textInputLatitude.requestFocus();
+                } else if (!isValidLatitude(logInput)) {
+                    binding.alertlocationGPS.textInputLongitude.setError("Invalid longitude");
+                    binding.alertlocationGPS.textInputLongitude.requestFocus();
+                } else {
+
+                   latitudeTextView = binding.alertlocationGPS.editLatitude.getText().toString();
+                   longitTextView = binding.alertlocationGPS.editLongitude.getText().toString();
+                   binding.alertlocationGPS.alertLocationlay.setVisibility(View.GONE);
+                    binding.addLocation.setText("Location Enabled");
+                    binding.addLocation.setTextColor(Color.parseColor("#1E88E5"));
+                    binding.progressloc.setVisibility(View.GONE);
+                    binding.locCheck.setVisibility(View.VISIBLE);
+
+                }
+
+            }
+        });
 
 
         binding.editDate.setOnClickListener(v -> {
@@ -543,6 +749,64 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             }
         });
 
+
+        binding.editPrizeWorth.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                binding.textInputWorth.setError(null);
+                binding.textInputWorth.setErrorEnabled(false);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                int length = s.length();
+                String text = s.toString().trim();
+
+                if (text.isEmpty()) {
+                    // binding.textInputTitle.setError("Field cannot be empty");
+                    return;
+                }else{
+
+                    if (length == 0) {
+                        binding.editPrizeWorth.setError(null); // Clear error
+                    } else if (length< 8 || length >20) {
+
+
+                            binding.textInputWorth.setError("Prize Name min 8 to 20");
+                            binding.textInputWorth.requestFocus();
+
+
+                    } else {
+                        binding.editPrizeWorth.setError(null); // Clear error
+                    }
+                }
+
+
+
+            }
+        });
+
+        binding.editVisitor.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                binding.textInputVisitor.setError(null);
+                binding.textInputVisitor.setErrorEnabled(false);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+
+            }
+        });
+
         binding.editPrize.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -587,6 +851,10 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
                 if (text.isEmpty()) {
                     // binding.textInputTitle.setError("Field cannot be empty");
+                    binding.editTitle.setText("");
+
+                    binding.alertpromReg.winRegTxt.setText("");
+                    binding.alertpromReg.youRegTxt.setText("");
                     return;
                 }else{
 
@@ -605,7 +873,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                                     double entered = s.toString().isEmpty() ? 0 : Double.parseDouble(s.toString());
 
                                     if (entered > available) {
-                                        binding.editPrize.setError("Enter value below your available balance: ₹"+availbalance);
+                                        binding.textInputPrize.setError("Enter value below your available balance: ₹"+availbalance);
                                         // binding.editPrize.setErrorEnabled(true);
                                         // callEditClear();
                                         binding.editPrize.setText("");
@@ -628,46 +896,91 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                         });
                     } else if(radioString.equals("2")){
 
+                        if(binding.editChannellink.getText().toString().isEmpty()){
 
-                        try {
-                            double available = Double.parseDouble(followerGetCount);
-                            double entered = s.toString().isEmpty() ? 0 : Double.parseDouble(s.toString());
+                            binding.alertaddChannel.addChannelLink.setVisibility(View.VISIBLE);
+                            hideKeyboard();
+                            binding.editPrize.setText("");
 
-                            if (entered > available) {
-                                binding.editPrize.setError("Enter value below your available balance: ₹"+followerGetCount);
-                                // binding.editPrize.setErrorEnabled(true);
-                                // callEditClear();
-                                binding.editPrize.setText("");
-                                binding.editTitle.setText("");
+                        }else{
 
+                            try {
+                                double available = Double.parseDouble(followerGetCount);
+                                double entered = s.toString().isEmpty() ? 0 : Double.parseDouble(s.toString());
 
-                            }else{
+                                if (entered > available) {
+                                    binding.editPrize.setError("Enter value below your available balance: ₹"+followerGetCount);
+                                    // binding.editPrize.setErrorEnabled(true);
+                                    // callEditClear();
+                                    binding.editPrize.setText("");
+                                    binding.editTitle.setText("");
 
-
-                                if(binding.editTitle.getText().toString().isEmpty()){
 
                                 }else{
 
-                                    double titleValue = Double.parseDouble(binding.editTitle.getText().toString());
-                                    double prizeValue = Double.parseDouble(binding.editPrize.getText().toString());
 
-                                    if(titleValue > prizeValue){
-                                        binding.editTitle.setError("Enter value below your available balance: ₹"+binding.editPrize.getText().toString());
-                                        binding.editTitle.setText("");
+                                    if(binding.editTitle.getText().toString().isEmpty()){
+
+                                    }else{
+
+                                        double titleValue = Double.parseDouble(binding.editTitle.getText().toString());
+                                        double prizeValue = Double.parseDouble(binding.editPrize.getText().toString());
+
+                                        if(titleValue > prizeValue){
+                                            binding.editTitle.setError("Enter value below your available balance: ₹"+binding.editPrize.getText().toString());
+                                            binding.editTitle.setText("");
+                                        }
                                     }
+
+
+
                                 }
 
+                            } catch (NumberFormatException e) {
+                                binding.textInputPrize.setError("Invalid number format");
+                                binding.textInputPrize.setErrorEnabled(true);
 
 
                             }
 
-                        } catch (NumberFormatException e) {
-                            binding.textInputPrize.setError("Invalid number format");
-                            binding.textInputPrize.setErrorEnabled(true);
+                        }
 
+
+
+
+
+                    }else if(radioString.equals("4")){
+
+                        if(binding.editChannellink.getText().toString().isEmpty()){
+
+                            binding.alertaddChannel.addChannelLink.setVisibility(View.VISIBLE);
+                            hideKeyboard();
+                            binding.editPrize.setText("");
+                            binding.editTitle.setText("");
+
+                            binding.alertpromReg.winRegTxt.setText("");
+                            binding.alertpromReg.youRegTxt.setText("");
+
+                        }else{
+
+                            binding.editTitle.setText(text);
+                            binding.textInputTitle.setEnabled(false);
+                            binding.textInputTitle.setClickable(false);
+                            binding.textInputTitle.setFocusable(false);
+
+                            binding.promotionClaims.setVisibility(View.VISIBLE);
+
+                            binding.alertpromReg.winRegTxt.setText("₹"+text);
+                            binding.alertpromReg.youRegTxt.setText("₹"+text);
+
+                          //  int calcualteSPcl = Integer.parseInt(text) * 10;
 
                         }
 
+
+
+//                        binding.alertpromSpcl.winSpclTxt.setText(String.valueOf(calcualteSPcl));
+//                        binding.alertpromSpcl.youSpclTxt.setText(String.valueOf(calcualteSPcl));
 
                     }
 
@@ -693,6 +1006,84 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 binding.textInputTitle.setError(null);
                 binding.textInputTitle.setErrorEnabled(false);
+
+                int length = s.length();
+                String text = s.toString().trim();
+
+
+
+                if (text.isEmpty()) {
+                    // binding.textInputTitle.setError("Field cannot be empty");
+                    return;
+                }else{
+
+//                    if(binding.editPrize.getText().toString().isEmpty()){
+//
+//                        binding.editTitle.setText("");
+//                        showErrorMessage("Enter Follower Request");
+//                    }else{
+
+
+
+                    if(radioString.equals("2")){
+
+                        if(binding.editPrize.getText().toString().isEmpty()){
+                            binding.editTitle.setText("");
+                            binding.editPrize.setError("Follower Request");
+                            //  showErrorMessage("");
+                        }else{
+
+//
+//                            int length2 = Integer.parseInt(text);
+//                            int prizeValue = Integer.parseInt(binding.editPrize.getText().toString());
+
+                            if (length == 0) {
+                                binding.editTitle.setError(null); // Clear error
+                            //}
+
+//                            else if (length2>prizeValue) {
+//                                binding.editTitle.setError("Prize value below "+ binding.editPrize.getText().toString());
+//                                binding.editTitle.setText("");
+
+                            } else {
+                                binding.editTitle.setError(null); // Clear error
+                            }
+
+
+
+                        }
+
+
+
+                    }else{
+
+                        if(radioString.equals("4")){
+
+                            if (length == 0) {
+                                binding.editTitle.setError(null); // Clear error
+                            }
+
+                        }else{
+
+                            if (length == 0) {
+                                binding.editTitle.setError(null); // Clear error
+//                            } else if (length < 8 || length > 20) {
+//                                binding.editTitle.setError("Prize detail min 8 to 20");
+                            } else {
+                                binding.editTitle.setError(null); // Clear error
+                            }
+
+                        }
+
+
+                    }
+
+
+
+                }
+
+
+
             }
 
             @Override
@@ -725,14 +1116,16 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                         }else{
 
 
-                            int length2 = Integer.parseInt(text);
-                            int prizeValue = Integer.parseInt(binding.editPrize.getText().toString());
+//                            int length2 = Integer.parseInt(text);
+//                            int prizeValue = Integer.parseInt(binding.editPrize.getText().toString());
 
                             if (length == 0) {
                                 binding.editTitle.setError(null); // Clear error
-                            } else if (length2>prizeValue) {
-                                binding.editTitle.setError("Prize value below "+ binding.editPrize.getText().toString());
-                                binding.editTitle.setText("");
+//                            }
+//
+//                            else if (length2>prizeValue) {
+//                                binding.editTitle.setError("Prize value below "+ binding.editPrize.getText().toString());
+//                                binding.editTitle.setText("");
 
                             } else {
                                 binding.editTitle.setError(null); // Clear error
@@ -746,13 +1139,21 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
                     }else{
 
-                        if (length == 0) {
-                            binding.editTitle.setError(null); // Clear error
-                        } else if (length < 8 || length > 20) {
-                            binding.editTitle.setError("Prize detail min 8 to 20");
-                        } else {
-                            binding.editTitle.setError(null); // Clear error
+                        if(radioString.equals("4")){
+                            if (length == 0) {
+                                binding.editTitle.setError(null); // Clear error
+                            }
+                        }else{
+                            if (length == 0) {
+                                binding.editTitle.setError(null); // Clear error
+//                            } else if (length < 8 || length > 20) {
+//                                binding.editTitle.setError("Prize detail min 8 to 20");
+                            } else {
+                                binding.editTitle.setError(null); // Clear error
+                            }
                         }
+
+
 
                     }
 
@@ -765,6 +1166,130 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
             }
         });
+
+
+        binding.editCondition2.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void afterTextChanged(Editable s) {
+                int length = s.length();
+            }
+
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                int length = s.length();
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                int length = s.length();
+                String input = s.toString().trim();
+
+                if (input.length() < 15) {
+                    binding.editCondition2.setError("Minimum 15 characters required");
+                    binding.editCondition2.requestFocus();
+                } else if (input.length() > 50) {
+                    binding.editCondition2.setError("Maximum 50 characters allowed");
+                    binding.editCondition2.requestFocus();
+                } else {
+                    binding.editCondition2.setError(null);
+                  //  binding.editCondition2.setErrorEnabled(false);
+                }
+
+            }
+        });
+
+
+        binding.editCondition3.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void afterTextChanged(Editable s) {
+                int length = s.length();
+            }
+
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                int length = s.length();
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                int length = s.length();
+                String input = s.toString().trim();
+
+                if (input.length() < 15) {
+                    binding.editCondition3.setError("Minimum 15 characters required");
+                    binding.editCondition3.requestFocus();
+                } else if (input.length() > 50) {
+                    binding.editCondition3.setError("Maximum 50 characters allowed");
+                    binding.editCondition3.requestFocus();
+                } else {
+                    binding.editCondition3.setError(null);
+                    //  binding.editCondition2.setErrorEnabled(false);
+                }
+
+            }
+        });
+
+        binding.editCondition4.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void afterTextChanged(Editable s) {
+                int length = s.length();
+            }
+
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                int length = s.length();
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                int length = s.length();
+                String input = s.toString().trim();
+
+                if (input.length() < 15) {
+                    binding.editCondition4.setError("Minimum 15 characters required");
+                    binding.editCondition4.requestFocus();
+                } else if (input.length() > 50) {
+                    binding.editCondition4.setError("Maximum 50 characters allowed");
+                    binding.editCondition4.requestFocus();
+                } else {
+                    binding.editCondition4.setError(null);
+                    //  binding.editCondition2.setErrorEnabled(false);
+                }
+
+            }
+        });
+
+        binding.editCondition5.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void afterTextChanged(Editable s) {
+                int length = s.length();
+            }
+
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                int length = s.length();
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                int length = s.length();
+                String input = s.toString().trim();
+
+                if (input.length() < 15) {
+                    binding.editCondition5.setError("Minimum 15 characters required");
+                    binding.editCondition5.requestFocus();
+                } else if (input.length() > 50) {
+                    binding.editCondition5.setError("Maximum 50 characters allowed");
+                    binding.editCondition5.requestFocus();
+                } else {
+                    binding.editCondition5.setError(null);
+                    //  binding.editCondition2.setErrorEnabled(false);
+                }
+
+            }
+        });
+
+
 
 
         binding.qrClick.setOnClickListener(new View.OnClickListener() {
@@ -841,14 +1366,16 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 //                            binding.editChannellink.setText("");
 //                        }else{
 
-                            String getValue = radioString;
+                        String getValue = radioString;
 
-                            if(getValue.equals("2")){
-                                // startPreview();
-                            }else{
+                        if(getValue.equals("2")){
+                            // startPreview();
+                        }else if(getValue.equals("5")){
+                            // startPreview();
+                        }else{
 
-                                startPreview();
-                            }
+                            startPreview();
+                        }
 
 
 //                            if(getValue.equals("1")){
@@ -858,7 +1385,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 //                                startPreviewDirect();
 //                            }
 
-                       // }
+                        // }
 
                     }
                 }
@@ -943,36 +1470,103 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             @Override
             public void onClick(View v) {
 
+                if(radioString.equals("5")){
+
+                    if("1".equals(chooseLanguage)){
+
+                        String[] options = {"Take Photo", "Choose from Gallery"};
+
+                        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+                        builder.setTitle("Select Option");
+
+                        builder.setItems(options, (dialog, which) -> {
+                            if (which == 0) {
+
+                                if (ContextCompat.checkSelfPermission(requireContext(),
+                                        Manifest.permission.CAMERA)
+                                        == PackageManager.PERMISSION_GRANTED) {
+
+                                    hideKeyboard();
+
+                                    binding.btnImgupload.setVisibility(View.GONE);
+                                    openImagePicker();
+
+                                    binding.progressimg.setVisibility(View.VISIBLE);
+
+                                } else {
+
+                                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+                                }
 
 
-                hideKeyboard();
+                            } else {
+
+                                if (ContextCompat.checkSelfPermission(requireContext(),
+                                        Manifest.permission.CAMERA)
+                                        == PackageManager.PERMISSION_GRANTED) {
+
+                                    hideKeyboard();
+
+                                    binding.btnImgupload.setVisibility(View.GONE);
+                                    openGallery();
+
+                                    binding.progressimg.setVisibility(View.VISIBLE);
+
+                                } else {
+
+                                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+                                }
 
 
-                String name = binding.editName.getText().toString().trim();
-                String date = binding.editDate.getText().toString().trim();
-                String time = binding.editTime.getText().toString().trim();
-                String location = binding.editLocation.getText().toString().trim();
 
-                if (name.isEmpty() || date.isEmpty() || time.isEmpty() || location.isEmpty()) {
-                    binding.progressPdf.setVisibility(View.GONE);
-                    binding.btnImgupload.setVisibility(View.VISIBLE);
-                    showErrorMessage("Complete all details upload image");
+                            }
+                        });
+
+                        builder.show();
+
+                    }else{
+
+                        hideKeyboard();
+
+                        String name = binding.editName.getText().toString().trim();
+                        String date = binding.editDate.getText().toString().trim();
+                        String time = binding.editTime.getText().toString().trim();
+                        String location = binding.editLocation.getText().toString().trim();
+
+                        if (name.isEmpty() || date.isEmpty() || time.isEmpty() || location.isEmpty()) {
+                            binding.progressPdf.setVisibility(View.GONE);
+                            binding.btnImgupload.setVisibility(View.VISIBLE);
+                            showErrorMessage("Complete all details upload image");
+
+                        }else{
+
+                            binding.btnImgupload.setVisibility(View.GONE);
+
+                            openImagePicker();
+                        }
+
+                        binding.progressimg.setVisibility(View.VISIBLE);
+
+
+                    }
 
                 }else{
 
-                    binding.btnImgupload.setVisibility(View.GONE);
+                    hideKeyboard();
 
+                    binding.btnImgupload.setVisibility(View.GONE);
                     openImagePicker();
+
+                    binding.progressimg.setVisibility(View.VISIBLE);
+
+
                 }
 
-                binding.progressimg.setVisibility(View.VISIBLE);
+
+
+
+
             }
-
-
-
-
-
-
         });
 
 
@@ -1069,6 +1663,38 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             }
         });
 
+        binding.imgCondition1.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                binding.layoutCondition2.setVisibility(View.VISIBLE);
+                binding.imgCondition1.setVisibility(View.GONE);
+            }
+        });
+
+        binding.imgCondition2.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                binding.layoutCondition3.setVisibility(View.VISIBLE);
+                binding.imgCondition2.setVisibility(View.GONE);
+            }
+        });
+
+        binding.imgCondition3.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                binding.layoutCondition4.setVisibility(View.VISIBLE);
+                binding.imgCondition3.setVisibility(View.GONE);
+            }
+        });
+
+        binding.imgCondition4.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                binding.layoutCondition5.setVisibility(View.VISIBLE);
+                binding.imgCondition4.setVisibility(View.GONE);
+            }
+        });
+
 
         binding.btnCreategiveawy.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -1086,6 +1712,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                     String channelLink = binding.editChannellink.getText().toString();
                     String pdfName = binding.pdfName.getText().toString();
                     String imageName = binding.uploadImage.getText().toString();
+                    String addLocation = binding.addLocation.getText().toString();
                     String location = binding.editLocation.getText().toString();
                     int selectedId = binding.idRadioGroup.getCheckedRadioButtonId();
                     String prizeAmount;
@@ -1099,302 +1726,170 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 //                        showErrorMessage("Choose Giveaway Type");
 //                    }else{
 
-                        if (userNameQr.isEmpty()) {
-                            binding.textInputName.setError("Shop name is required");
-                            binding.textInputName.requestFocus();
+                    if (userNameQr.isEmpty()) {
+                        binding.textInputName.setError("Shop name is required");
+                        binding.textInputName.requestFocus();
 
-                        }else if (channelLink.isEmpty()) {
-                            binding.textInputChannelLink.setError("UPI ID is required");
-                            binding.textInputChannelLink.requestFocus();
+                    }else if (channelLink.isEmpty()) {
+                        binding.textInputChannelLink.setError("UPI ID is required");
+                        binding.textInputChannelLink.requestFocus();
 
-                        }else if (location.isEmpty()) {
-                            binding.textInputLocation.setError("Location is required");
-                            binding.textInputLocation.requestFocus();
+                    }else if (addLocation.isEmpty()) {
 
-                        }else if (imageName.isEmpty()) {
+                        showErrorMessage("Enable GPS Location");
 
-                            showErrorMessage("Please upload image");
-                            binding.progressimg.setVisibility(View.GONE);
-                            binding.btnImgupload.setVisibility(View.VISIBLE);
+                    }else if (imageName.isEmpty()) {
 
-                        }else if (pdfName.isEmpty()) {
+                        showErrorMessage("Please upload image");
+                        binding.progressimg.setVisibility(View.GONE);
+                        binding.btnImgupload.setVisibility(View.VISIBLE);
 
-                            showErrorMessage("Please generate PDF");
+                    }else if (pdfName.isEmpty()) {
 
-                        }else if(!binding.checkboxRegular.isChecked() && !binding.checkboxSpecial.isChecked()){
-                            final Animation zoomIn = AnimationUtils.loadAnimation(getActivity(), R.anim.zoom_in);
-                            final Animation zoomOut = AnimationUtils.loadAnimation(getActivity(), R.anim.zoom_out);
+                        showErrorMessage("Please generate PDF");
 
-                            // Optional: give the zoom-in a nice overshoot/bounce feel (works for ObjectAnimator too)
-                            try {
-                                zoomIn.setInterpolator(new OvershootInterpolator());
-                            } catch (Exception ignored) {}
+                    }else if(!binding.checkboxRegular.isChecked() && !binding.checkboxSpecial.isChecked()){
+                        final Animation zoomIn = AnimationUtils.loadAnimation(getActivity(), R.anim.zoom_in);
+                        final Animation zoomOut = AnimationUtils.loadAnimation(getActivity(), R.anim.zoom_out);
 
-                            binding.regularCreator.startAnimation(zoomIn);
-                            binding.specialCreator.startAnimation(zoomIn);
+                        // Optional: give the zoom-in a nice overshoot/bounce feel (works for ObjectAnimator too)
+                        try {
+                            zoomIn.setInterpolator(new OvershootInterpolator());
+                        } catch (Exception ignored) {}
 
-                            zoomIn.setAnimationListener(new Animation.AnimationListener() {
-                                boolean outStarted = false;
+                        binding.regularCreator.startAnimation(zoomIn);
+                        binding.specialCreator.startAnimation(zoomIn);
 
-                                @Override
-                                public void onAnimationStart(Animation animation) { }
+                        zoomIn.setAnimationListener(new Animation.AnimationListener() {
+                            boolean outStarted = false;
 
-                                @Override
-                                public void onAnimationEnd(Animation animation) {
-                                    // Prevents double-calls (safety)
-                                    if (!outStarted) {
-                                        outStarted = true;
-                                        binding.regularCreator.startAnimation(zoomOut);
-                                        binding.specialCreator.startAnimation(zoomOut);
+                            @Override
+                            public void onAnimationStart(Animation animation) { }
 
-                                    }
+                            @Override
+                            public void onAnimationEnd(Animation animation) {
+                                // Prevents double-calls (safety)
+                                if (!outStarted) {
+                                    outStarted = true;
+                                    binding.regularCreator.startAnimation(zoomOut);
+                                    binding.specialCreator.startAnimation(zoomOut);
+
                                 }
-
-                                @Override
-                                public void onAnimationRepeat(Animation animation) { }
-                            });
-
-
-
-                        }else{
-
-                            if(isFisrtTimeGet.equals("1")){
-                                prizeAmount = binding.qrPrizevalueSpcl.getText().toString().replace("₹", "").trim();
-                                qrUserLimit = binding.qrUserlimitSpcl.getText().toString().replace("₹", "").trim();
-                                qrCreatorWinning = binding.qrCreatorwinningSpcl.getText().toString().replace("₹", "").trim();
-
-                            }else{
-                                prizeAmount = binding.qrPrizevalue.getText().toString().replace("₹", "").trim();
-                                qrUserLimit = binding.qrUserlimit.getText().toString().replace("₹", "").trim();
-                                qrCreatorWinning = binding.qrCreatorwinning.getText().toString().replace("₹", "").trim();
-
                             }
 
-
-                            new AlertDialog.Builder(getContext())
-                                    .setTitle("Confirm")
-                                    .setMessage("Once giveaway created, You cannot edit this giveaway later")
-                                    .setPositiveButton("Create Now", (dialog, which) -> {
+                            @Override
+                            public void onAnimationRepeat(Animation animation) { }
+                        });
 
 
-                                        binding.layoutLoading.setVisibility(View.VISIBLE);
 
-                                        APICreateGiveawaySpecial callSignupBlockApi = new APICreateGiveawaySpecial();
-                                        callSignupBlockApi.getCreateGiveaway(saveduserID, userNameQr, "20-04-2027" + " " + "22:00", "0,1,2,3,4,5,6,7,8,9,10,11", qrUserLimit, "1", channelLink, winningNumber, userPassword, pdfFileBase64, verfiedSpecial, "₹"+prizeAmount, binding.editPostverify.getText().toString(), "",channelimageLink,"18",isFirstTime,"1",qrUserLimit,qrCreatorWinning,imageBase64,"png", new APICreateGiveawaySpecial.AuthResponseCallback() {
+                    }else{
 
-                                            @Override
-                                            public void onResponse(String responseCode) {
+                        if(backendisFisrtTimeGet.equals("1")){
+                            prizeAmount = binding.qrPrizevalueSpcl.getText().toString().replace("₹", "").trim();
+                            qrUserLimit = binding.qrUserlimitSpcl.getText().toString().replace("₹", "").trim();
+                            qrCreatorWinning = binding.qrCreatorwinningSpcl.getText().toString().replace("₹", "").trim();
 
-                                                binding.alertSuGiv.alertSuccgivLayout.setVisibility(View.VISIBLE);
-                                                binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
-
-                                                binding.alertSuGiv.givwaytypetitle.setText("Share this link or QR code with your friends to help complete the giveaway and earn your creator reward.");
-                                                binding.alertSuGiv.givwaytypeNote.setVisibility(View.GONE);
-                                                binding.alertSuGiv.givwaytypeheading.setText("Giveaway Created Successfully!");
-                                                binding.alertSuGiv.givwaytypebtn.setText("Okay");
-                                                binding.editLocation.setText("");
-                                                binding.alertSuGiv.imgresiurce.setImageResource(R.drawable.succ_giveaway);
-                                                binding.layoutLoading.setVisibility(View.GONE);
-
-                                                if("1".equals(ticketVerifyCheck)){
-                                                    apiDeductTicket = new ApiDeductTicket();
-                                                    apiDeductTicket.getDeductResponse(saveduserID, "2",new ApiDeductTicket.AuthResponseCallback() {
-
-                                                        @Override
-                                                        public void onSuccess(String responseCode) {
-                                                            String Check = "1";
-                                                        }
-
-                                                        @Override
-                                                        public void onError(String responseCode, String message) {
-                                                            String Check = "0";
-                                                        }
-                                                    });
-
-                                                }
-
-                                            }
-
-                                            @Override
-                                            public void onError(String responseCode) {
-
-                                                binding.layoutLoading.setVisibility(View.GONE);
-                                                if(responseCode.equals("You have already created a giveaway")){
-
-                                                    binding.progressLoading.setVisibility(View.GONE);
-                                                    binding.btnCreategiveawy.setVisibility(View.VISIBLE);
-
-                                                    showErrorMessage("Only one giveaway can be live at the same time, you can create other giveaway once this completed");
-                                                    binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
-
-                                                }else{
-
-                                                    binding.progressLoading.setVisibility(View.GONE);
-                                                    binding.btnCreategiveawy.setVisibility(View.VISIBLE);
-
-                                                    showErrorMessage(getString(R.string.error_api));
-                                                    binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
-                                                }
-
-                                            }
-
-                                        });
-
-                                        dialog.dismiss();
-                                    })
-                                    .setNegativeButton("Cancel", (dialog, which) -> {
-                                        // Cancel clicked
-                                        dialog.dismiss();
-                                    })
-                                    .show();
+                        }else{
+                            prizeAmount = binding.qrPrizevalue.getText().toString().replace("₹", "").trim();
+                            qrUserLimit = binding.qrUserlimit.getText().toString().replace("₹", "").trim();
+                            qrCreatorWinning = binding.qrCreatorwinning.getText().toString().replace("₹", "").trim();
 
                         }
-                   // }
+
+
+                        new AlertDialog.Builder(getContext())
+                                .setTitle("Confirm")
+                                .setMessage("Once giveaway created, You cannot edit this giveaway later")
+                                .setPositiveButton("Create Now", (dialog, which) -> {
+
+
+                                    binding.layoutLoading.setVisibility(View.VISIBLE);
+
+                                    APICreateGiveawaySuper callSignupBlockApi = new APICreateGiveawaySuper();
+                                    callSignupBlockApi.createGiveawaySuper(saveduserID, userNameQr, "20-04-2027" + " " + "22:00", "0,1,2,3,4,5,6,7,8,9,10,11", qrUserLimit, "1", channelLink, winningNumber, userPassword, pdfFileBase64, verfiedSpecial, "₹"+prizeAmount, binding.editPostverify.getText().toString(), "",channelimageLink,"18",isFirstTime,"1",qrUserLimit,qrCreatorWinning,imageBase64,"png",latitudeTextView,longitTextView,"","", new APICreateGiveawaySpecial.AuthResponseCallback() {
+
+                                        @Override
+                                        public void onResponse(String responseCode) {
+
+                                            binding.alertSuGiv.alertSuccgivLayout.setVisibility(View.VISIBLE);
+                                            binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                            binding.alertSuGiv.givwaytypetitle.setText("Share this link or QR code with your friends to help complete the giveaway and earn your creator reward.");
+                                            binding.alertSuGiv.givwaytypeNote.setVisibility(View.GONE);
+                                            binding.alertSuGiv.givwaytypeheading.setText("Giveaway Created Successfully!");
+                                            binding.alertSuGiv.givwaytypebtn.setText("Okay");
+                                            binding.editLocation.setText("");
+                                            binding.alertSuGiv.imgresiurce.setImageResource(R.drawable.succ_giveaway);
+                                            binding.layoutLoading.setVisibility(View.GONE);
+
+                                            hideKeyboard();
+                                            clearFields();
+
+                                            if("1".equals(ticketVerifyCheck)){
+                                                apiDeductTicket = new ApiDeductTicket();
+                                                apiDeductTicket.getDeductResponse(saveduserID, "2",new ApiDeductTicket.AuthResponseCallback() {
+
+                                                    @Override
+                                                    public void onSuccess(String responseCode) {
+                                                        String Check = "1";
+                                                    }
+
+                                                    @Override
+                                                    public void onError(String responseCode, String message) {
+                                                        String Check = "0";
+                                                    }
+                                                });
+
+                                            }
+
+                                        }
+
+                                        @Override
+                                        public void onError(String responseCode) {
+
+                                            binding.layoutLoading.setVisibility(View.GONE);
+                                            if(responseCode.equals("You have already created a giveaway")){
+
+                                                binding.progressLoading.setVisibility(View.GONE);
+                                                binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                showErrorMessage("Only one giveaway can be live at the same time, you can create other giveaway once this completed");
+                                                binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                            }else{
+
+
+                                                binding.progressLoading.setVisibility(View.GONE);
+                                                binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+                                                Intent intent = requireActivity().getIntent();
+                                                requireActivity().overridePendingTransition(0, 0);
+                                                requireActivity().finish();
+                                                requireActivity().overridePendingTransition(0, 0);
+                                                startActivity(intent);
+                                                requireActivity().overridePendingTransition(0, 0);
+                                                showErrorMessage(getString(R.string.error_api));
+                                                binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+                                            }
+
+                                        }
+
+                                    });
+
+                                    dialog.dismiss();
+                                })
+                                .setNegativeButton("Cancel", (dialog, which) -> {
+                                    // Cancel clicked
+                                    dialog.dismiss();
+                                })
+                                .show();
+
+                    }
+                    // }
 
 
                 }else if(radioString.equals("4")){
 
-                    userNameQr = binding.editName.getText().toString().trim().toUpperCase();
-
-//                    if (!userNameQr.isEmpty()) {
-//                        userNameQr = userNameQr.substring(0, 1).toUpperCase() + userNameQr.substring(1).toLowerCase();
-//                    }
-
-                    String channelLink = binding.editChannellink.getText().toString();
-                    String pdfName = binding.pdfName.getText().toString();
-                    String imageName = binding.uploadImage.getText().toString();
-                    String location = binding.editLocation.getText().toString();
-                    int selectedId = binding.idRadioGroup.getCheckedRadioButtonId();
-                    String prizeAmount;
-                    String qrUserLimit,qrCreatorWinning;
-
-
-
-
-
-//                    if (selectedId == -1) {
-//                        showErrorMessage("Choose Giveaway Type");
-//                    }else{
-
-                        if (userNameQr.isEmpty()) {
-                            binding.textInputName.setError("Channel name is required");
-                            binding.textInputName.requestFocus();
-
-                        }else if (channelLink.isEmpty()) {
-                            binding.textInputChannelLink.setError("UPI ID is required");
-                            binding.textInputChannelLink.requestFocus();
-
-                        }else if (location.isEmpty()) {
-                            binding.textInputLocation.setError("Location is required");
-                            binding.textInputLocation.requestFocus();
-
-                        }else if (imageName.isEmpty()) {
-
-                            showErrorMessage("Please upload image");
-                            binding.progressimg.setVisibility(View.GONE);
-                            binding.btnImgupload.setVisibility(View.VISIBLE);
-
-                        }else if (pdfName.isEmpty()) {
-
-                            showErrorMessage("Please generate PDF");
-
-                        }else{
-
-
-                            if(isFisrtTimeGet.equals("1")){
-                                prizeAmount = binding.qrPrizevalueSpcl.getText().toString().replace("₹", "").trim();
-                                qrUserLimit = binding.qrUserlimitSpcl.getText().toString().replace("₹", "").trim();
-                                qrCreatorWinning = binding.qrCreatorwinningSpcl.getText().toString().replace("₹", "").trim();
-
-                            }else{
-                                prizeAmount = binding.qrPrizevalue.getText().toString().replace("₹", "").trim();
-                                qrUserLimit = binding.qrUserlimit.getText().toString().replace("₹", "").trim();
-                                qrCreatorWinning = binding.qrCreatorwinning.getText().toString().replace("₹", "").trim();
-
-                            }
-
-                            new AlertDialog.Builder(getContext())
-                                    .setTitle("Confirm")
-                                    .setMessage("Once giveaway created, You cannot edit this giveaway later")
-                                    .setPositiveButton("Create Now", (dialog, which) -> {
-
-
-                                        binding.layoutLoading.setVisibility(View.VISIBLE);
-
-                                        APICreateGiveawaySpecial callSignupBlockApi = new APICreateGiveawaySpecial();
-                                        callSignupBlockApi.getCreateGiveaway(saveduserID, userNameQr, "20-04-2027" + " " + "22:00", "0,1,2,3,4,5,6,7,8,9,10,11", qrUserLimit, "1", channelLink, winningNumber, userPassword, pdfFileBase64, "0", "₹"+prizeAmount, binding.editPostverify.getText().toString(), "",channelimageLink,"17",isFirstTime,"1",qrUserLimit,qrCreatorWinning,imageBase64,"png", new APICreateGiveawaySpecial.AuthResponseCallback() {
-
-                                            @Override
-                                            public void onResponse(String responseCode) {
-
-                                                binding.alertSuGiv.alertSuccgivLayout.setVisibility(View.VISIBLE);
-                                                binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
-
-                                                binding.alertSuGiv.givwaytypetitle.setText("Share this link or QR code with your friends to help complete the giveaway and earn your creator reward.");
-                                                binding.alertSuGiv.givwaytypeNote.setVisibility(View.GONE);
-                                                binding.alertSuGiv.givwaytypeheading.setText("Giveaway Created Successfully!");
-                                                binding.alertSuGiv.givwaytypebtn.setText("Okay");
-                                                binding.editLocation.setText("");
-                                                binding.alertSuGiv.imgresiurce.setImageResource(R.drawable.succ_giveaway);
-                                                binding.layoutLoading.setVisibility(View.GONE);
-
-                                                if("1".equals(ticketVerifyCheck)){
-                                                    apiDeductTicket = new ApiDeductTicket();
-                                                    apiDeductTicket.getDeductResponse(saveduserID, "2",new ApiDeductTicket.AuthResponseCallback() {
-
-                                                        @Override
-                                                        public void onSuccess(String responseCode) {
-                                                            String Check = "1";
-                                                        }
-
-                                                        @Override
-                                                        public void onError(String responseCode, String message) {
-                                                            String Check = "0";
-                                                        }
-                                                    });
-
-                                                }
-
-                                            }
-
-                                            @Override
-                                            public void onError(String responseCode) {
-
-                                                binding.layoutLoading.setVisibility(View.GONE);
-                                                if(responseCode.equals("You have already created a giveaway")){
-
-                                                    binding.progressLoading.setVisibility(View.GONE);
-                                                    binding.btnCreategiveawy.setVisibility(View.VISIBLE);
-
-                                                    showErrorMessage("Only one giveaway can be live at the same time, you can create other giveaway once this completed");
-                                                    binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
-
-                                                }else{
-
-                                                    binding.progressLoading.setVisibility(View.GONE);
-                                                    binding.btnCreategiveawy.setVisibility(View.VISIBLE);
-
-                                                    showErrorMessage(getString(R.string.error_api));
-                                                    binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
-                                                }
-
-                                            }
-
-                                        });
-
-                                        dialog.dismiss();
-                                    })
-                                    .setNegativeButton("Cancel", (dialog, which) -> {
-                                        // Cancel clicked
-                                        dialog.dismiss();
-                                    })
-                                    .show();
-
-                        }
-                   // }
-
-
-                }else{
 
                     String userName = binding.editName.getText().toString();
                     String endDate = binding.editDate.getText().toString();
@@ -1413,6 +1908,604 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
                     int selectedId = binding.idRadioGroup.getCheckedRadioButtonId();
 
+                    String getValue = radioString;
+
+                    SharedPreferences sharedLinkSave = getActivity().getSharedPreferences("linkshare", Context.MODE_PRIVATE);
+                    String linkSavedValue = sharedLinkSave.getString("saved", "");
+
+                    //2X FOLLOWERS
+
+                    if (channelType == 0) {
+                        showErrorMessage("Please select a channel type");
+                        // Toast.makeText(getApplicationContext(), "Please select a channel type", Toast.LENGTH_SHORT).show();
+                    }
+
+                    else if (userName.isEmpty()) {
+                        binding.textInputName.setError("Channel name is required");
+                        binding.textInputName.requestFocus();
+
+                    } else if (endDate.isEmpty()) {
+                        binding.textInputDate.setError("EndDate is required");
+                        binding.textInputDate.requestFocus();
+                    } else if (endTime.isEmpty()) {
+                        binding.textInputTime.setError("EndTime is required");
+                        binding.textInputTime.requestFocus();
+
+                    }else if (prizeAmount.isEmpty()) {
+
+                        if (channelType == 1) {
+                            binding.textInputPrize.setError("No. of participants needed ("+followerGetCount+")");
+                            binding.textInputPrize.requestFocus();
+
+                        }else{
+                            binding.textInputPrize.setError("No. of participants needed ("+followerGetCount+")");
+                            binding.textInputPrize.requestFocus();
+
+                        }
+
+                    } else if (prizeTitle.isEmpty()) {
+                        binding.textInputTitle.setError("Prize value below "+followerGetCount);
+                        binding.textInputTitle.requestFocus();
+                    }
+
+                    else if (languageSpinner == 50) {
+                        showErrorMessage("Please select a language");
+                        // Toast.makeText(getApplicationContext(), "Please select a language", Toast.LENGTH_SHORT).show();
+                    } else if (channelLink.isEmpty()) {
+                        binding.textInputChannelLink.setError("Channel link is required");
+                        binding.textInputChannelLink.requestFocus();
+//
+//                        } else if (channelLink.isEmpty()) {
+//                            binding.textInputChannelLink.setError("Verify post link");
+//                            binding.textInputChannelLink.requestFocus();
+                    }  else if (pdfName.isEmpty()) {
+
+                        showErrorMessage("Please generate PDF");
+
+                    }else if (channelType == 1) {
+
+                        if (linkSavedValue.equals("") || linkSavedValue.equals("0")) {
+                            showErrorMessage("Share post to verify");
+
+                            binding.btnPostverify.startAnimation(zoomIn);
+                            binding.shrImg.startAnimation(zoomIn);
+                            zoomIn.setAnimationListener(new Animation.AnimationListener() {
+                                boolean outStarted = false;
+
+                                @Override
+                                public void onAnimationStart(Animation animation) {
+                                }
+
+                                @Override
+                                public void onAnimationEnd(Animation animation) {
+                                    // Prevents double-calls (safety)
+                                    if (!outStarted) {
+                                        outStarted = true;
+                                        binding.btnPostverify.startAnimation(zoomOut);
+                                        binding.shrImg.startAnimation(zoomOut);
+
+                                    }
+                                }
+
+                                @Override
+                                public void onAnimationRepeat(Animation animation) {
+                                }
+                            });
+
+
+                        }else{
+
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle("Confirm")
+                                    .setMessage("Once giveaway created, You cannot edit this giveaway later")
+                                    .setPositiveButton("Create Now", (dialog, which) -> {
+
+                                        NumberFormat formatter = NumberFormat.getInstance(new Locale("en", "IN"));
+                                        String formattedTitle = formatter.format(Long.parseLong(prizeTitle));
+
+                                        APICreateGiveawayType callSignupBlockApi = new APICreateGiveawayType();
+                                        callSignupBlockApi.getCreateGiveaway(saveduserID, userName, "13-04-2027" + " " + "22:00", finalText2, prizeAmount, String.valueOf(channelType), channelLink, winningNumber, userPassword, pdfFileBase64, "0", "₹"+prizeAmount, binding.editPostverify.getText().toString(), "",channelimageLink,"17",isFirstTime,"1",prizeAmount,binding.editPrize.getText().toString(), new APICreateGiveawayType.AuthResponseCallback() {
+
+                                            @Override
+                                            public void onResponse(String responseCode) {
+
+                                                binding.alertSuGiv.alertSuccgivLayout.setVisibility(View.VISIBLE);
+                                                binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                                binding.alertSuGiv.givwaytypetitle.setText("Share this link with your friends to help complete the giveaway and earn your creator reward.");
+
+                                                // binding.alertSuGiv.givwaytypetitle.setText("Share this link or QR code with your friends to help complete the giveaway and earn your creator reward.");
+                                                binding.alertSuGiv.givwaytypeNote.setVisibility(View.GONE);
+                                                binding.alertSuGiv.givwaytypeheading.setText("Giveaway Created Successfully!");
+                                                binding.alertSuGiv.givwaytypebtn.setText("Okay");
+                                                binding.editLocation.setText("");
+                                                binding.alertSuGiv.imgresiurce.setImageResource(R.drawable.succ_giveaway);
+                                                binding.layoutLoading.setVisibility(View.GONE);
+
+                                                hideKeyboard();
+                                                clearFields();
+
+                                                // binding.alertSuGiv.imgresiurce.setImageResource(R.drawable.sand_clock);
+
+                                            }
+
+                                            @Override
+                                            public void onError(String responseCode) {
+
+                                                if(responseCode.equals("You have already created a giveaway")){
+
+                                                    binding.progressLoading.setVisibility(View.GONE);
+                                                    binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                    showErrorMessage("Only one giveaway can be live at the same time, you can create other giveaway once this completed");
+                                                    binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                                }else{
+
+                                                    binding.progressLoading.setVisibility(View.GONE);
+                                                    binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                    showErrorMessage(getString(R.string.error_api));
+                                                    binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+                                                }
+
+                                            }
+
+                                        });
+
+                                        dialog.dismiss();
+                                    })
+                                    .setNegativeButton("Cancel", (dialog, which) -> {
+                                        // Cancel clicked
+                                        dialog.dismiss();
+                                    })
+                                    .show();
+                        }
+                    }
+
+                       else {
+
+                        new AlertDialog.Builder(getContext())
+                                .setTitle("Confirm")
+                                .setMessage("Once giveaway created, You cannot edit this giveaway later")
+                                .setPositiveButton("Create Now", (dialog, which) -> {
+
+                                    NumberFormat formatter = NumberFormat.getInstance(new Locale("en", "IN"));
+                                    String formattedTitle = formatter.format(Long.parseLong(prizeTitle));
+
+                                    APICreateGiveawayType callSignupBlockApi = new APICreateGiveawayType();
+                                    callSignupBlockApi.getCreateGiveaway(saveduserID, userName, "13-04-2027" + " " + "22:00", finalText2, prizeAmount, String.valueOf(channelType), channelLink, winningNumber, userPassword, pdfFileBase64, "0", "₹"+prizeAmount, binding.editPostverify.getText().toString(), "",channelimageLink,"17",isFirstTime,"1",prizeAmount,binding.editPrize.getText().toString(), new APICreateGiveawayType.AuthResponseCallback() {
+
+                                        @Override
+                                        public void onResponse(String responseCode) {
+
+                                            binding.alertSuGiv.alertSuccgivLayout.setVisibility(View.VISIBLE);
+                                            binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                            binding.alertSuGiv.givwaytypetitle.setText("Share this link with your friends to help complete the giveaway and earn your creator reward.");
+
+                                            // binding.alertSuGiv.givwaytypetitle.setText("Share this link or QR code with your friends to help complete the giveaway and earn your creator reward.");
+                                            binding.alertSuGiv.givwaytypeNote.setVisibility(View.GONE);
+                                            binding.alertSuGiv.givwaytypeheading.setText("Giveaway Created Successfully!");
+                                            binding.alertSuGiv.givwaytypebtn.setText("Okay");
+                                            binding.editLocation.setText("");
+                                            binding.alertSuGiv.imgresiurce.setImageResource(R.drawable.succ_giveaway);
+                                            binding.layoutLoading.setVisibility(View.GONE);
+
+                                            hideKeyboard();
+                                            clearFields();
+                                            // binding.alertSuGiv.imgresiurce.setImageResource(R.drawable.sand_clock);
+
+                                        }
+
+                                        @Override
+                                        public void onError(String responseCode) {
+
+                                            if(responseCode.equals("You have already created a giveaway")){
+
+                                                binding.progressLoading.setVisibility(View.GONE);
+                                                binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                showErrorMessage("Only one giveaway can be live at the same time, you can create other giveaway once this completed");
+                                                binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                            }else{
+
+                                                binding.progressLoading.setVisibility(View.GONE);
+                                                binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                showErrorMessage(getString(R.string.error_api));
+                                                binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+                                            }
+
+                                        }
+
+                                    });
+
+                                    dialog.dismiss();
+                                })
+                                .setNegativeButton("Cancel", (dialog, which) -> {
+                                    // Cancel clicked
+                                    dialog.dismiss();
+                                })
+                                .show();
+
+
+                    }
+
+
+
+                }else if(radioString.equals("5")){
+
+
+                    String userName = binding.editName.getText().toString();
+                    String prizeAmount = binding.editPrize.getText().toString();
+                    String visitorValue = binding.editVisitor.getText().toString();
+                    int languageSpinner = languageValue;
+                    int channelType = binding.channelType.getSelectedItemPosition();
+                    String prizeTitle = binding.editTitle.getText().toString().trim();
+                    String prizeWorth = binding.editPrizeWorth.getText().toString().trim();
+                    String channelLink = binding.editChannellink.getText().toString();
+
+                    String pdfName = binding.pdfName.getText().toString();
+                    String addLocation = binding.addLocation.getText().toString();
+                    String imageName = binding.uploadImage.getText().toString();
+                    String conditionTxt1 =  binding.editCondition1.getText().toString();
+                    String conditionTxt =  binding.editCondition1.getText().toString()+"@"+binding.editCondition2.getText().toString()+"@"+binding.editCondition3.getText().toString()+"@"+binding.editCondition4.getText().toString()+"@"+binding.editCondition5.getText().toString();
+                    String postVerify = binding.editChannellink.getText().toString();
+
+                    int selectedId = binding.idRadioGroup.getCheckedRadioButtonId();
+
+                    String getValue = radioString;
+
+                    SharedPreferences sharedLinkSave = getActivity().getSharedPreferences("linkshare", Context.MODE_PRIVATE);
+                    String linkSavedValue = sharedLinkSave.getString("saved", "");
+
+                    //2X FOLLOWERS
+
+                    if(prizeWorthCash.equals("0")){
+
+                        if (userName.isEmpty()) {
+                            binding.textInputName.setError("Shop/Business name is required");
+                            binding.textInputName.requestFocus();
+
+                        }else if (visitorValue.length() < 1) {
+
+                            binding.textInputVisitor.setError("Invalid Value");
+                            binding.textInputVisitor.requestFocus();
+
+                        } else if (prizeAmount.isEmpty()) {
+
+                            binding.textInputPrize.setError("No. of Customers Required");
+                            binding.textInputPrize.requestFocus();
+
+                        } else if (prizeWorth.isEmpty()) {
+
+                            binding.textInputWorth.setError("Prize Details Required");
+                            binding.textInputWorth.requestFocus();
+
+                        }else if (prizeTitle.isEmpty()) {
+
+                            binding.textInputTitle.setError("Prize Worth Required");
+                            binding.textInputTitle.requestFocus();
+
+                        }
+
+                        else if (languageSpinner == 50) {
+                            showErrorMessage("Choose Merchant Categories");
+                            // Toast.makeText(getApplicationContext(), "Please select a language", Toast.LENGTH_SHORT).show();
+                        }else if (addLocation.isEmpty()) {
+
+                            showErrorMessage("Enable GPS Location");
+
+                        }else if (imageName.isEmpty()) {
+
+                            showErrorMessage("Upload Images");
+
+                        }
+                        else if (pdfName.isEmpty()) {
+
+                            showErrorMessage("Please generate PDF");
+
+                        }else if (conditionTxt1.length() < 15) {
+                            // Toast.makeText(getContext(), "Minimum 15 characters required", Toast.LENGTH_SHORT).show();
+                            binding.editCondition1.setError("Minimum 15 characters required");
+                            binding.editCondition1.requestFocus();
+                        } else if (conditionTxt1.length() > 50) {
+                            // Toast.makeText(getContext(), "Maximum 50 characters allowed", Toast.LENGTH_SHORT).show();
+
+                            binding.editCondition1.setError("Maximum 50 characters allowed");
+                            binding.editCondition1.requestFocus();
+
+                        }else {
+
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle("Confirm")
+                                    .setMessage("Once giveaway created, You cannot edit this giveaway later")
+                                    .setPositiveButton("Create Now", (dialog, which) -> {
+
+
+                                        binding.layoutLoading.setVisibility(View.VISIBLE);
+                                        String resultCategory = String.valueOf(Integer.parseInt(finalText2) + 1);
+                                        APICreateGiveawaySuper callSignupBlockApi = new APICreateGiveawaySuper();
+                                        callSignupBlockApi.createGiveawaySuper(saveduserID, userName, "20-04-2027" + " " + "22:00", "0,1,2,3,4,5,6,7,8,9,10,11", prizeTitle, "1", channelLink, winningNumber, userPassword, pdfFileBase64, "0", prizeWorth, postVerify, conditionTxt,channelimageLink,"20",isFirstTime,"1",prizeAmount,prizeAmount,imageBase64,"png",latitudeTextView,longitTextView,resultCategory,visitorValue, new APICreateGiveawaySpecial.AuthResponseCallback() {
+
+                                            @Override
+                                            public void onResponse(String responseCode) {
+
+                                                binding.alertSuGiv.alertSuccgivLayout.setVisibility(View.VISIBLE);
+                                                binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                                binding.alertSuGiv.givwaytypetitle.setText("Share this link or QR code with your friends to help complete the giveaway and earn your creator reward.");
+                                                binding.alertSuGiv.givwaytypeNote.setVisibility(View.GONE);
+                                                binding.alertSuGiv.givwaytypeheading.setText("Giveaway Created Successfully!");
+                                                binding.alertSuGiv.givwaytypebtn.setText("Okay");
+                                                binding.editLocation.setText("");
+                                                binding.alertSuGiv.imgresiurce.setImageResource(R.drawable.succ_giveaway);
+                                                binding.layoutLoading.setVisibility(View.GONE);
+
+                                                binding.editName.setText("");
+                                                binding.editPrizeWorth.setText("");
+                                                binding.editPrize.setText("");
+                                                binding.editTitle.setText("");
+                                                binding.editPostverify.setText("");
+                                                binding.editCondition1.setText("");
+                                                binding.editCondition2.setText("");
+                                                binding.editCondition3.setText("");
+                                                binding.editCondition4.setText("");
+                                                binding.editCondition5.setText("");
+
+                                                binding.uploadImage.setText("");
+                                                binding.pdfName.setText("");
+                                                binding.addLocation.setText("");
+                                                binding.locCheck.setVisibility(View.GONE);
+                                                binding.btnAddloc.setVisibility(View.VISIBLE);
+                                                binding.channelType.setSelection(0);
+
+                                                binding.editCondition1.setError(null);
+                                                binding.editCondition2.setError(null);
+                                                binding.editCondition3.setError(null);
+                                                binding.editCondition4.setError(null);
+                                                binding.editCondition5.setError(null);
+
+                                                if("1".equals(ticketVerifyCheck)){
+                                                    apiDeductTicket = new ApiDeductTicket();
+                                                    apiDeductTicket.getDeductResponse(saveduserID, "2",new ApiDeductTicket.AuthResponseCallback() {
+
+                                                        @Override
+                                                        public void onSuccess(String responseCode) {
+                                                            String Check = "1";
+                                                        }
+
+                                                        @Override
+                                                        public void onError(String responseCode, String message) {
+                                                            String Check = "0";
+                                                        }
+                                                    });
+
+                                                }
+
+                                            }
+
+                                            @Override
+                                            public void onError(String responseCode) {
+
+                                                binding.layoutLoading.setVisibility(View.GONE);
+                                                if(responseCode.equals("You have already created a giveaway")){
+
+                                                    binding.progressLoading.setVisibility(View.GONE);
+                                                    binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                    showErrorMessage("Only one giveaway can be live at the same time, you can create other giveaway once this completed");
+                                                    binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                                }else{
+
+                                                    binding.progressLoading.setVisibility(View.GONE);
+                                                    binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                    showErrorMessage(getString(R.string.error_api));
+                                                    binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+                                                }
+
+                                            }
+
+                                        });
+
+                                        dialog.dismiss();
+                                    })
+                                    .setNegativeButton("Cancel", (dialog, which) -> {
+                                        // Cancel clicked
+                                        dialog.dismiss();
+                                    })
+                                    .show();
+
+
+                        }
+
+
+                    }else if(prizeWorthCash.equals("1")){
+
+                        if (userName.isEmpty()) {
+                            binding.textInputName.setError("Shop/Business name is required");
+                            binding.textInputName.requestFocus();
+
+                        }else if (visitorValue.length() < 1) {
+
+                            binding.textInputVisitor.setError("Invalid Value");
+                            binding.textInputVisitor.requestFocus();
+
+                        } else if (prizeAmount.isEmpty()) {
+
+                            binding.textInputPrize.setError("No. of Customers Required");
+                            binding.textInputPrize.requestFocus();
+
+                        }else if (prizeTitle.isEmpty()) {
+
+                            binding.textInputTitle.setError("Prize Worth Required");
+                            binding.textInputTitle.requestFocus();
+
+                        }
+
+                        else if (languageSpinner == 50) {
+                            showErrorMessage("Choose Merchant Categories");
+                            // Toast.makeText(getApplicationContext(), "Please select a language", Toast.LENGTH_SHORT).show();
+                        }else if (addLocation.isEmpty()) {
+
+                            showErrorMessage("Enable GPS Location");
+
+                        }else if (imageName.isEmpty()) {
+
+                            showErrorMessage("Upload Images");
+
+                        }
+                        else if (pdfName.isEmpty()) {
+
+                            showErrorMessage("Please generate PDF");
+
+                        }else if (conditionTxt1.length() < 15) {
+                            // Toast.makeText(getContext(), "Minimum 15 characters required", Toast.LENGTH_SHORT).show();
+                            binding.editCondition1.setError("Minimum 15 characters required");
+                            binding.editCondition1.requestFocus();
+                        } else if (conditionTxt1.length() > 50) {
+                            // Toast.makeText(getContext(), "Maximum 50 characters allowed", Toast.LENGTH_SHORT).show();
+
+                            binding.editCondition1.setError("Maximum 50 characters allowed");
+                            binding.editCondition1.requestFocus();
+
+                        }else {
+
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle("Confirm")
+                                    .setMessage("Once giveaway created, You cannot edit this giveaway later")
+                                    .setPositiveButton("Create Now", (dialog, which) -> {
+
+
+                                        binding.layoutLoading.setVisibility(View.VISIBLE);
+                                        String resultCategory = String.valueOf(Integer.parseInt(finalText2) + 1);
+                                        APICreateGiveawaySuper callSignupBlockApi = new APICreateGiveawaySuper();
+                                        callSignupBlockApi.createGiveawaySuper(saveduserID, userName, "20-04-2027" + " " + "22:00", "0,1,2,3,4,5,6,7,8,9,10,11", prizeTitle, "1", channelLink, winningNumber, userPassword, pdfFileBase64, "0", prizeWorth, postVerify, conditionTxt,channelimageLink,"20",isFirstTime,"1",prizeAmount,prizeAmount,imageBase64,"png",latitudeTextView,longitTextView,resultCategory,visitorValue, new APICreateGiveawaySpecial.AuthResponseCallback() {
+
+                                            @Override
+                                            public void onResponse(String responseCode) {
+
+                                                binding.alertSuGiv.alertSuccgivLayout.setVisibility(View.VISIBLE);
+                                                binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                                binding.alertSuGiv.givwaytypetitle.setText("Share this link or QR code with your friends to help complete the giveaway and earn your creator reward.");
+                                                binding.alertSuGiv.givwaytypeNote.setVisibility(View.GONE);
+                                                binding.alertSuGiv.givwaytypeheading.setText("Giveaway Created Successfully!");
+                                                binding.alertSuGiv.givwaytypebtn.setText("Okay");
+                                                binding.editLocation.setText("");
+                                                binding.alertSuGiv.imgresiurce.setImageResource(R.drawable.succ_giveaway);
+                                                binding.layoutLoading.setVisibility(View.GONE);
+
+                                                binding.editName.setText("");
+                                                binding.editPrizeWorth.setText("");
+                                                binding.editPrize.setText("");
+                                                binding.editTitle.setText("");
+                                                binding.editPostverify.setText("");
+                                                binding.editCondition1.setText("");
+                                                binding.editCondition2.setText("");
+                                                binding.editCondition3.setText("");
+                                                binding.editCondition4.setText("");
+                                                binding.editCondition5.setText("");
+
+                                                binding.uploadImage.setText("");
+                                                binding.pdfName.setText("");
+                                                binding.addLocation.setText("");
+                                                binding.locCheck.setVisibility(View.GONE);
+                                                binding.btnAddloc.setVisibility(View.VISIBLE);
+                                                binding.channelType.setSelection(0);
+
+                                                binding.editCondition1.setError(null);
+                                                binding.editCondition2.setError(null);
+                                                binding.editCondition3.setError(null);
+                                                binding.editCondition4.setError(null);
+                                                binding.editCondition5.setError(null);
+
+                                                if("1".equals(ticketVerifyCheck)){
+                                                    apiDeductTicket = new ApiDeductTicket();
+                                                    apiDeductTicket.getDeductResponse(saveduserID, "2",new ApiDeductTicket.AuthResponseCallback() {
+
+                                                        @Override
+                                                        public void onSuccess(String responseCode) {
+                                                            String Check = "1";
+                                                        }
+
+                                                        @Override
+                                                        public void onError(String responseCode, String message) {
+                                                            String Check = "0";
+                                                        }
+                                                    });
+
+                                                }
+
+                                            }
+
+                                            @Override
+                                            public void onError(String responseCode) {
+
+                                                binding.layoutLoading.setVisibility(View.GONE);
+                                                if(responseCode.equals("You have already created a giveaway")){
+
+                                                    binding.progressLoading.setVisibility(View.GONE);
+                                                    binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                    showErrorMessage("Only one giveaway can be live at the same time, you can create other giveaway once this completed");
+                                                    binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                                }else{
+
+                                                    binding.progressLoading.setVisibility(View.GONE);
+                                                    binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                    showErrorMessage(getString(R.string.error_api));
+                                                    binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+                                                }
+
+                                            }
+
+                                        });
+
+                                        dialog.dismiss();
+                                    })
+                                    .setNegativeButton("Cancel", (dialog, which) -> {
+                                        // Cancel clicked
+                                        dialog.dismiss();
+                                    })
+                                    .show();
+
+
+                        }
+
+
+
+                    }
+
+
+
+
+                }else{
+
+                    String userName = binding.editName.getText().toString();
+                    String endDate = binding.editDate.getText().toString();
+                    String endTime = binding.editTime.getText().toString();
+
+                    //String value = binding.languagespinner.getSelectedItem().toString();
+                    int languageSpinner = languageValue;
+                    int channelType = binding.channelType.getSelectedItemPosition();
+                    String prizeTitle = binding.editTitle.getText().toString().trim();
+                    String prizeWorth = binding.editPrizeWorth.getText().toString().trim();
+                    String channelLink = binding.editChannellink.getText().toString();
+
+                    String pdfName = binding.pdfName.getText().toString();
+                    String imageName = binding.uploadImage.getText().toString();
+                    String pdfFile = pdfFileBase64;
+                    String postVerify = binding.editPostverify.getText().toString();
+
+                    int selectedId = binding.idRadioGroup.getCheckedRadioButtonId();
+
 
 //                    if (selectedId == -1) {
 //
@@ -1420,13 +2513,218 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 //
 //
 //                    }else{
-                        String getValue = radioString;
+                    String getValue = radioString;
 
-                        if (getValue.equals("0")) {
+                    if (getValue.equals("0")) {
+                        String prizeAmount = binding.editTitle.getText().toString();
 
-                            SharedPreferences sharedLinkSave = getActivity().getSharedPreferences("linkshare", Context.MODE_PRIVATE);
-                            String linkSavedValue = sharedLinkSave.getString("saved", "");
-                            //UN-VERIFIED
+                        SharedPreferences sharedLinkSave = getActivity().getSharedPreferences("linkshare", Context.MODE_PRIVATE);
+                        String linkSavedValue = sharedLinkSave.getString("saved", "");
+                        //UN-VERIFIED
+
+                        if(prizeWorthCash.equals("0")){
+                            if (channelType == 0) {
+                                showErrorMessage("Please select a channel type");
+                                // Toast.makeText(getApplicationContext(), "Please select a channel type", Toast.LENGTH_SHORT).show();
+                            }
+
+                            else if (userName.isEmpty()) {
+                                binding.textInputName.setError("Channel name is required");
+                                binding.textInputName.requestFocus();
+
+                            } else if (endDate.isEmpty()) {
+                                binding.textInputDate.setError("EndDate is required");
+                                binding.textInputDate.requestFocus();
+                            } else if (endTime.isEmpty()) {
+                                binding.textInputTime.setError("EndTime is required");
+                                binding.textInputTime.requestFocus();
+                            }else if (prizeWorth.isEmpty()) {
+                                binding.textInputWorth.setError("Prize Detail is required");
+                                binding.textInputWorth.requestFocus();
+//                        } else if (prizeTitle.length() < 8 || prizeTitle.length() > 20) {
+//                            binding.textInputTitle.setError("Prize Name min 8 to 20");
+//                            binding.textInputTitle.requestFocus();
+
+                            }else if (prizeAmount.isEmpty()) {
+                                binding.textInputTitle.setError("Prize value is required");
+                                binding.textInputTitle.requestFocus();
+//                        } else if (prizeTitle.length() < 8 || prizeTitle.length() > 20) {
+//                            binding.textInputTitle.setError("Prize Name min 8 to 20");
+//                            binding.textInputTitle.requestFocus();
+
+                            } else if (languageSpinner == 50) {
+                                showErrorMessage("Please select a language");
+                                // Toast.makeText(getApplicationContext(), "Please select a language", Toast.LENGTH_SHORT).show();
+                            }  else if (channelLink.isEmpty()) {
+                                binding.textInputChannelLink.setError("Channel link is required");
+                                binding.textInputChannelLink.requestFocus();
+
+                            } else if (pdfName.isEmpty()) {
+
+                                showErrorMessage("Please generate PDF");
+
+                            }else if (channelType == 1) {
+
+                                if (linkSavedValue.equals("")|| linkSavedValue.equals("0")) {
+                                    showErrorMessage("Share post to verify");
+
+                                    binding.btnPostverify.startAnimation(zoomIn);
+                                    binding.shrImg.startAnimation(zoomIn);
+                                    zoomIn.setAnimationListener(new Animation.AnimationListener() {
+                                        boolean outStarted = false;
+
+                                        @Override
+                                        public void onAnimationStart(Animation animation) { }
+
+                                        @Override
+                                        public void onAnimationEnd(Animation animation) {
+                                            // Prevents double-calls (safety)
+                                            if (!outStarted) {
+                                                outStarted = true;
+                                                binding.btnPostverify.startAnimation(zoomOut);
+                                                binding.shrImg.startAnimation(zoomOut);
+
+                                            }
+                                        }
+
+                                        @Override
+                                        public void onAnimationRepeat(Animation animation) { }
+                                    });
+
+                                }else{
+
+                                    new AlertDialog.Builder(getContext())
+                                            .setTitle("Confirm")
+                                            .setMessage("Once giveaway created, You cannot edit this giveaway later")
+                                            .setPositiveButton("Create Now", (dialog, which) -> {
+
+
+                                                APICreateGiveaway callSignupBlockApi = new APICreateGiveaway();
+                                                callSignupBlockApi.getCreateGiveaway(saveduserID, userName, binding.editDate.getText().toString() + " " + binding.editTime.getText().toString(), finalText2, prizeAmount, String.valueOf(channelType), channelLink, winningNumber, userPassword, pdfFileBase64, radioString, prizeWorth, binding.editPostverify.getText().toString(), "",channelimageLink,isFirstTime, new APICreateGiveaway.AuthResponseCallback() {
+
+                                                    @Override
+                                                    public void onResponse(String responseCode) {
+
+                                                        binding.alertSuGiv.alertSuccgivLayout.setVisibility(View.VISIBLE);
+                                                        binding.alertSuGiv.givwaytypetitle.setText("You must create a Reel/Short/Post about this giveaway within \uD83D\uDD50 1 hour. Otherwise, your submission will be deleted.");
+                                                        binding.alertSuGiv.givwaytypeNote.setVisibility(View.VISIBLE);
+                                                        binding.alertSuGiv.givwaytypeheading.setText("Giveaway Submitted");
+                                                        binding.alertSuGiv.givwaytypebtn.setText("I understand");
+
+                                                        binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                                        binding.alertSuGiv.imgresiurce.setImageResource(R.drawable.sand_clock);
+
+                                                        hideKeyboard();
+                                                        clearFields();
+
+
+                                                    }
+
+                                                    @Override
+                                                    public void onError(String responseCode) {
+
+                                                        if(responseCode.equals("You have already created a giveaway")){
+
+                                                            binding.progressLoading.setVisibility(View.GONE);
+                                                            binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                            showErrorMessage("Only one giveaway can be live at the same time, you can create other giveaway once this completed");
+                                                            binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                                        }else{
+
+                                                            binding.progressLoading.setVisibility(View.GONE);
+                                                            binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                            showErrorMessage(getString(R.string.error_api));
+                                                            binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+                                                        }
+
+
+                                                    }
+
+                                                });
+
+
+                                                dialog.dismiss();
+                                            })
+                                            .setNegativeButton("Cancel", (dialog, which) -> {
+                                                // Cancel clicked
+                                                dialog.dismiss();
+                                            })
+                                            .show();
+                                }
+
+                            }else {
+
+                                new AlertDialog.Builder(getContext())
+                                        .setTitle("Confirm")
+                                        .setMessage("Once giveaway created, You cannot edit this giveaway later")
+                                        .setPositiveButton("Create Now", (dialog, which) -> {
+
+
+                                            APICreateGiveaway callSignupBlockApi = new APICreateGiveaway();
+                                            callSignupBlockApi.getCreateGiveaway(saveduserID, userName, binding.editDate.getText().toString() + " " + binding.editTime.getText().toString(), finalText2, prizeAmount, String.valueOf(channelType), channelLink, winningNumber, userPassword, pdfFileBase64, radioString, prizeWorth, binding.editPostverify.getText().toString(), "",channelimageLink,isFirstTime, new APICreateGiveaway.AuthResponseCallback() {
+
+                                                @Override
+                                                public void onResponse(String responseCode) {
+
+                                                    binding.alertSuGiv.alertSuccgivLayout.setVisibility(View.VISIBLE);
+                                                    binding.alertSuGiv.givwaytypetitle.setText("You must create a Reel/Short/Post about this giveaway within \uD83D\uDD50 1 hour. Otherwise, your submission will be deleted.");
+                                                    binding.alertSuGiv.givwaytypeNote.setVisibility(View.VISIBLE);
+                                                    binding.alertSuGiv.givwaytypeheading.setText("Giveaway Submitted");
+                                                    binding.alertSuGiv.givwaytypebtn.setText("I understand");
+
+                                                    binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                                    binding.alertSuGiv.imgresiurce.setImageResource(R.drawable.sand_clock);
+
+                                                    hideKeyboard();
+                                                    clearFields();
+
+
+                                                }
+
+                                                @Override
+                                                public void onError(String responseCode) {
+
+                                                    if(responseCode.equals("You have already created a giveaway")){
+
+                                                        binding.progressLoading.setVisibility(View.GONE);
+                                                        binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                        showErrorMessage("Only one giveaway can be live at the same time, you can create other giveaway once this completed");
+                                                        binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                                    }else{
+
+                                                        binding.progressLoading.setVisibility(View.GONE);
+                                                        binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                        showErrorMessage(getString(R.string.error_api));
+                                                        binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+                                                    }
+
+
+                                                }
+
+                                            });
+
+
+                                            dialog.dismiss();
+                                        })
+                                        .setNegativeButton("Cancel", (dialog, which) -> {
+                                            // Cancel clicked
+                                            dialog.dismiss();
+                                        })
+                                        .show();
+
+
+
+                            }
+
+                        }else{
 
                             if (channelType == 0) {
                                 showErrorMessage("Please select a channel type");
@@ -1461,33 +2759,102 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
                                 showErrorMessage("Please generate PDF");
 
-                            }else if (linkSavedValue.equals("")|| linkSavedValue.equals("0")) {
-                                showErrorMessage("Share post to verify");
+                            }else if (channelType == 1) {
 
-                                binding.btnPostverify.startAnimation(zoomIn);
-                                binding.shrImg.startAnimation(zoomIn);
-                                zoomIn.setAnimationListener(new Animation.AnimationListener() {
-                                    boolean outStarted = false;
+                                if (linkSavedValue.equals("")|| linkSavedValue.equals("0")) {
+                                    showErrorMessage("Share post to verify");
 
-                                    @Override
-                                    public void onAnimationStart(Animation animation) { }
+                                    binding.btnPostverify.startAnimation(zoomIn);
+                                    binding.shrImg.startAnimation(zoomIn);
+                                    zoomIn.setAnimationListener(new Animation.AnimationListener() {
+                                        boolean outStarted = false;
 
-                                    @Override
-                                    public void onAnimationEnd(Animation animation) {
-                                        // Prevents double-calls (safety)
-                                        if (!outStarted) {
-                                            outStarted = true;
-                                            binding.btnPostverify.startAnimation(zoomOut);
-                                            binding.shrImg.startAnimation(zoomOut);
+                                        @Override
+                                        public void onAnimationStart(Animation animation) { }
 
+                                        @Override
+                                        public void onAnimationEnd(Animation animation) {
+                                            // Prevents double-calls (safety)
+                                            if (!outStarted) {
+                                                outStarted = true;
+                                                binding.btnPostverify.startAnimation(zoomOut);
+                                                binding.shrImg.startAnimation(zoomOut);
+
+                                            }
                                         }
-                                    }
 
-                                    @Override
-                                    public void onAnimationRepeat(Animation animation) { }
-                                });
+                                        @Override
+                                        public void onAnimationRepeat(Animation animation) { }
+                                    });
 
-                            }else {
+                                }else{
+
+                                    new AlertDialog.Builder(getContext())
+                                            .setTitle("Confirm")
+                                            .setMessage("Once giveaway created, You cannot edit this giveaway later")
+                                            .setPositiveButton("Create Now", (dialog, which) -> {
+
+
+                                                APICreateGiveaway callSignupBlockApi = new APICreateGiveaway();
+                                                callSignupBlockApi.getCreateGiveaway(saveduserID, userName, binding.editDate.getText().toString() + " " + binding.editTime.getText().toString(), finalText2, prizeAmount, String.valueOf(channelType), channelLink, winningNumber, userPassword, pdfFileBase64, radioString, prizeWorth, binding.editPostverify.getText().toString(), "",channelimageLink,isFirstTime, new APICreateGiveaway.AuthResponseCallback() {
+
+                                                    @Override
+                                                    public void onResponse(String responseCode) {
+
+                                                        binding.alertSuGiv.alertSuccgivLayout.setVisibility(View.VISIBLE);
+                                                        binding.alertSuGiv.givwaytypetitle.setText("You must create a Reel/Short/Post about this giveaway within \uD83D\uDD50 1 hour. Otherwise, your submission will be deleted.");
+                                                        binding.alertSuGiv.givwaytypeNote.setVisibility(View.VISIBLE);
+                                                        binding.alertSuGiv.givwaytypeheading.setText("Giveaway Submitted");
+                                                        binding.alertSuGiv.givwaytypebtn.setText("I understand");
+
+                                                        binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                                        binding.alertSuGiv.imgresiurce.setImageResource(R.drawable.sand_clock);
+
+
+
+
+
+                                                    }
+
+                                                    @Override
+                                                    public void onError(String responseCode) {
+
+                                                        if(responseCode.equals("You have already created a giveaway")){
+
+                                                            binding.progressLoading.setVisibility(View.GONE);
+                                                            binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                            showErrorMessage("Only one giveaway can be live at the same time, you can create other giveaway once this completed");
+                                                            binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                                        }else{
+
+                                                            binding.progressLoading.setVisibility(View.GONE);
+                                                            binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                            showErrorMessage(getString(R.string.error_api));
+                                                            binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+                                                        }
+
+
+                                                    }
+
+                                                });
+
+
+                                                dialog.dismiss();
+                                            })
+                                            .setNegativeButton("Cancel", (dialog, which) -> {
+                                                // Cancel clicked
+                                                dialog.dismiss();
+                                            })
+                                            .show();
+
+                                }
+
+                            }
+                            else {
 
                                 new AlertDialog.Builder(getContext())
                                         .setTitle("Confirm")
@@ -1496,7 +2863,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
 
                                             APICreateGiveaway callSignupBlockApi = new APICreateGiveaway();
-                                            callSignupBlockApi.getCreateGiveaway(saveduserID, userName, binding.editDate.getText().toString() + " " + binding.editTime.getText().toString(), finalText2, prizeAmount, String.valueOf(channelType), channelLink, winningNumber, userPassword, pdfFileBase64, radioString, "₹"+prizeAmount, binding.editPostverify.getText().toString(), "",channelimageLink,isFirstTime, new APICreateGiveaway.AuthResponseCallback() {
+                                            callSignupBlockApi.getCreateGiveaway(saveduserID, userName, binding.editDate.getText().toString() + " " + binding.editTime.getText().toString(), finalText2, prizeAmount, String.valueOf(channelType), channelLink, winningNumber, userPassword, pdfFileBase64, radioString, prizeWorth, binding.editPostverify.getText().toString(), "",channelimageLink,isFirstTime, new APICreateGiveaway.AuthResponseCallback() {
 
                                                 @Override
                                                 public void onResponse(String responseCode) {
@@ -1552,115 +2919,75 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                                         .show();
 
 
-//                            if ( binding.signupAgeverifyCheckbox.isChecked()) {
-//
-//
-//
-//
-//                            }else{
-//                                showErrorMessage("Click On I Understand");
-//                                binding.checkboxholder.startAnimation(zoomIn);
-//
-//                                // When zoom-in ends, start zoom-out automatically
-//                                zoomIn.setAnimationListener(new Animation.AnimationListener() {
-//                                    boolean outStarted = false;
-//
-//                                    @Override
-//                                    public void onAnimationStart(Animation animation) { }
-//
-//                                    @Override
-//                                    public void onAnimationEnd(Animation animation) {
-//                                        // Prevents double-calls (safety)
-//                                        if (!outStarted) {
-//                                            outStarted = true;
-//                                            binding.checkboxholder.startAnimation(zoomOut);
-//
-//                                        }
-//                                    }
-//
-//                                    @Override
-//                                    public void onAnimationRepeat(Animation animation) { }
-//                                });
-//
-//                            }
-
-
-
-
-
-
-
-
-
-
-//                            if(postVerify.isEmpty()){
-//
-//                            showErrorMessage("Please Verify Shared Post");
-//
-//
-//                           }else if(verifyPostLink.equals("1")){
-//
-//
-//
-//                            }else{
-//                                showErrorMessage("Please Verify Shared Post");
-//
-//                            }
 
                             }
-
-
-
 
                         }
 
-                        else if (getValue.equals("2")) {
-                            SharedPreferences sharedLinkSave = getActivity().getSharedPreferences("linkshare", Context.MODE_PRIVATE);
-                            String linkSavedValue = sharedLinkSave.getString("saved", "");
 
-                            //2X FOLLOWERS
 
-                            if (channelType == 0) {
-                                showErrorMessage("Please select a channel type");
-                                // Toast.makeText(getApplicationContext(), "Please select a channel type", Toast.LENGTH_SHORT).show();
-                            }
 
-                            else if (userName.isEmpty()) {
-                                binding.textInputName.setError("Channel name is required");
-                                binding.textInputName.requestFocus();
 
-                            } else if (endDate.isEmpty()) {
-                                binding.textInputDate.setError("EndDate is required");
-                                binding.textInputDate.requestFocus();
-                            } else if (endTime.isEmpty()) {
-                                binding.textInputTime.setError("EndTime is required");
-                                binding.textInputTime.requestFocus();
 
-                            }else if (prizeAmount.isEmpty()) {
+                    }
 
+                    else if (getValue.equals("2")) {
+                        String prizeAmount = binding.editPrize.getText().toString();
+                        SharedPreferences sharedLinkSave = getActivity().getSharedPreferences("linkshare", Context.MODE_PRIVATE);
+                        String linkSavedValue = sharedLinkSave.getString("saved", "");
+
+                        //2X FOLLOWERS
+
+                        if (channelType == 0) {
+                            showErrorMessage("Please select a channel type");
+                            // Toast.makeText(getApplicationContext(), "Please select a channel type", Toast.LENGTH_SHORT).show();
+                        }
+
+                        else if (userName.isEmpty()) {
+                            binding.textInputName.setError("Channel name is required");
+                            binding.textInputName.requestFocus();
+
+                        } else if (endDate.isEmpty()) {
+                            binding.textInputDate.setError("EndDate is required");
+                            binding.textInputDate.requestFocus();
+                        } else if (endTime.isEmpty()) {
+                            binding.textInputTime.setError("EndTime is required");
+                            binding.textInputTime.requestFocus();
+
+                        }else if (prizeAmount.isEmpty()) {
+
+                            if (channelType == 1) {
+                                binding.textInputPrize.setError("Subscriber Required ("+followerGetCount+")");
+                                binding.textInputPrize.requestFocus();
+                            }else{
                                 binding.textInputPrize.setError("Followers Required ("+followerGetCount+")");
                                 binding.textInputPrize.requestFocus();
-
-                            } else if (prizeTitle.isEmpty()) {
-                                binding.textInputTitle.setError("Prize value below "+followerGetCount);
-                                binding.textInputTitle.requestFocus();
                             }
 
-                            else if (languageSpinner == 50) {
-                                showErrorMessage("Please select a language");
-                                // Toast.makeText(getApplicationContext(), "Please select a language", Toast.LENGTH_SHORT).show();
-                            } else if (channelLink.isEmpty()) {
-                                binding.textInputChannelLink.setError("Channel link is required");
-                                binding.textInputChannelLink.requestFocus();
+
+
+                        } else if (prizeTitle.isEmpty()) {
+                            binding.textInputTitle.setError("Prize value below "+followerGetCount);
+                            binding.textInputTitle.requestFocus();
+                        }
+
+                        else if (languageSpinner == 50) {
+                            showErrorMessage("Please select a language");
+                            // Toast.makeText(getApplicationContext(), "Please select a language", Toast.LENGTH_SHORT).show();
+                        } else if (channelLink.isEmpty()) {
+                            binding.textInputChannelLink.setError("Channel link is required");
+                            binding.textInputChannelLink.requestFocus();
 //
 //                        } else if (channelLink.isEmpty()) {
 //                            binding.textInputChannelLink.setError("Verify post link");
 //                            binding.textInputChannelLink.requestFocus();
-                            }  else if (pdfName.isEmpty()) {
+                        }  else if (pdfName.isEmpty()) {
 
-                                showErrorMessage("Please generate PDF");
+                            showErrorMessage("Please generate PDF");
 
-                            }else if (linkSavedValue.equals("") || linkSavedValue.equals("0")) {
+                        } else if (channelType == 1) {
+
+                            if (linkSavedValue.equals("") || linkSavedValue.equals("0")) {
                                 showErrorMessage("Share post to verify");
 
                                 binding.btnPostverify.startAnimation(zoomIn);
@@ -1689,7 +3016,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                                 });
 
 
-                            }else {
+                            }else{
 
                                 new AlertDialog.Builder(getContext())
                                         .setTitle("Confirm")
@@ -1700,7 +3027,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                                             String formattedTitle = formatter.format(Long.parseLong(prizeTitle));
 
                                             APICreateGiveawayType callSignupBlockApi = new APICreateGiveawayType();
-                                            callSignupBlockApi.getCreateGiveaway(saveduserID, userName, "13-04-2026" + " " + "22:00", finalText2, prizeAmount, String.valueOf(channelType), channelLink, winningNumber, userPassword, pdfFileBase64, radioString, "₹"+prizeAmount, binding.editPostverify.getText().toString(), "",channelimageLink,"16",isFirstTime, new APICreateGiveawayType.AuthResponseCallback() {
+                                            callSignupBlockApi.getCreateGiveaway(saveduserID, userName, "13-04-2027" + " " + "22:00", finalText2, prizeTitle, String.valueOf(channelType), channelLink, winningNumber, userPassword, pdfFileBase64, "0", prizeWorth, binding.editPostverify.getText().toString(), "",channelimageLink,"16",isFirstTime,"1",prizeAmount,"", new APICreateGiveawayType.AuthResponseCallback() {
 
                                                 @Override
                                                 public void onResponse(String responseCode) {
@@ -1714,6 +3041,9 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                                                     binding.alertSuGiv.givwaytypebtn.setText("I understand");
 
                                                     binding.alertSuGiv.imgresiurce.setImageResource(R.drawable.sand_clock);
+
+                                                    hideKeyboard();
+                                                    clearFields();
 
                                                 }
 
@@ -1748,6 +3078,72 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                                             dialog.dismiss();
                                         })
                                         .show();
+
+                            }
+
+                        }
+                            else {
+
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle("Confirm")
+                                    .setMessage("Once giveaway created, You cannot edit this giveaway later")
+                                    .setPositiveButton("Create Now", (dialog, which) -> {
+
+                                        NumberFormat formatter = NumberFormat.getInstance(new Locale("en", "IN"));
+                                        String formattedTitle = formatter.format(Long.parseLong(prizeTitle));
+
+                                        APICreateGiveawayType callSignupBlockApi = new APICreateGiveawayType();
+                                        callSignupBlockApi.getCreateGiveaway(saveduserID, userName, "13-04-2027" + " " + "22:00", finalText2, prizeTitle, String.valueOf(channelType), channelLink, winningNumber, userPassword, pdfFileBase64, "0", prizeWorth, binding.editPostverify.getText().toString(), "",channelimageLink,"16",isFirstTime,"1",prizeAmount,"", new APICreateGiveawayType.AuthResponseCallback() {
+
+                                            @Override
+                                            public void onResponse(String responseCode) {
+
+                                                binding.alertSuGiv.alertSuccgivLayout.setVisibility(View.VISIBLE);
+                                                binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                                binding.alertSuGiv.givwaytypetitle.setText("You must create a Reel/Short/Post about this giveaway within \uD83D\uDD50 1 hour. Otherwise, your submission will be deleted.");
+                                                binding.alertSuGiv.givwaytypeNote.setVisibility(View.VISIBLE);
+                                                binding.alertSuGiv.givwaytypeheading.setText("Giveaway Submitted");
+                                                binding.alertSuGiv.givwaytypebtn.setText("I understand");
+
+                                                binding.alertSuGiv.imgresiurce.setImageResource(R.drawable.sand_clock);
+
+                                                hideKeyboard();
+                                                clearFields();
+
+                                            }
+
+                                            @Override
+                                            public void onError(String responseCode) {
+
+                                                if(responseCode.equals("You have already created a giveaway")){
+
+                                                    binding.progressLoading.setVisibility(View.GONE);
+                                                    binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                    showErrorMessage("Only one giveaway can be live at the same time, you can create other giveaway once this completed");
+                                                    binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                                }else{
+
+                                                    binding.progressLoading.setVisibility(View.GONE);
+                                                    binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                    showErrorMessage(getString(R.string.error_api));
+                                                    binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+                                                }
+
+                                            }
+
+                                        });
+
+                                        dialog.dismiss();
+                                    })
+                                    .setNegativeButton("Cancel", (dialog, which) -> {
+                                        // Cancel clicked
+                                        dialog.dismiss();
+                                    })
+                                    .show();
 
 
 
@@ -1805,117 +3201,117 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 //
 //                            }
 
-                            }
-
-
-
-
                         }
-                        else{
 
 
-                            //VERIFIED
-
-                            if (channelType == 0) {
-                                showErrorMessage("Please select a channel type");
-                                // Toast.makeText(getApplicationContext(), "Please select a channel type", Toast.LENGTH_SHORT).show();
-                            }
-
-                            else if (userName.isEmpty()) {
-                                binding.textInputName.setError("Channel name is required");
-                                binding.textInputName.requestFocus();
-
-                            } else if (endDate.isEmpty()) {
-                                binding.textInputDate.setError("EndDate is required");
-                                binding.textInputDate.requestFocus();
-                            } else if (endTime.isEmpty()) {
-                                binding.textInputTime.setError("EndTime is required");
-                                binding.textInputTime.requestFocus();
-                            } else if (prizeAmount.isEmpty()) {
-                                binding.textInputPrize.setError("Prize value is required");
-                                binding.textInputPrize.requestFocus();
-                            } else if (languageSpinner == 50) {
-                                showErrorMessage("Please select a language");
-                                // Toast.makeText(getApplicationContext(), "Please select a language", Toast.LENGTH_SHORT).show();
-                            } else if (channelLink.isEmpty()) {
-                                binding.textInputChannelLink.setError("Channel link is required");
-                                binding.textInputChannelLink.requestFocus();
-
-                            } else if (pdfName.isEmpty()) {
-
-                                showErrorMessage("Please generate PDF");
-
-                            }else{
-
-                                new AlertDialog.Builder(getContext())
-                                        .setTitle("Confirm")
-                                        .setMessage("Once giveaway created, You cannot edit this giveaway later")
-                                        .setPositiveButton("Create Now", (dialog, which) -> {
-
-                                            binding.alertLink.alertVerifyLink.setVisibility(View.VISIBLE);
-                                            binding.alertLink.alertVerifyLinkTxt.setText("Creating Giveaway");
-                                            binding.alertLink.alertVerifyLinkDesc.setText("Please wait while we are creating your giveaway.");
 
 
-                                            // OK clicked
-                                            APICreateGiveaway callSignupBlockApi = new APICreateGiveaway();
-                                            callSignupBlockApi.getCreateGiveaway(saveduserID, userName, binding.editDate.getText().toString() + " " + binding.editTime.getText().toString(), finalText2, prizeAmount, String.valueOf(channelType), channelLink, winningNumber, userPassword, pdfFileBase64, radioString, prizeAmount, "", "",channelimageLink,isFirstTime, new APICreateGiveaway.AuthResponseCallback() {
+                    }
+                    else{
 
-                                                @Override
-                                                public void onResponse(String responseCode) {
 
-                                                    binding.alertSuGiv.alertSuccgivLayout.setVisibility(View.VISIBLE);
-                                                    binding.alertSuGiv.givwaytypetitle.setText("Your giveaway entry has been submitted successfully! Your submission is confirmed.");
-                                                    binding.alertSuGiv.givwaytypeNote.setVisibility(View.GONE);
-                                                    binding.alertSuGiv.givwaytypeheading.setText("Giveaway Submitted");
-                                                    binding.alertSuGiv.givwaytypebtn.setText("Okay");
+                        //VERIFIED
+                        String prizeAmount = binding.editPrize.getText().toString();
+                        if (channelType == 0) {
+                            showErrorMessage("Please select a channel type");
+                            // Toast.makeText(getApplicationContext(), "Please select a channel type", Toast.LENGTH_SHORT).show();
+                        }
 
+                        else if (userName.isEmpty()) {
+                            binding.textInputName.setError("Channel name is required");
+                            binding.textInputName.requestFocus();
+
+                        } else if (endDate.isEmpty()) {
+                            binding.textInputDate.setError("EndDate is required");
+                            binding.textInputDate.requestFocus();
+                        } else if (endTime.isEmpty()) {
+                            binding.textInputTime.setError("EndTime is required");
+                            binding.textInputTime.requestFocus();
+                        } else if (prizeAmount.isEmpty()) {
+                            binding.textInputPrize.setError("Prize value is required");
+                            binding.textInputPrize.requestFocus();
+                        } else if (languageSpinner == 50) {
+                            showErrorMessage("Please select a language");
+                            // Toast.makeText(getApplicationContext(), "Please select a language", Toast.LENGTH_SHORT).show();
+                        } else if (channelLink.isEmpty()) {
+                            binding.textInputChannelLink.setError("Channel link is required");
+                            binding.textInputChannelLink.requestFocus();
+
+                        } else if (pdfName.isEmpty()) {
+
+                            showErrorMessage("Please generate PDF");
+
+                        }else{
+
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle("Confirm")
+                                    .setMessage("Once giveaway created, You cannot edit this giveaway later")
+                                    .setPositiveButton("Create Now", (dialog, which) -> {
+
+                                        binding.alertLink.alertVerifyLink.setVisibility(View.VISIBLE);
+                                        binding.alertLink.alertVerifyLinkTxt.setText("Creating Giveaway");
+                                        binding.alertLink.alertVerifyLinkDesc.setText("Please wait while we are creating your giveaway.");
+
+
+                                        // OK clicked
+                                        APICreateGiveaway callSignupBlockApi = new APICreateGiveaway();
+                                        callSignupBlockApi.getCreateGiveaway(saveduserID, userName, binding.editDate.getText().toString() + " " + binding.editTime.getText().toString(), finalText2, prizeAmount, String.valueOf(channelType), channelLink, winningNumber, userPassword, pdfFileBase64, radioString, prizeAmount, "", "",channelimageLink,isFirstTime, new APICreateGiveaway.AuthResponseCallback() {
+
+                                            @Override
+                                            public void onResponse(String responseCode) {
+
+                                                binding.alertSuGiv.alertSuccgivLayout.setVisibility(View.VISIBLE);
+                                                binding.alertSuGiv.givwaytypetitle.setText("Your giveaway entry has been submitted successfully! Your submission is confirmed.");
+                                                binding.alertSuGiv.givwaytypeNote.setVisibility(View.GONE);
+                                                binding.alertSuGiv.givwaytypeheading.setText("Giveaway Submitted");
+                                                binding.alertSuGiv.givwaytypebtn.setText("Okay");
+
+                                                binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
+                                                binding.alertSuGiv.imgresiurce.setImageResource(R.drawable.succ_giveaway);
+
+                                            }
+
+                                            @Override
+                                            public void onError(String responseCode) {
+
+                                                if(responseCode.equals("You have already created a giveaway")){
+
+                                                    binding.progressLoading.setVisibility(View.GONE);
+                                                    binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                    showErrorMessage("Only one giveaway can be live at the same time, you can create other giveaway once this completed");
                                                     binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
 
-                                                    binding.alertSuGiv.imgresiurce.setImageResource(R.drawable.succ_giveaway);
+                                                }else{
 
+                                                    binding.progressLoading.setVisibility(View.GONE);
+                                                    binding.btnCreategiveawy.setVisibility(View.VISIBLE);
+
+                                                    showErrorMessage(getString(R.string.error_api));
+                                                    binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
                                                 }
 
-                                                @Override
-                                                public void onError(String responseCode) {
+                                            }
 
-                                                    if(responseCode.equals("You have already created a giveaway")){
+                                        });
 
-                                                        binding.progressLoading.setVisibility(View.GONE);
-                                                        binding.btnCreategiveawy.setVisibility(View.VISIBLE);
-
-                                                        showErrorMessage("Only one giveaway can be live at the same time, you can create other giveaway once this completed");
-                                                        binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
-
-                                                    }else{
-
-                                                        binding.progressLoading.setVisibility(View.GONE);
-                                                        binding.btnCreategiveawy.setVisibility(View.VISIBLE);
-
-                                                        showErrorMessage(getString(R.string.error_api));
-                                                        binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
-                                                    }
-
-                                                }
-
-                                            });
-
-                                            dialog.dismiss();
-                                        })
-                                        .setNegativeButton("Cancel", (dialog, which) -> {
-                                            // Cancel clicked
-                                            dialog.dismiss();
-                                        })
-                                        .show();
+                                        dialog.dismiss();
+                                    })
+                                    .setNegativeButton("Cancel", (dialog, which) -> {
+                                        // Cancel clicked
+                                        dialog.dismiss();
+                                    })
+                                    .show();
 
 
 
-
-                            }
 
                         }
 
-                   // }
+                    }
+
+                    // }
 
 
 
@@ -2058,42 +3454,217 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
         }else{
             binding.idRadioGroup.check(R.id.idBtnKotlinRadio);
-           // callTimeBasedFun();
+            // callTimeBasedFun();
             callShopBasedFun(qrUPIId);
         }
 
 
+        binding.prizeWorth.setOnClickListener(new View.OnClickListener() {
+         @Override
+        public void onClick(View v) {
+             binding.textInputWorth.setVisibility(View.VISIBLE);
+             prizeWorthCash = "0";
+        }
+        }
+
+        );
+
+        binding.cashPrize.setOnClickListener(new View.OnClickListener() {
+         @Override
+         public void onClick(View v) {
+
+             binding.textInputWorth.setVisibility(View.GONE);
+             prizeWorthCash = "1";
+
+          }
+          }
+
+        );
+
+
+        binding.filter5.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                chooseLanguage = "1";
+                CallLanguage();
+
+                //SHOP QR
+                binding.promotionClaims.setVisibility(View.GONE);
+                binding.textInputWorth.setVisibility(View.VISIBLE);
+                binding.idRadioGroupOption.setVisibility(View.VISIBLE);
+
+                binding.giveawayconditionLayout.setVisibility(View.VISIBLE);
+                binding.textInputCondition.setVisibility(View.VISIBLE);
+
+                binding.textInputTitle.setEnabled(true);
+                binding.textInputTitle.setClickable(true);
+                binding.textInputTitle.setFocusable(true);
+
+                binding.filter5txt.setTextColor(Color.parseColor("#FFFFFF"));
+                binding.filter5img.setColorFilter(Color.parseColor("#FFFFFF"));
+                binding.filter5Info.setColorFilter(Color.parseColor("#FFFFFF"));
+                binding.filter5.getBackground().setTint(Color.parseColor("#5E35B1"));
+
+                binding.alertaddChannel.addChannelLink.setVisibility(View.GONE);
+                binding.alertaddChannel.addChannellink.setError(null);
+                binding.alertaddChannel.addChannellink.setText("");
+
+                binding.filter3txt.setTextColor(Color.parseColor("#FFB300"));
+                binding.filter3img.setColorFilter(Color.parseColor("#FFB300"));
+                binding.filter3Info.setColorFilter(Color.parseColor("#FFB300"));
+                binding.filter3.getBackground().setTint(Color.parseColor("#11FFB300"));
+
+                binding.filter4txt.setTextColor(Color.parseColor("#D81B60"));
+                binding.filter4img.setColorFilter(Color.parseColor("#D81B60"));
+                binding.filter4Info.setColorFilter(Color.parseColor("#D81B60"));
+                binding.filter4.getBackground().setTint(Color.parseColor("#11D81B60"));
+
+                binding.filter2txt.setTextColor(Color.parseColor("#039BE5"));
+                binding.filter2img.setColorFilter(Color.parseColor("#039BE5"));
+                binding.filter2Info.setColorFilter(Color.parseColor("#039BE5"));
+                binding.filter2.getBackground().setTint(Color.parseColor("#11039BE5"));
+
+                binding.filter1txt.setTextColor(Color.parseColor("#43A047"));
+                binding.filter1img.setColorFilter(Color.parseColor("#43A047"));
+                binding.filter1Info.setColorFilter(Color.parseColor("#43A047"));
+                binding.filter1.getBackground().setTint(Color.parseColor("#1143A047"));
+
+                //TIMEBASED
+
+                binding.showUploadImg.setVisibility(View.VISIBLE);
+                binding.textInputLocation.setVisibility(View.GONE);
+                binding.showUploadTxt.setVisibility(View.VISIBLE);
+
+                //LOCATION
+                binding.showLocationLay.setVisibility(View.VISIBLE);
+                binding.showLocTxt.setVisibility(View.VISIBLE);
+
+
+                binding.channelTypeRel.setVisibility(View.GONE);
+                binding.textInputVisitor.setVisibility(View.VISIBLE);
+                binding.textInputPrize.setVisibility(View.VISIBLE);
+                binding.languagerelative.setVisibility(View.VISIBLE);
+                binding.qrScanner.setVisibility(View.GONE);
+                binding.qrClick.setVisibility(View.GONE);
+                // binding.textInputTitle.setVisibility(View.VISIBLE);
+
+                SharedPreferences sharedLinkSave = getActivity().getSharedPreferences("linkshare", Context.MODE_PRIVATE);
+                SharedPreferences.Editor editorLinkSave = sharedLinkSave.edit();
+                editorLinkSave.putString("saved", "0");
+                editorLinkSave.apply();
+                binding.textInputName.setHint("Enter Shop/Business Name");
+                binding.textInputTitle.setHint("Enter Prize Worth");
+
+                binding.congratsLayout.setVisibility(View.GONE);
+                Animation slideUp = AnimationUtils.loadAnimation(getActivity(), R.anim.slide_in_top_to_bottom);
+                hideKeyboard();
+                binding.textInputTitle.setVisibility(View.VISIBLE);
+                binding.textInputPrize.setVisibility(View.VISIBLE);
+                binding.textInputPrize.setHint("No. of Customers Required");
+                radioString = "5";
+
+                //DUMMY
+                binding.postVerifyLayout.setVisibility(View.GONE);
+                //STOP
+                binding.hasttagLayout.setVisibility(View.GONE);
+
+                binding.textInputPrize.setPrefixText("");
+                binding.textInputTitle.setPrefixText("₹");
+                binding.editTitle.setInputType(InputType.TYPE_CLASS_NUMBER);
+
+                //RESET
+                binding.channelType.setSelection(0);
+                binding.editName.setText("");
+                binding.editDate.setText("13:04:2027");
+                binding.editTime.setText("22:00");
+                binding.editPrize.setText("");
+                binding.editTitle.setText("");
+                binding.languagespinner.setSelection(0);
+                binding.editChannellink.setText("");
+                binding.editPostverify.setText("");
+                binding.pdfName.setText("");
+                binding.uploadImage.setText("");
+                pdfFileBase64 = "";
+                binding.timeHideHeader.setVisibility(View.GONE);
+
+                //   binding.textInputTitle.setVisibility(View.GONE);
+
+                binding.editChannellink.setFocusable(true);
+                binding.editChannellink.setClickable(true);
+                binding.editChannellink.setLongClickable(true);
+                binding.editChannellink.setFocusableInTouchMode(true);
+
+                binding.textInputChannelLink.setHint("Social Media Post Link (optional)");
+
+
+
+            }
+        });
 
 
         binding.filter3.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
+                binding.clickHorizontal.post(() -> {
+                    binding.clickHorizontal.smoothScrollBy(-300, 0); // scroll right by 300 pixels
+                });
+
+                chooseLanguage = "0";
+                CallLanguage();
+
+                //SHOP QR
+                binding.promotionClaims.setVisibility(View.GONE);
+                binding.textInputWorth.setVisibility(View.GONE);
+                binding.idRadioGroupOption.setVisibility(View.GONE);
+                binding.textInputVisitor.setVisibility(View.GONE);
+
+                binding.giveawayconditionLayout.setVisibility(View.GONE);
+                binding.textInputCondition.setVisibility(View.GONE);
+
+                binding.alertaddChannel.addChannelLink.setVisibility(View.GONE);
+                binding.alertaddChannel.addChannellink.setError(null);
+                binding.alertaddChannel.addChannellink.setText("");
+
+                //LOCATION
+                binding.showLocationLay.setVisibility(View.VISIBLE);
+                binding.showLocTxt.setVisibility(View.VISIBLE);
+
                 binding.qrFirsttime.setVisibility(View.GONE);
                 binding.checkboxSpecial.setChecked(false);
                 binding.checkboxRegular.setChecked(false);
 
+                binding.filter5txt.setTextColor(Color.parseColor("#5E35B1"));
+                binding.filter5img.setColorFilter(Color.parseColor("#5E35B1"));
+                binding.filter5Info.setColorFilter(Color.parseColor("#5E35B1"));
+                binding.filter5.getBackground().setTint(Color.parseColor("#115E35B1"));
+
                 binding.filter3txt.setTextColor(Color.parseColor("#FFFFFF"));
                 binding.filter3img.setColorFilter(Color.parseColor("#FFFFFF"));
+                binding.filter3Info.setColorFilter(Color.parseColor("#FFFFFF"));
                 binding.filter3.getBackground().setTint(Color.parseColor("#FFB300"));
 
                 binding.filter4txt.setTextColor(Color.parseColor("#D81B60"));
                 binding.filter4img.setColorFilter(Color.parseColor("#D81B60"));
+                binding.filter4Info.setColorFilter(Color.parseColor("#D81B60"));
                 binding.filter4.getBackground().setTint(Color.parseColor("#11D81B60"));
 
                 binding.filter2txt.setTextColor(Color.parseColor("#039BE5"));
                 binding.filter2img.setColorFilter(Color.parseColor("#039BE5"));
+                binding.filter2Info.setColorFilter(Color.parseColor("#039BE5"));
                 binding.filter2.getBackground().setTint(Color.parseColor("#11039BE5"));
 
                 binding.filter1txt.setTextColor(Color.parseColor("#43A047"));
                 binding.filter1img.setColorFilter(Color.parseColor("#43A047"));
+                binding.filter1Info.setColorFilter(Color.parseColor("#43A047"));
                 binding.filter1.getBackground().setTint(Color.parseColor("#1143A047"));
 
 
                 //SHOP QR
                 binding.showUploadImg.setVisibility(View.VISIBLE);
                 binding.showUploadTxt.setVisibility(View.VISIBLE);
-                binding.textInputLocation.setVisibility(View.VISIBLE);
+                binding.textInputLocation.setVisibility(View.GONE);
 
                 binding.channelTypeRel.setVisibility(View.GONE);
                 binding.textInputPrize.setVisibility(View.GONE);
@@ -2137,7 +3708,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                 //RESET
                 binding.channelType.setSelection(0);
                 binding.editName.setText("");
-                binding.editDate.setText("13:04:2026");
+                binding.editDate.setText("13:04:2027");
                 binding.editTime.setText("22:00");
                 binding.editPrize.setText("");
                 binding.editTitle.setText("");
@@ -2163,114 +3734,49 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             @Override
             public void onClick(View v) {
 
-                binding.qrFirsttime.setVisibility(View.GONE);
-                binding.checkboxSpecial.setChecked(false);
-                binding.checkboxRegular.setChecked(false);
+                chooseLanguage = "0";
+                CallLanguage();
+
+                //PROMOTION
+                binding.promotionClaims.setVisibility(View.GONE);
+                binding.textInputWorth.setVisibility(View.GONE);
+                binding.idRadioGroupOption.setVisibility(View.GONE);
+                binding.textInputVisitor.setVisibility(View.GONE);
+
+                binding.giveawayconditionLayout.setVisibility(View.GONE);
+                binding.textInputCondition.setVisibility(View.GONE);
+
+                binding.textInputTitle.setEnabled(false);
+                binding.textInputTitle.setClickable(false);
+                binding.textInputTitle.setFocusable(false);
+
+                //LOCATION
+                binding.showLocationLay.setVisibility(View.GONE);
+                binding.showLocTxt.setVisibility(View.GONE);
+
+                binding.filter5txt.setTextColor(Color.parseColor("#5E35B1"));
+                binding.filter5img.setColorFilter(Color.parseColor("#5E35B1"));
+                binding.filter5Info.setColorFilter(Color.parseColor("#5E35B1"));
+                binding.filter5.getBackground().setTint(Color.parseColor("#115E35B1"));
 
                 binding.filter3txt.setTextColor(Color.parseColor("#FFB300"));
                 binding.filter3img.setColorFilter(Color.parseColor("#FFB300"));
+                binding.filter3Info.setColorFilter(Color.parseColor("#FFB300"));
                 binding.filter3.getBackground().setTint(Color.parseColor("#11FFB300"));
 
                 binding.filter4txt.setTextColor(Color.parseColor("#FFFFFF"));
                 binding.filter4img.setColorFilter(Color.parseColor("#FFFFFF"));
+                binding.filter4Info.setColorFilter(Color.parseColor("#FFFFFF"));
                 binding.filter4.getBackground().setTint(Color.parseColor("#D81B60"));
 
                 binding.filter2txt.setTextColor(Color.parseColor("#039BE5"));
                 binding.filter2img.setColorFilter(Color.parseColor("#039BE5"));
+                binding.filter2Info.setColorFilter(Color.parseColor("#039BE5"));
                 binding.filter2.getBackground().setTint(Color.parseColor("#11039BE5"));
 
                 binding.filter1txt.setTextColor(Color.parseColor("#43A047"));
                 binding.filter1img.setColorFilter(Color.parseColor("#43A047"));
-                binding.filter1.getBackground().setTint(Color.parseColor("#1143A047"));
-
-                //PROMOTION
-                binding.showUploadImg.setVisibility(View.VISIBLE);
-                binding.showUploadTxt.setVisibility(View.VISIBLE);
-                binding.textInputLocation.setVisibility(View.VISIBLE);
-
-                binding.channelTypeRel.setVisibility(View.GONE);
-                binding.textInputPrize.setVisibility(View.GONE);
-                binding.textInputTitle.setVisibility(View.GONE);
-                binding.languagerelative.setVisibility(View.GONE);
-                binding.qrScanner.setVisibility(View.VISIBLE);
-                binding.qrClick.setVisibility(View.VISIBLE);
-
-                binding.horizontalScrollView.smoothScrollBy(300, 0);
-
-                SharedPreferences sharedLinkSave = getActivity().getSharedPreferences("linkshare", Context.MODE_PRIVATE);
-                SharedPreferences.Editor editorLinkSave = sharedLinkSave.edit();
-                editorLinkSave.putString("saved", "0");
-                editorLinkSave.apply();
-
-                binding.congratsLayout.setVisibility(View.GONE);
-
-                binding.textInputName.setHint("Enter Shop Name");
-                binding.textInputChannelLink.setHint("Shop UPI QR code");
-                //  binding.textInputPrize.setHint("User Required");
-
-                Animation slideUp = AnimationUtils.loadAnimation(getActivity(), R.anim.slide_in_top_to_bottom);
-                hideKeyboard();
-
-                //binding.textInputTitle.setVisibility(View.VISIBLE);
-
-                radioString = "4";
-
-                //DUMMY
-                binding.postVerifyLayout.setVisibility(View.GONE);
-
-                //STOP
-                binding.hasttagLayout.setVisibility(View.GONE);
-
-                //     binding.alertaddChannel.addChannelLink.setVisibility(View.VISIBLE);
-
-                binding.textInputPrize.setPrefixText("");
-                binding.textInputTitle.setPrefixText("₹");
-                binding.editTitle.setInputType(InputType.TYPE_CLASS_NUMBER);
-
-                //RESET
-                binding.channelType.setSelection(0);
-                binding.editName.setText("");
-                binding.editDate.setText("13:04:2026");
-                binding.editTime.setText("22:00");
-                binding.editPrize.setText("");
-                binding.editTitle.setText("");
-                binding.languagespinner.setSelection(0);
-                binding.editChannellink.setText("");
-                binding.editPostverify.setText("");
-                binding.pdfName.setText("");
-                binding.uploadImage.setText("");
-                pdfFileBase64 = "";
-
-                binding.timeHideHeader.setVisibility(View.GONE);
-
-                binding.editChannellink.setFocusable(false);
-                binding.editChannellink.setClickable(false);
-                binding.editChannellink.setLongClickable(false);
-                binding.editChannellink.setFocusableInTouchMode(false);
-
-
-            }
-        });
-
-
-        binding.filter2.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-
-                binding.filter3txt.setTextColor(Color.parseColor("#FFB300"));
-                binding.filter3img.setColorFilter(Color.parseColor("#FFB300"));
-                binding.filter3.getBackground().setTint(Color.parseColor("#11FFB300"));
-
-                binding.filter4txt.setTextColor(Color.parseColor("#D81B60"));
-                binding.filter4img.setColorFilter(Color.parseColor("#D81B60"));
-                binding.filter4.getBackground().setTint(Color.parseColor("#11D81B60"));
-
-                binding.filter2txt.setTextColor(Color.parseColor("#FFFFFF"));
-                binding.filter2img.setColorFilter(Color.parseColor("#FFFFFF"));
-                binding.filter2.getBackground().setTint(Color.parseColor("#039BE5"));
-
-                binding.filter1txt.setTextColor(Color.parseColor("#43A047"));
-                binding.filter1img.setColorFilter(Color.parseColor("#43A047"));
+                binding.filter1Info.setColorFilter(Color.parseColor("#43A047"));
                 binding.filter1.getBackground().setTint(Color.parseColor("#1143A047"));
 
                 //2X FOLLOWERS
@@ -2294,6 +3800,130 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
                 binding.congratsLayout.setVisibility(View.GONE);
                 //  binding.textInputPrize.setHint("Enter Prize Worth");
+                binding.textInputName.setHint("Channel Name");
+                binding.textInputPrize.setHint("No. of participants needed");
+
+                Animation slideUp = AnimationUtils.loadAnimation(getActivity(), R.anim.slide_in_top_to_bottom);
+                hideKeyboard();
+
+                binding.textInputTitle.setVisibility(View.VISIBLE);
+
+                radioString = "4";
+
+                //DUMMY
+                binding.postVerifyLayout.setVisibility(View.GONE);
+
+                //STOP
+                binding.hasttagLayout.setVisibility(View.GONE);
+
+                binding.alertaddChannel.addChannelLink.setVisibility(View.VISIBLE);
+
+                binding.textInputPrize.setPrefixText("");
+                binding.textInputTitle.setPrefixText("₹");
+                binding.editTitle.setInputType(InputType.TYPE_CLASS_NUMBER);
+
+                //RESET
+                binding.channelType.setSelection(0);
+                binding.editName.setText("");
+                binding.editDate.setText("13:04:2027");
+                binding.editTime.setText("22:00");
+                binding.editPrize.setText("");
+                binding.editTitle.setText("");
+                binding.languagespinner.setSelection(0);
+                binding.editChannellink.setText("");
+                binding.editPostverify.setText("");
+                binding.pdfName.setText("");
+                binding.uploadImage.setText("");
+                pdfFileBase64 = "";
+
+                binding.timeHideHeader.setVisibility(View.GONE);
+
+                binding.editChannellink.setFocusable(true);
+                binding.editChannellink.setClickable(true);
+                binding.editChannellink.setLongClickable(true);
+                binding.editChannellink.setFocusableInTouchMode(true);
+
+                binding.textInputChannelLink.setHint("Add Channel Link");
+
+
+            }
+        });
+
+
+        binding.filter2.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                binding.clickHorizontal.post(() -> {
+                    binding.clickHorizontal.smoothScrollBy(300, 0); // scroll right by 300 pixels
+                });
+
+                chooseLanguage = "0";
+                CallLanguage();
+
+                binding.promotionClaims.setVisibility(View.GONE);
+               binding.textInputWorth.setVisibility(View.VISIBLE);
+               binding.idRadioGroupOption.setVisibility(View.VISIBLE);
+                binding.textInputVisitor.setVisibility(View.GONE);
+
+                binding.giveawayconditionLayout.setVisibility(View.GONE);
+                binding.textInputCondition.setVisibility(View.GONE);
+
+                //LOCATION
+                binding.showLocationLay.setVisibility(View.GONE);
+                binding.showLocTxt.setVisibility(View.GONE);
+
+                //2x FOLLOWERS
+                binding.textInputTitle.setEnabled(true);
+                binding.textInputTitle.setClickable(true);
+                binding.textInputTitle.setFocusable(true);
+
+                binding.filter5txt.setTextColor(Color.parseColor("#5E35B1"));
+                binding.filter5img.setColorFilter(Color.parseColor("#5E35B1"));
+                binding.filter5Info.setColorFilter(Color.parseColor("#5E35B1"));
+                binding.filter5.getBackground().setTint(Color.parseColor("#115E35B1"));
+
+                binding.filter3txt.setTextColor(Color.parseColor("#FFB300"));
+                binding.filter3img.setColorFilter(Color.parseColor("#FFB300"));
+                binding.filter3Info.setColorFilter(Color.parseColor("#FFB300"));
+                binding.filter3.getBackground().setTint(Color.parseColor("#11FFB300"));
+
+                binding.filter4txt.setTextColor(Color.parseColor("#D81B60"));
+                binding.filter4img.setColorFilter(Color.parseColor("#D81B60"));
+                binding.filter4Info.setColorFilter(Color.parseColor("#D81B60"));
+                binding.filter4.getBackground().setTint(Color.parseColor("#11D81B60"));
+
+                binding.filter2txt.setTextColor(Color.parseColor("#FFFFFF"));
+                binding.filter2img.setColorFilter(Color.parseColor("#FFFFFF"));
+                binding.filter2Info.setColorFilter(Color.parseColor("#FFFFFF"));
+                binding.filter2.getBackground().setTint(Color.parseColor("#039BE5"));
+
+                binding.filter1txt.setTextColor(Color.parseColor("#43A047"));
+                binding.filter1img.setColorFilter(Color.parseColor("#43A047"));
+                binding.filter1Info.setColorFilter(Color.parseColor("#43A047"));
+                binding.filter1.getBackground().setTint(Color.parseColor("#1143A047"));
+
+                //2X FOLLOWERS
+                binding.showUploadImg.setVisibility(View.GONE);
+                binding.showUploadTxt.setVisibility(View.GONE);
+                binding.textInputLocation.setVisibility(View.GONE);
+
+                binding.channelTypeRel.setVisibility(View.VISIBLE);
+                binding.textInputPrize.setVisibility(View.VISIBLE);
+                binding.languagerelative.setVisibility(View.VISIBLE);
+                binding.qrScanner.setVisibility(View.GONE);
+                binding.qrClick.setVisibility(View.GONE);
+                //  binding.textInputTitle.setVisibility(View.VISIBLE);
+
+                binding.horizontalScrollView.smoothScrollBy(-300, 0);
+
+                SharedPreferences sharedLinkSave = getActivity().getSharedPreferences("linkshare", Context.MODE_PRIVATE);
+                SharedPreferences.Editor editorLinkSave = sharedLinkSave.edit();
+                editorLinkSave.putString("saved", "0");
+                editorLinkSave.apply();
+
+                binding.congratsLayout.setVisibility(View.GONE);
+                binding.textInputTitle.setHint("Enter Prize Worth");
                 binding.textInputName.setHint("Channel Name");
                 binding.textInputPrize.setHint("Followers Required");
 
@@ -2319,7 +3949,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                 //RESET
                 binding.channelType.setSelection(0);
                 binding.editName.setText("");
-                binding.editDate.setText("13:04:2026");
+                binding.editDate.setText("13:04:2027");
                 binding.editTime.setText("22:00");
                 binding.editPrize.setText("");
                 binding.editTitle.setText("");
@@ -2347,20 +3977,53 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             @Override
             public void onClick(View v) {
 
+                chooseLanguage = "0";
+                CallLanguage();
+
+                //TIME BASED
+                binding.promotionClaims.setVisibility(View.GONE);
+                binding.textInputWorth.setVisibility(View.VISIBLE);
+                binding.idRadioGroupOption.setVisibility(View.VISIBLE);
+
+                binding.giveawayconditionLayout.setVisibility(View.GONE);
+                binding.textInputCondition.setVisibility(View.GONE);
+                binding.textInputVisitor.setVisibility(View.GONE);
+
+                //LOCATION
+                binding.showLocationLay.setVisibility(View.GONE);
+                binding.showLocTxt.setVisibility(View.GONE);
+
+                binding.textInputTitle.setEnabled(true);
+                binding.textInputTitle.setClickable(true);
+                binding.textInputTitle.setFocusable(true);
+
+                binding.filter5txt.setTextColor(Color.parseColor("#5E35B1"));
+                binding.filter5img.setColorFilter(Color.parseColor("#5E35B1"));
+                binding.filter5Info.setColorFilter(Color.parseColor("#5E35B1"));
+                binding.filter5.getBackground().setTint(Color.parseColor("#115E35B1"));
+
+                binding.alertaddChannel.addChannelLink.setVisibility(View.GONE);
+                binding.alertaddChannel.addChannellink.setError(null);
+                binding.alertaddChannel.addChannellink.setText("");
+
                 binding.filter3txt.setTextColor(Color.parseColor("#FFB300"));
                 binding.filter3img.setColorFilter(Color.parseColor("#FFB300"));
+                binding.filter3Info.setColorFilter(Color.parseColor("#FFB300"));
                 binding.filter3.getBackground().setTint(Color.parseColor("#11FFB300"));
 
                 binding.filter4txt.setTextColor(Color.parseColor("#D81B60"));
                 binding.filter4img.setColorFilter(Color.parseColor("#D81B60"));
+                binding.filter4Info.setColorFilter(Color.parseColor("#D81B60"));
                 binding.filter4.getBackground().setTint(Color.parseColor("#11D81B60"));
 
                 binding.filter2txt.setTextColor(Color.parseColor("#039BE5"));
                 binding.filter2img.setColorFilter(Color.parseColor("#039BE5"));
+                binding.filter2Info.setColorFilter(Color.parseColor("#039BE5"));
                 binding.filter2.getBackground().setTint(Color.parseColor("#11039BE5"));
 
                 binding.filter1txt.setTextColor(Color.parseColor("#FFFFFF"));
                 binding.filter1img.setColorFilter(Color.parseColor("#FFFFFF"));
+                binding.filter1Info.setColorFilter(Color.parseColor("#FFFFFF"));
                 binding.filter1.getBackground().setTint(Color.parseColor("#43A047"));
 
                 //TIMEBASED
@@ -2381,13 +4044,14 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                 editorLinkSave.putString("saved", "0");
                 editorLinkSave.apply();
                 binding.textInputName.setHint("Channel Name");
-                binding.textInputPrize.setHint("Enter Prize Worth (Min ₹25)");
+                binding.textInputTitle.setHint("Enter Prize Worth");
 
                 binding.congratsLayout.setVisibility(View.GONE);
                 Animation slideUp = AnimationUtils.loadAnimation(getActivity(), R.anim.slide_in_top_to_bottom);
                 hideKeyboard();
 
-                binding.textInputTitle.setVisibility(View.GONE);
+                binding.textInputTitle.setVisibility(View.VISIBLE);
+                binding.textInputPrize.setVisibility(View.GONE);
 
                 radioString = "0";
 
@@ -2396,9 +4060,9 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                 //STOP
                 binding.hasttagLayout.setVisibility(View.GONE);
 
-                binding.textInputPrize.setPrefixText("₹");
-                binding.textInputTitle.setPrefixText("");
-                binding.editTitle.setInputType(InputType.TYPE_CLASS_TEXT);
+                binding.textInputPrize.setPrefixText("");
+                binding.textInputTitle.setPrefixText("₹");
+                binding.editTitle.setInputType(InputType.TYPE_CLASS_NUMBER);
 
                 //RESET
                 binding.channelType.setSelection(0);
@@ -2713,13 +4377,22 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             public void onClick(View v) {
 
                 if (callback != null) {
-                    callback.onAssuredClicked(1);   // Send value 1 to Activity
+                    callback.onAssuredClicked(0);   // Send value 1 to Activity
                 }
 
             }
         });
 
-        binding.directInfo.setOnClickListener(new View.OnClickListener() {
+        binding.filter1Info.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (callback != null) {
+                    callback.onAssuredClicked(1);   // Send value 1 to Activity
+                }
+            }
+        });
+
+        binding.filter2Info.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (callback != null) {
@@ -2728,7 +4401,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             }
         });
 
-        binding.twoxInfo.setOnClickListener(new View.OnClickListener() {
+        binding.filter3Info.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (callback != null) {
@@ -2736,6 +4409,28 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                 }
             }
         });
+
+        binding.filter4Info.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (callback != null) {
+                    callback.onAssuredClicked(4);   // Send value 1 to Activity
+                }
+            }
+        });
+
+        binding.filter5Info.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (callback != null) {
+                    callback.onAssuredClicked(5);   // Send value 1 to Activity
+                }
+            }
+        });
+
+
+
+
 
 
         //2X FOLLOWERS
@@ -2833,11 +4528,11 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 //                                binding.alertaddChannel.addChannellink.setText("");
 //                            }else{
 
-                                start2XPreview(CHANNEL_TYPE);
-                                binding.alertaddChannel.addChannelLink.setVisibility(View.GONE);
+                            start2XPreview(CHANNEL_TYPE);
+                            binding.alertaddChannel.addChannelLink.setVisibility(View.GONE);
 
 
-                           // }
+                            // }
 
                         }
                     }
@@ -2918,7 +4613,11 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             binding.qrFirsttime.setVisibility(View.VISIBLE);
             binding.showUploadImg.setVisibility(View.VISIBLE);
             binding.showUploadTxt.setVisibility(View.VISIBLE);
-            binding.textInputLocation.setVisibility(View.VISIBLE);
+            binding.textInputLocation.setVisibility(View.GONE);
+
+            //LOCATION
+            binding.showLocationLay.setVisibility(View.VISIBLE);
+            binding.showLocTxt.setVisibility(View.VISIBLE);
 
             binding.qrPrizevalueSpcl.setText("₹"+prizeSplValue);
             binding.qrUserlimitSpcl.setText("₹"+userSplLimit);
@@ -2935,6 +4634,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
                 verfiedSpecial = "1";
                 isFisrtTimeGet = "1";
+                backendisFisrtTimeGet ="1";
 
                 binding.checkboxSpecial.setChecked(true);
                 binding.checkboxRegular.setChecked(false);
@@ -2943,6 +4643,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
                 verfiedSpecial = "0";
                 isFisrtTimeGet = "0";
+                backendisFisrtTimeGet ="0";
 
                 binding.checkboxSpecial.setChecked(false);
                 binding.checkboxRegular.setChecked(true);
@@ -2954,7 +4655,11 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             binding.qrFirsttime.setVisibility(View.GONE);
             binding.showUploadImg.setVisibility(View.VISIBLE);
             binding.showUploadTxt.setVisibility(View.VISIBLE);
-            binding.textInputLocation.setVisibility(View.VISIBLE);
+            binding.textInputLocation.setVisibility(View.GONE);
+
+            //LOCATION
+            binding.showLocationLay.setVisibility(View.VISIBLE);
+            binding.showLocTxt.setVisibility(View.VISIBLE);
 
             binding.textInputChannelLink.setHint("Shop UPI QR code");
 
@@ -2979,7 +4684,8 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             if (isChecked) {
                 binding.checkboxSpecial.setChecked(false);
                 verfiedSpecial = "0";
-                isFisrtTimeGet = "0";
+               // isFisrtTimeGet = "0";
+                backendisFisrtTimeGet ="0";
             } else {
 
             }
@@ -2993,6 +4699,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                     binding.checkboxSpecial.setChecked(true);
                     verfiedSpecial = "1";
                     isFisrtTimeGet = "1";
+                    backendisFisrtTimeGet ="1";
 
                 }else{
                     if(isFisrtTimeGet.equals("0")){
@@ -3017,6 +4724,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                         binding.checkboxRegular.setChecked(false);
                         verfiedSpecial = "1";
                         isFisrtTimeGet = "1";
+                        backendisFisrtTimeGet ="1";
                     }
                 }
 
@@ -3029,6 +4737,49 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
         return root;
     }
+
+    private void openGallery() {
+        Intent intent = new Intent(Intent.ACTION_PICK);
+        intent.setType("image/*");
+        galleryLauncher.launch(intent);
+    }
+
+
+    private ActivityResultLauncher<Intent> galleryLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+                        if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                            Uri imageUri = result.getData().getData();
+
+                            try {
+                                Bitmap bitmap = MediaStore.Images.Media.getBitmap(
+                                        getActivity().getContentResolver(), imageUri
+                                );
+                                imageFileName= UUID.randomUUID().toString();
+                                imageBase64 = convertToBase64(bitmap);
+                                Log.d("BASE64_IMAGE", imageBase64);
+                                binding.uploadImage.setText(imageFileName);
+                                binding.progressimg.setVisibility(View.GONE);
+                                binding.btnImgupload.setVisibility(View.VISIBLE);
+
+                            } catch (IOException e) {
+                                e.printStackTrace();
+                            }
+                        }else{
+                            binding.btnImgupload.setVisibility(View.VISIBLE);
+                            binding.progressimg.setVisibility(View.GONE);
+                        }
+                    }
+            );
+
+    private String convertToBase64(Bitmap bitmap) {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 70, baos);
+        byte[] bytes = baos.toByteArray();
+        return Base64.encodeToString(bytes, Base64.NO_WRAP);
+    }
+
 
     private void callMyProfile(String saveduserID) {
 
@@ -3043,6 +4794,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                     isFisrtTimeGet="1";
                     verfiedSpecial = "1";
                     ticketVerifyCheck = "1";
+                    backendisFisrtTimeGet ="1";
 
                     binding.checkboxSpecial.setChecked(true);
                     binding.checkboxRegular.setChecked(false);
@@ -3113,7 +4865,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                                 getActivity(),
                                 rectangularBitmap,
                                 R.drawable.trezzwater,// center watermark logo
-                                "\uD83D\uDCCD "+binding.editLocation.getText().toString()
+                                "\uD83D\uDCCC "+binding.editLocation.getText().toString()
                         );
 
 
@@ -3336,7 +5088,14 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
                     if(radioString.equals("3")){
 
-                        binding.qrFirsttime.setVisibility(View.VISIBLE);
+                      //  String location = binding.addLocation.getText().toString();
+
+                        if(binding.addLocation.getText().toString() != null && !binding.addLocation.getText().toString().isEmpty()){
+
+                            binding.qrFirsttime.setVisibility(View.VISIBLE);
+                        }
+
+                    //    binding.qrFirsttime.setVisibility(View.VISIBLE);
                         binding.specialCreator.setVisibility(View.VISIBLE);
                         binding.checkboxRegular.setVisibility(View.VISIBLE);
 
@@ -3351,29 +5110,14 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                         binding.qrUserlimit2.setText("Max. "+userLimit+" participants allowed");
 
 
-                        if(isFirstTime == 1){
 
-                            verfiedSpecial = "1";
-                            isFisrtTimeGet = "1";
+                      //  isFirstTime = locationisFirstTime;
 
-                            binding.checkboxSpecial.setChecked(true);
-                            binding.checkboxRegular.setChecked(false);
-
-
-
-                        }else{
-
-                            verfiedSpecial = "0";
-                            isFisrtTimeGet = "0";
-
-                            binding.checkboxSpecial.setChecked(false);
-                            binding.checkboxRegular.setChecked(true);
-
-                        }
+                        locationisFirstTime = isFirstTime;
 
                     }else{
 
-                        binding.qrFirsttime.setVisibility(View.VISIBLE);
+                        binding.qrFirsttime.setVisibility(View.GONE);
                         binding.specialCreator.setVisibility(View.GONE);
                         binding.checkboxRegular.setVisibility(View.GONE);
 
@@ -3389,11 +5133,12 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
 
 
-                            verfiedSpecial = "0";
-                            isFisrtTimeGet = "0";
+                        verfiedSpecial = "0";
+                        isFisrtTimeGet = "0";
+                        backendisFisrtTimeGet ="0";
 
-                            binding.checkboxSpecial.setChecked(false);
-                            binding.checkboxRegular.setChecked(true);
+                        binding.checkboxSpecial.setChecked(false);
+                        binding.checkboxRegular.setChecked(true);
 
 
 
@@ -3619,6 +5364,13 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
     }
 
 
+    private void callShopSpecialFun() {
+
+
+
+
+    }
+
     private void callShopBasedFun(String qrUPIId) {
 
         binding.channelTypeRel.setVisibility(View.GONE);
@@ -3667,7 +5419,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
         //RESET
         binding.channelType.setSelection(0);
         binding.editName.setText("");
-        binding.editDate.setText("13:04:2026");
+        binding.editDate.setText("13:04:2027");
         binding.editTime.setText("22:00");
         binding.editPrize.setText("");
         binding.editTitle.setText("");
@@ -3703,7 +5455,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
         binding.textInputChannelLink.setHint("Add Channel Link");
         binding.textInputName.setHint("Channel Name");
 
-        binding.textInputPrize.setHint("Enter Prize Worth (Min ₹25)");
+        binding.textInputPrize.setHint("Enter Prize Worth");
 
         binding.congratsLayout.setVisibility(View.GONE);
         Animation slideUp = AnimationUtils.loadAnimation(getActivity(), R.anim.slide_in_top_to_bottom);
@@ -3752,7 +5504,15 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
         if(channelType.equals("Youtube")){
 
             binding.textInputName.setHint("Youtube Channel Name");
+            if(radioString.equals("2")){
+                binding.textInputPrize.setHint("Subscribers Required("+followerGetCount+")");
 
+            }else{
+
+
+                binding.textInputPrize.setHint("Subscribers Required");
+
+            }
             binding.shareTitle.setText("Share on YouTube");
             binding.shareLayout1.setVisibility(View.GONE);
             binding.shareContent.setText("Please share this giveaway reel on YouTube before submitting your giveaway.");
@@ -3763,6 +5523,15 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
         }else if(channelType.equals("Instagram")){
 
             binding.textInputName.setHint("Instagram Channel Name");
+            if(radioString.equals("2")){
+                binding.textInputPrize.setHint("Followers Required("+followerGetCount+")");
+
+            }else{
+
+                binding.textInputPrize.setHint("Followers Required");
+
+            }
+
             binding.hasttagLayout2.setVisibility(View.VISIBLE);
 
             binding.shareTitle.setText("Share on Instagram");
@@ -4431,158 +6200,116 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
     private void showLanguageDialog() {
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
-        builder.setTitle("Choose Languages");
-
-//        builder.setMultiChoiceItems(userLanguage, selectedLanguages, (dialog, which, isChecked) -> {
-//            if (isChecked) {
-//                if (!langList.contains(which)) {
-//                    langList.add(which);
-//                }
-//            } else {
-//                langList.remove(Integer.valueOf(which));
-//            }
-//        });
-
-//        builder.setMultiChoiceItems(userLanguage, selectedLanguages, null);
-//
-//        AlertDialog dialog = builder.create();
-//        dialog.show();
-//
-//        ListView listView = dialog.getListView();
-//
-//        listView.setOnItemClickListener((parent, view, position, id) -> {
-//
-//            if (position != 0) {
-//                listView.setItemChecked(position, selectedLanguages[position]);
-//                return;
-//            }
-//
-//            boolean newState = !selectedLanguages[0];
-//
-//            for (int i = 0; i < selectedLanguages.length; i++) {
-//                selectedLanguages[i] = newState;
-//                listView.setItemChecked(i, newState);
-//            }
-//
-//            langList.clear();
-//            if (newState) {
-//                for (int i = 0; i < userLanguage.length; i++) {
-//                    langList.add(i);
-//                }
-//            }
-//        });
-
-//        builder.setMultiChoiceItems(userLanguage, selectedLanguages,
-//                (dialog, which, isChecked) -> {
-//
-//                    // If "All" is clicked
-//                    if (which == 0) {
-//                        for (int i = 0; i < selectedLanguages.length; i++) {
-//                            selectedLanguages[i] = isChecked;
-//                            ((AlertDialog) dialog).getListView().setItemChecked(i, isChecked);
-//                        }
-//
-//                        langList.clear();
-//                        if (isChecked) {
-//                            for (int i = 0; i < userLanguage.length; i++) {
-//                                langList.add(i);
-//                            }
-//                        }
-//                    }
-//                    // If any other language clicked
-//                    else {
-//                        if (isChecked) {
-//                            langList.add(which);
-//                        } else {
-//                            langList.remove(Integer.valueOf(which));
-//                        }
-//
-//                        // If any item unchecked → uncheck "All"
-//                        if (!isChecked) {
-//                            selectedLanguages[0] = false;
-//                            ((AlertDialog) dialog).getListView().setItemChecked(0, false);
-//                            langList.remove(Integer.valueOf(0));
-//                        }
-//                    }
-//                });
 
 
-//        builder.setPositiveButton("OK", (dialog, which) -> {
-//            StringBuilder sb = new StringBuilder();
-//            StringBuilder sb2 = new StringBuilder();
-//
-//            for (int pos : langList) {
-//                Log.d("SelectedPos", "User selected index: " + pos);
-//
-//                languageValue = pos;
-//
-//            }
-//
-//            for (int i = 0; i < langList.size(); i++) {
-//                int pos = langList.get(i);
-//                sb2.append(pos);
-//                sb.append(userLanguage[langList.get(i)]);
-//                if (i != langList.size() - 1) sb.append(", ");
-//                if (i != langList.size() - 1)
-//                    sb2.append(",");
-//            }
-//
-//            finalText2 = sb.length() == 0 ? "Choose language" : sb2.toString();
-//            // If nothing selected → show hint again
-//            String finalText = sb.length() == 0 ? "Choose language" : sb.toString();
-//            finalText = finalText.replaceFirst("^All,\\s*", "");
-//            if (finalText.equals("Choose language")) {
-//                languageValue = 50;
-//            }
-//            ArrayAdapter<String> adapter = new ArrayAdapter<>(
-//                    getActivity(),
-//                    android.R.layout.simple_spinner_item,
-//                    new String[]{finalText}
-//            );
-//            binding.languagespinner.setAdapter(adapter);
-//        });
-//
-//        builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());
-//
-//        builder.create().show();
+        if(chooseLanguage.equals("1")){
 
-        builder.setMultiChoiceItems(userLanguage, selectedLanguages, null);
 
-        builder.setPositiveButton("OK", (dialogInterface, which) -> {
+            AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+            builder.setTitle("Choose Merchant Categories\n");
 
-            StringBuilder sb = new StringBuilder();
-            StringBuilder sb2 = new StringBuilder();
-
-            for (int pos : langList) {
-                Log.d("SelectedPos", "User selected index: " + pos);
-
-                languageValue = pos;
-
-            }
-
-            for (int i = 0; i < langList.size(); i++) {
-                int pos = langList.get(i);
-                sb2.append(pos);
-                sb.append(userLanguage[langList.get(i)]);
-                if (i != langList.size() - 1) sb.append(", ");
-                if (i != langList.size() - 1)
-                    sb2.append(",");
-            }
-
-            finalText2 = sb.length() == 0 ? "Choose language" : sb2.toString();
-            // If nothing selected → show hint again
-            String finalText = sb.length() == 0 ? "Choose language" : sb.toString();
-            finalText = finalText.replaceFirst("^All,\\s*", "");
-            if (finalText.equals("Choose language")) {
-                languageValue = 50;
-            }
+            ListView listView = new ListView(requireContext());
             ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                    getActivity(),
-                    android.R.layout.simple_spinner_item,
-                    new String[]{finalText}
+                    requireContext(),
+                    android.R.layout.simple_list_item_single_choice,
+                    userLanguage2
             );
-            binding.languagespinner.setAdapter(adapter);
+
+            listView.setAdapter(adapter);
+            listView.setChoiceMode(ListView.CHOICE_MODE_SINGLE);
+            listView.setItemChecked(languageValue, true);
+
+            listView.setOnItemClickListener((parent, view, position, id) -> {
+                languageValue = position;
+            });
+
+// Wrap ListView in a container with a top divider
+            LinearLayout container = new LinearLayout(requireContext());
+            container.setOrientation(LinearLayout.VERTICAL);
+
+// Divider View
+            View divider = new View(requireContext());
+            LinearLayout.LayoutParams dividerParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    1  // height in pixels (1px line)
+            );
+            divider.setLayoutParams(dividerParams);
+            divider.setBackgroundColor(Color.parseColor("#FFCCCCCC")); // light grey
+
+            container.addView(divider);
+            container.addView(listView);
+
+            builder.setView(container);
+
+            builder.setPositiveButton("OK", (dialogInterface, which) -> {
+
+                String finalText;
+
+                if (languageValue >= 0) {
+                    finalText = userLanguage2[languageValue];
+                    finalText2 = String.valueOf(languageValue);
+                } else {
+                    finalText = "Choose Merchant Categories";
+                    finalText2 = "Choose Merchant Categories";
+                    languageValue = 50;
+                }
+
+                ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(
+                        getActivity(),
+                        android.R.layout.simple_spinner_item,
+                        new String[]{finalText}
+                );
+                binding.languagespinner.setAdapter(spinnerAdapter);
+            });
+
+            builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());
+
+            AlertDialog dialog = builder.create();
+            dialog.show();
+
+// 🔥 HANDLE CLICKS PROPERLY HERE
+
+
+        }else{
+            AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+            builder.setTitle("Choose Languages");
+
+            builder.setMultiChoiceItems(userLanguage, selectedLanguages, null);
+
+            builder.setPositiveButton("OK", (dialogInterface, which) -> {
+
+                StringBuilder sb = new StringBuilder();
+                StringBuilder sb2 = new StringBuilder();
+
+                for (int pos : langList) {
+                    Log.d("SelectedPos", "User selected index: " + pos);
+
+                    languageValue = pos;
+
+                }
+
+                for (int i = 0; i < langList.size(); i++) {
+                    int pos = langList.get(i);
+                    sb2.append(pos);
+                    sb.append(userLanguage[langList.get(i)]);
+                    if (i != langList.size() - 1) sb.append(", ");
+                    if (i != langList.size() - 1)
+                        sb2.append(",");
+                }
+
+                finalText2 = sb.length() == 0 ? "Choose language" : sb2.toString();
+                // If nothing selected → show hint again
+                String finalText = sb.length() == 0 ? "Choose language" : sb.toString();
+                finalText = finalText.replaceFirst("^All,\\s*", "");
+                if (finalText.equals("Choose language")) {
+                    languageValue = 50;
+                }
+                ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                        getActivity(),
+                        android.R.layout.simple_spinner_item,
+                        new String[]{finalText}
+                );
+                binding.languagespinner.setAdapter(adapter);
 //            StringBuilder sb = new StringBuilder();
 //            StringBuilder sb2 = new StringBuilder();
 //
@@ -4611,39 +6338,56 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 //                    new String[]{finalText}
 //            );
 //            binding.languagespinner.setAdapter(adapter);
-        });
+            });
 
-        builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());
+            builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());
 
-        AlertDialog dialog = builder.create();
-        dialog.show();
+            AlertDialog dialog = builder.create();
+            dialog.show();
 
 // 🔥 HANDLE CLICKS PROPERLY HERE
-        ListView listView = dialog.getListView();
+            ListView listView = dialog.getListView();
 
-        listView.setOnItemClickListener((parent, view, position, id) -> {
+            listView.setOnItemClickListener((parent, view, position, id) -> {
 
-            // ❌ Block clicks except "All"
-            if (position != 0) {
-                listView.setItemChecked(position, selectedLanguages[position]);
-                return;
-            }
+                if (position == 0) {
+                    // ✅ "All" clicked
+                    boolean newState = !selectedLanguages[0];
 
-            // ✅ Toggle all
-            boolean newState = !selectedLanguages[0];
+                    for (int i = 0; i < selectedLanguages.length; i++) {
+                        selectedLanguages[i] = newState;
+                        listView.setItemChecked(i, newState);
+                    }
 
-            for (int i = 0; i < selectedLanguages.length; i++) {
-                selectedLanguages[i] = newState;
-                listView.setItemChecked(i, newState);
-            }
+                    langList.clear();
+                    if (newState) {
+                        for (int i = 0; i < userLanguage.length; i++) {
+                            langList.add(i);
+                        }
+                    }
 
-            langList.clear();
-            if (newState) {
-                for (int i = 0; i < userLanguage.length; i++) {
-                    langList.add(i);
+                } else {
+                    // ✅ Individual item clicked
+                    boolean newState = !selectedLanguages[position];
+                    selectedLanguages[position] = newState;
+                    listView.setItemChecked(position, newState);
+
+                    if (newState) {
+                        langList.add(position);
+                    } else {
+                        langList.remove(Integer.valueOf(position));
+                    }
+
+                    // ❗ Uncheck "All"
+                    selectedLanguages[0] = false;
+                    listView.setItemChecked(0, false);
+                    langList.remove(Integer.valueOf(0));
                 }
-            }
-        });
+            });
+
+
+        }
+
 
     }
 
@@ -4714,6 +6458,8 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
                     if (isNull || sourceContent == null || sourceContent.getFinalUrl() == null) {
                         showErrorMessage("Invalid Channel Link");
+                        binding.alertLink.alertVerifyLink.setVisibility(View.GONE);
+
                         binding.editChannellink.setText("");
                         binding.alertLink.alertVerifyLink.setVisibility(View.VISIBLE);
                         return;
@@ -5025,9 +6771,10 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
                             followerGetCount = String.valueOf(finalFollowers);
                             //Toast.makeText(getActivity(), followerGetCount, Toast.LENGTH_SHORT).show();
+
                             binding.textInputPrize.setHint("Followers Required ("+followerGetCount+")");
 
-                            binding.textInputTitle.setHint("Enter Prize Value  (Min ₹25)");
+                            binding.textInputTitle.setHint("Enter Prize Value");
 
                             binding.editChannellink.setText(url);
                             binding.editChannellink.setFocusable(false);
@@ -5114,15 +6861,22 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
                             String follower =  stats.getString("subscriberCount");
                             int followerCount;
-                          if(follower.equals("0")){
-                              followerCount  = 1;
-                          }else{
-                              followerCount  = Integer.parseInt(follower) * 2;
+                            if(follower.equals("0")){
+                                followerCount  = 1;
+                            }else{
+                                followerCount  = Integer.parseInt(follower) * 2;
 
-                          }
+                            }
                             followerGetCount = String.valueOf(followerCount);
 
-                            binding.textInputPrize.setHint("Subscriber Required ("+followerGetCount+")");
+                            if(radioString.equals("4")){
+
+                            }else{
+                                binding.textInputPrize.setHint("Subscriber Required ("+followerGetCount+")");
+
+                            }
+
+                            // binding.textInputPrize.setHint("Subscriber Required ("+followerGetCount+")");
 
                             binding.textInputTitle.setHint("Enter Prize Value");
 
@@ -5192,16 +6946,32 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
     @Override
     public void onResume() {
         super.onResume();
+
+      //   CallLanguage();
+
         binding.progressLink.setVisibility(View.GONE);
         binding.btnPostverify.setVisibility(View.VISIBLE);
     }
 
+    private void CallLanguage() {
 
-    @Override
-    public void onPause() {
-        mCodeScanner.releaseResources();
-        super.onPause();
+        if(chooseLanguage.equals("1")){
+            binding.languagespinner.setAdapter(
+                    new ArrayAdapter<>(getActivity(),
+                            android.R.layout.simple_spinner_item,
+                            new String[]{"\uD83D\uDECD\uFE0F Choose Merchant Categories"})
+            );
+        }else{
+            binding.languagespinner.setAdapter(
+                    new ArrayAdapter<>(getActivity(),
+                            android.R.layout.simple_spinner_item,
+                            new String[]{"Choose audience language"})
+            );
+        }
     }
+
+
+
 
     private byte[] getBytesImg(InputStream inputStream) throws IOException {
         ByteArrayOutputStream byteBuffer = new ByteArrayOutputStream();
@@ -5214,6 +6984,549 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
         }
 
         return byteBuffer.toByteArray();
+    }
+
+
+
+    //LOCATION
+    @Override
+    public void onPause() {
+        super.onPause();
+        stopListening();
+        mCodeScanner.releaseResources();
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        stopListening();
+    }
+
+    // =========================================================================
+    // SharedPreferences — Save & Load
+    // =========================================================================
+
+    /** Save a valid location fix to SharedPreferences. */
+    private void saveLocationToPrefs(Location location) {
+        String provider = location.getProvider() != null ? location.getProvider() : "unknown";
+        prefs.edit()
+                .putLong(KEY_LATITUDE,   Double.doubleToRawLongBits(location.getLatitude()))
+                .putLong(KEY_LONGITUDE,  Double.doubleToRawLongBits(location.getLongitude()))
+                .putFloat(KEY_ACCURACY,  location.getAccuracy())
+                .putString(KEY_PROVIDER, provider)
+                .putLong(KEY_TIMESTAMP,  System.currentTimeMillis())
+                .apply();
+        Log.d(TAG, "Location saved to prefs: " + location.getLatitude() + ", " + location.getLongitude());
+    }
+
+    /** Returns true if a previously saved location exists in SharedPreferences. */
+    private boolean hasCachedLocation() {
+        return prefs.contains(KEY_LATITUDE) && prefs.contains(KEY_LONGITUDE);
+    }
+
+    /**
+     * Reads the last saved location from SharedPreferences and displays it.
+     * @param statusPrefix  Message shown above the coordinates (e.g. "Last saved location:")
+     */
+    private void showCachedLocationIfAvailable(String statusPrefix) {
+        if (!hasCachedLocation()) return;
+
+        double lat      = Double.longBitsToDouble(prefs.getLong(KEY_LATITUDE, 0));
+        double lon      = Double.longBitsToDouble(prefs.getLong(KEY_LONGITUDE, 0));
+        float  accuracy = prefs.getFloat(KEY_ACCURACY, 0f);
+        String provider = prefs.getString(KEY_PROVIDER, "unknown").toUpperCase();
+        long   savedMs  = prefs.getLong(KEY_TIMESTAMP, 0);
+
+        String timeStr  = new SimpleDateFormat("dd MMM yyyy, HH:mm:ss", Locale.getDefault())
+                .format(new Date(savedMs));
+
+        setStatus(statusPrefix);
+
+
+        if(radioString.equals("3")){
+           if(binding.editChannellink.getText().toString() != null && !binding.editChannellink.getText().toString().isEmpty()){
+
+               binding.qrFirsttime.setVisibility(View.VISIBLE);
+           }
+        }
+
+        binding.addLocation.setText("Location Enabled");
+        binding.addLocation.setTextColor(Color.parseColor("#1E88E5"));
+        binding.progressloc.setVisibility(View.GONE);
+        binding.locCheck.setVisibility(View.VISIBLE);
+        binding.btnAddloc.setVisibility(View.GONE);
+        latitudeTextView= String.valueOf(lat);
+        longitTextView= String.valueOf(lon);
+
+
+//        latitudeTextView = String.valueOf(lat);
+//        longitTextView   = String.valueOf(lon);
+
+
+
+//        tvCoordinates.setText(
+//                "Latitude:   " + String.format("%.6f°", lat)
+//                        + "\nLongitude:  " + String.format("%.6f°", lon)
+//                        + "\nAccuracy:   " + (accuracy > 0 ? String.format("±%.1f m", accuracy) : "n/a")
+//                        + "\nProvider:   " + provider
+//                        + "\nSaved at:   " + timeStr
+//        );
+    }
+
+    // =========================================================================
+    // STEP 1 — Permissions
+    // =========================================================================
+    private void checkPermissions() {
+        boolean hasFine   = hasPermission(Manifest.permission.ACCESS_FINE_LOCATION);
+        boolean hasCoarse = hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION);
+
+        if (hasFine || hasCoarse) {
+            preciseGranted = hasFine;
+            checkGpsEnabled();
+        } else {
+            if (shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) {
+                showPermissionRationaleDialog();
+            } else {
+                permissionLauncher.launch(new String[]{
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                });
+            }
+        }
+    }
+
+    private void handlePermissionResult(@NonNull Map<String, Boolean> result) {
+        boolean hasFine   = Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION));
+        boolean hasCoarse = Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_COARSE_LOCATION));
+
+        if (hasFine || hasCoarse) {
+            preciseGranted = hasFine;
+            checkGpsEnabled();
+        } else {
+            //btnGetLocation.setEnabled(true);
+            if (!shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) {
+                showPermanentlyDeniedDialog();
+            } else {
+                setStatus("Permission denied.");
+            }
+        }
+    }
+
+    // =========================================================================
+    // STEP 2 — GPS settings check
+    // =========================================================================
+    private void checkGpsEnabled() {
+        setStatus("Checking GPS Please Wait…");
+
+        LocationRequest req = new LocationRequest.Builder(
+                Priority.PRIORITY_HIGH_ACCURACY, 1000L).build();
+
+        settingsClient.checkLocationSettings(
+                        new LocationSettingsRequest.Builder()
+                                .addLocationRequest(req)
+                                .setAlwaysShow(true)
+                                .build()
+                )
+                .addOnSuccessListener(getActivity(), r -> {
+                    setStatus("📡 Acquiring location please wait…");
+                    startListening();
+                })
+                .addOnFailureListener(getActivity(), e -> {
+                    if (e instanceof ResolvableApiException) {
+                        try {
+                            gpsResolutionLauncher.launch(
+                                    new IntentSenderRequest.Builder(
+                                            ((ResolvableApiException) e).getResolution()).build());
+                        } catch (Exception ex) {
+                            // btnGetLocation.setEnabled(true);
+                            setStatus("Cannot show GPS dialog.");
+                        }
+                    } else {
+                        // btnGetLocation.setEnabled(true);
+                        showGpsManualDialog();
+                    }
+                });
+    }
+
+    // =========================================================================
+    // STEP 3 — Start listening on GPS + Network simultaneously
+    // =========================================================================
+    @SuppressLint("MissingPermission")
+    private void startListening() {
+        if (isListening) return;
+        isListening = true;
+
+        setStatus("📡 Acquiring location please wait…");
+        // binding.giveawaycategory.setEnabled(false);
+
+        boolean gpsEnabled     = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
+        boolean networkEnabled = locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
+
+        // --- Try last known first (instant) ---
+        Location bestLast = null;
+
+        if (gpsEnabled) {
+            Location last = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+            if (last != null && isFresh(last)) bestLast = last;
+        }
+        if (networkEnabled) {
+            Location last = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+            if (last != null && isFresh(last)) {
+                if (bestLast == null || last.getAccuracy() < bestLast.getAccuracy())
+                    bestLast = last;
+            }
+        }
+
+        // Also try fused last location
+        fusedLocationClient.getLastLocation().addOnSuccessListener(getActivity(), fusedLast -> {
+            if (fusedLast != null && isFresh(fusedLast)) {
+                handleLocationReceived(fusedLast);
+            }
+        });
+
+        if (bestLast != null) {
+            handleLocationReceived(bestLast);
+            return;
+        }
+
+        // --- Live listeners ---
+        if (gpsEnabled) {
+            locationManager.requestLocationUpdates(
+                    LocationManager.GPS_PROVIDER, MIN_TIME_MS, MIN_DIST_M,
+                    gpsListener, Looper.getMainLooper());
+        }
+        if (networkEnabled) {
+            locationManager.requestLocationUpdates(
+                    LocationManager.NETWORK_PROVIDER, MIN_TIME_MS, MIN_DIST_M,
+                    networkListener, Looper.getMainLooper());
+        }
+
+        if (!gpsEnabled && !networkEnabled) {
+            isListening = false;
+            //  btnGetLocation.setEnabled(true);
+            setStatus("No location providers available.");
+            checkPermissionAndProceed();
+
+            return;
+        }
+
+        // ---- Timeout ----
+        // On timeout: stop listening, show cached location if available,
+        // otherwise show the generic timeout message.
+        timeoutRunnable = () -> {
+            stopListening();
+            // btnGetLocation.setEnabled(true);
+
+            if (hasCachedLocation()) {
+                // Show the last stored lat/long from SharedPreferences
+                showCachedLocationIfAvailable(
+                        "⏱ GPS fix timed out. Showing last saved location:");
+            } else {
+                // No cached data at all
+                setStatus2("⏱ Location failed try again later...");
+                // tvCoordinates.setText("");
+
+                //  binding.locationPermissionTxt.setText("");
+            }
+        };
+        timeoutHandler.postDelayed(timeoutRunnable, TIMEOUT_MS);
+    }
+
+    private void stopListening() {
+        if (isListening) {
+            locationManager.removeUpdates(gpsListener);
+            locationManager.removeUpdates(networkListener);
+            isListening = false;
+        }
+        if (timeoutRunnable != null) {
+            timeoutHandler.removeCallbacks(timeoutRunnable);
+            timeoutRunnable = null;
+        }
+    }
+
+    // =========================================================================
+    // Handle received location
+    // =========================================================================
+    private void handleLocationReceived(Location location) {
+        stopListening();
+        // btnGetLocation.setEnabled(true);
+
+        // Save to SharedPreferences every time we get a real fix
+        saveLocationToPrefs(location);
+
+        displayLocation(location, "Location found");
+    }
+
+    private boolean isFresh(Location location) {
+        return (System.currentTimeMillis() - location.getTime()) < 2 * 60 * 1000;
+    }
+
+    // =========================================================================
+    // Display
+    // =========================================================================
+    private void displayLocation(Location location, String statusMsg) {
+        String provider = location.getProvider() != null
+                ? location.getProvider().toUpperCase() : "UNKNOWN";
+        String accuracy = location.getAccuracy() > 0
+                ? String.format("±%.1f m", location.getAccuracy()) : "n/a";
+
+        setStatus(statusMsg);
+//        tvCoordinates.setText(
+//                "Latitude:   " + String.format("%.6f°", location.getLatitude())
+//                        + "\nLongitude:  " + String.format("%.6f°", location.getLongitude())
+//                        + "\nAccuracy:   " + accuracy
+//                        + "\nProvider:   " + provider
+//        );
+
+        boolean hasFine   = hasPermission(Manifest.permission.ACCESS_FINE_LOCATION);
+        boolean hasCoarse = hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION);
+        boolean gpsOn     = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
+
+
+
+        if(String.valueOf(location.getProvider())!=null){
+
+            if(radioString.equals("3")){
+                if(binding.editChannellink.getText().toString() != null && !binding.editChannellink.getText().toString().isEmpty()){
+
+                    binding.qrFirsttime.setVisibility(View.VISIBLE);
+                }
+            }
+
+            binding.addLocation.setText("Location Enabled");
+
+            binding.addLocation.setTextColor(Color.parseColor("#1E88E5"));
+            binding.progressloc.setVisibility(View.GONE);
+            binding.locCheck.setVisibility(View.VISIBLE);
+            binding.btnAddloc.setVisibility(View.GONE);
+            latitudeTextView= String.valueOf(location.getLatitude());
+            longitTextView= String.valueOf(location.getLongitude());
+
+
+            float distanceKm = calculateDistance();
+
+
+            SharedPreferences sharedDistance = getContext().getSharedPreferences("distancekm", Context.MODE_PRIVATE);
+            String distanceKMS  = sharedDistance.getString("distance", "");
+
+            float distanceKm2 = Float.parseFloat(distanceKMS);
+
+
+            if (distanceKm > distanceKm2) {
+
+                verfiedSpecial = "0";
+                isFisrtTimeGet = "0";
+                backendisFisrtTimeGet ="0";
+
+                binding.checkboxSpecial.setChecked(false);
+                binding.checkboxRegular.setChecked(true);
+                binding.specialCreator.setVisibility(View.GONE);
+
+            } else {
+
+                binding.specialCreator.setVisibility(View.VISIBLE);
+
+                if(locationisFirstTime == 1){
+
+                    verfiedSpecial = "1";
+                    isFisrtTimeGet = "1";
+                    backendisFisrtTimeGet ="1";
+
+                    binding.checkboxSpecial.setChecked(true);
+                    binding.checkboxRegular.setChecked(false);
+
+
+                }else{
+
+                    verfiedSpecial = "0";
+                    isFisrtTimeGet = "0";
+                    backendisFisrtTimeGet ="0";
+
+                    binding.checkboxSpecial.setChecked(false);
+                    binding.checkboxRegular.setChecked(true);
+
+                }
+
+            }
+
+
+
+
+
+
+
+
+            // callApiGiveAwayLocation(String.valueOf(location.getLatitude()),String.valueOf(location.getLongitude()),specialGiveawayCategory);
+
+        }else{
+
+            if ((hasFine || hasCoarse) && gpsOn) {
+                // ✅ Permission granted AND GPS is ON — show cached location
+                showCachedLocationIfAvailable("Last saved location:");
+            } else if (!hasFine && !hasCoarse) {
+                // ❌ No location permission
+                // Toast.makeText(getActivity(), "Location permission is not granted.", Toast.LENGTH_SHORT).show();
+            } else {
+                // ❌ Permission granted but GPS is OFF
+                // Toast.makeText(getActivity(), "GPS is turned off. Please enable location.", Toast.LENGTH_SHORT).show();
+            }
+        }
+
+
+    }
+
+    private void setStatus(String msg) {
+        // tvStatus.setText(msg);
+        if("Location found".equals(msg)){
+
+            if(radioString.equals("3")){
+                if(binding.editChannellink.getText().toString() != null && !binding.editChannellink.getText().toString().isEmpty()){
+
+                    binding.qrFirsttime.setVisibility(View.VISIBLE);
+                }
+            }
+
+            binding.addLocation.setText("Location Enabled");
+            binding.addLocation.setTextColor(Color.parseColor("#1E88E5"));
+            binding.progressloc.setVisibility(View.GONE);
+            binding.locCheck.setVisibility(View.VISIBLE);
+            binding.btnAddloc.setVisibility(View.GONE);
+        }else{
+            binding.addLocation.setText(msg);
+            binding.txtAddloc.setText("Try again");
+            binding.addLocation.setTextColor(Color.parseColor("#e84e40"));
+            binding.progressloc.setVisibility(View.GONE);
+            binding.btnAddloc.setVisibility(View.GONE);
+
+        }
+
+    }
+
+    private void setStatus2(String msg) {
+        // tvStatus.setText(msg);
+        binding.addLocation.setText(msg);
+        binding.txtAddloc.setText("Try again");
+        binding.addLocation.setTextColor(Color.parseColor("#e84e40"));
+        binding.progressloc.setVisibility(View.GONE);
+        binding.btnAddloc.setVisibility(View.VISIBLE);
+
+    }
+
+    private boolean hasPermission(String perm) {
+        return ContextCompat.checkSelfPermission(getContext(), perm) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    // =========================================================================
+    // Dialogs
+    // =========================================================================
+    private void showPermissionRationaleDialog() {
+        new AlertDialog.Builder(getContext())
+                .setTitle("Location Permission Required")
+                .setMessage("Grant location access to get Nearby Giveaways.")
+                .setPositiveButton("OK", (d, w) -> permissionLauncher.launch(new String[]{
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                }))
+                .setNegativeButton("Cancel", (d, w) -> {
+                    //tnGetLocation.setEnabled(true);
+                    setStatus("Permission not granted.");
+
+
+                    binding.addLocation.setText("Permission not granted.");
+                    binding.txtAddloc.setText("Try again");
+
+                })
+                .show();
+    }
+
+    private void showGpsManualDialog() {
+        new AlertDialog.Builder(getContext())
+                .setTitle("GPS Is Off")
+                .setMessage("Enable location: Settings → Location → Turn ON")
+                .setPositiveButton("Open Settings", (d, w) ->
+                        startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)))
+                .setNegativeButton("Cancel", (d, w) -> {
+                    // btnGetLocation.setEnabled(true);
+                    setStatus("GPS not enabled.");
+                })
+                .show();
+    }
+
+    private void showPermanentlyDeniedDialog() {
+        new AlertDialog.Builder(getContext())
+                .setTitle("Permission Denied")
+                .setMessage("Enable in: Settings → Apps → [App] → Permissions → Location")
+                .setPositiveButton("Open Settings", (d, w) -> openAppSettings())
+                .setNegativeButton("Cancel", (d, w) -> {
+                    //btnGetLocation.setEnabled(true);
+                    setStatus("Location unavailable.");
+                })
+                .show();
+    }
+
+    private void openAppSettings() {
+        startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", getContext().getPackageName(), null))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
+    public void checkPermissionAndProceed() {
+
+        locationManager     = (LocationManager)getActivity().getSystemService(Context.LOCATION_SERVICE);
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(getActivity());
+        settingsClient      = LocationServices.getSettingsClient(getActivity());
+        prefs               = getActivity().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+
+        checkPermissions();
+
+    }
+
+
+    public boolean isValidLatitude(String input) {
+        String regex = "^[-+]?([1-8]?\\d(\\.\\d+)?|90(\\.0+)?)$";
+        return input.matches(regex);
+    }
+
+    public void clearFields() {
+
+        binding.channelType.setSelection(0);
+        binding.editName.setText("");
+        binding.editDate.setText("");
+        binding.editTime.setText("");
+        binding.editPrize.setText("");
+        binding.editTitle.setText("");
+        binding.editVisitor.setText("");
+        binding.editPrizeWorth.setText("");
+        binding.editLocation.setText("");
+        binding.languagespinner.setSelection(0);
+        binding.editChannellink.setText("");
+        binding.editPostverify.setText("");
+        binding.pdfName.setText("");
+        binding.uploadImage.setText("");
+        pdfFileBase64 = "";
+        binding.qrFirsttime.setVisibility(View.GONE);
+        binding.checkboxSpecial.setChecked(false);
+        binding.checkboxRegular.setChecked(false);
+
+
+    }
+
+
+    public float calculateDistance() {
+        Location loc1 = new Location("");
+        loc1.setLatitude(10.9943);
+        loc1.setLongitude(76.9629);
+
+
+        Location loc2 = new Location("");
+        loc2.setLatitude(Double.parseDouble(latitudeTextView));
+        loc2.setLongitude(Double.parseDouble(longitTextView));
+
+        // Distance in meters
+        float distanceInMeters = loc1.distanceTo(loc2);
+        float km = distanceInMeters / 1000;
+
+        return km; // returns ~8450 meters
     }
 
 }

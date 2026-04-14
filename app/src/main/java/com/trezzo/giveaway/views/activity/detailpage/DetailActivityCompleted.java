@@ -80,7 +80,7 @@ public class DetailActivityCompleted extends AppCompatActivity{
     ApiPartcipantOwn apiPartcipantOwn;
     int currentPage = 0,currentPage2 = 0,limitValue=0 ;
     boolean isLoading = false;
-    String giveawayType,giveawayCode,saveduserID,giveawayId,giveawayName,giveawayPdf,giveawayPassword,giveawayWinner;
+    String conditions,giveawayType,giveawayCode,saveduserID,giveawayId,giveawayName,giveawayPdf,giveawayPassword,giveawayWinner;
 
     AdapterParticipantOwnLive adapterLeaderBoardOwn;
     AdapterParticipantAllComp adapterLeaderBoard;
@@ -117,6 +117,8 @@ public class DetailActivityCompleted extends AppCompatActivity{
     private String isFirstTime,isSelfieImg,isSelfie;
 
     APIProfile apiProfile;
+    String conditionPoint1,conditionPoint2,conditionPoint3,conditionPoint4,conditionPoint5,visitorLimit,visitorJoined;   // "shop" or "shops"
+
 
     private final Runnable switchRunnable = new Runnable() {
         @Override
@@ -248,7 +250,85 @@ public class DetailActivityCompleted extends AppCompatActivity{
 
         isSelfie = intent.getStringExtra("isSelfie");
         isSelfieImg = intent.getStringExtra("isSelfieImg");
+        conditions = intent.getStringExtra("conditions");
+        visitorLimit = intent.getStringExtra("visitor_limit");
+        visitorJoined = intent.getStringExtra("visitor_joined");
 
+
+        if("20".equals(giveawayType)){
+
+            String[] parts = conditions.split("@");
+
+            String getLength = String.valueOf(parts.length);
+
+            if (parts.length ==1) {
+                conditionPoint1 = parts[0];   // "shop" or "shops"
+            }else  if (parts.length ==2) {
+                conditionPoint1 = parts[0];   // "shop" or "shops"
+                conditionPoint2 = parts[1];
+            }else  if (parts.length ==3) {
+                conditionPoint1 = parts[0];   // "shop" or "shops"
+                conditionPoint2 = parts[1];
+                conditionPoint3 = parts[2];
+            }else  if (parts.length ==4) {
+                conditionPoint1 = parts[0];   // "shop" or "shops"
+                conditionPoint2 = parts[1];
+                conditionPoint3 = parts[2];
+                conditionPoint4 = parts[3];
+
+            }else  if (parts.length ==5) {
+                conditionPoint1 = parts[0];   // "shop" or "shops"
+                conditionPoint2 = parts[1];
+                conditionPoint3 = parts[2];
+                conditionPoint4 = parts[3];
+                conditionPoint5 = parts[4];
+            }else{
+
+            }
+
+//        String conditionPoint1 = parts[0];   // "shop" or "shops"
+//        String conditionPoint2 = parts[1];
+//        String conditionPoint3 = parts[2];
+//        String conditionPoint4 = parts[3];
+//        String conditionPoint5 = parts[4];
+
+            binding.alertcondition.conditionTxt1.setText(conditionPoint1);
+
+
+            if(conditionPoint2==null||conditionPoint2.isEmpty()){
+                binding.alertcondition.showCondition2.setVisibility(View.GONE);
+            }else{
+                binding.alertcondition.conditionTxt2.setText(conditionPoint2);
+                binding.alertcondition.showCondition2.setVisibility(View.VISIBLE);
+            }
+
+            if(conditionPoint3==null||conditionPoint3.isEmpty()){
+                binding.alertcondition.showCondition3.setVisibility(View.GONE);
+            }else{
+                binding.alertcondition.conditionTxt3.setText(conditionPoint3);
+                binding.alertcondition.showCondition3.setVisibility(View.VISIBLE);
+
+            }
+
+            if(conditionPoint4==null||conditionPoint4.isEmpty()){
+                binding.alertcondition.showCondition4.setVisibility(View.GONE);
+            }else{
+                binding.alertcondition.conditionTxt4.setText(conditionPoint3);
+                binding.alertcondition.showCondition4.setVisibility(View.VISIBLE);
+
+            }
+
+            if(conditionPoint5==null||conditionPoint5.isEmpty()){
+                binding.alertcondition.showCondition5.setVisibility(View.GONE);
+            }else{
+                binding.alertcondition.conditionTxt5.setText(conditionPoint5);
+                binding.alertcondition.showCondition5.setVisibility(View.VISIBLE);
+
+            }
+
+        }else{
+
+        }
 //        if(statusDone.equals("0")){
 //            binding.enquirystatusTxt.setText("Pending");
 //        }else{
@@ -256,7 +336,7 @@ public class DetailActivityCompleted extends AppCompatActivity{
 //            binding.enquirystatusTxt.setTextColor(Color.parseColor("#2baf2b")); // HEX color
 //        }
 
-        if(giveawayType.equals("15")||giveawayType.equals("16")||giveawayType.equals("18") || giveawayType.equals("17")){
+        if(giveawayType.equals("15")||giveawayType.equals("16")||giveawayType.equals("18") || giveawayType.equals("17")||giveawayType.equals("20")){
 
             if(statusDone.equals("1")){
 
@@ -291,6 +371,13 @@ public class DetailActivityCompleted extends AppCompatActivity{
 
         }
 
+
+        binding.alertcondition.conditionOkay.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                binding.alertcondition.conditionLinear.setVisibility(View.GONE);
+            }
+        });
 
 
         binding.enquirystatusClick.setOnClickListener(new View.OnClickListener() {
@@ -881,7 +968,7 @@ public class DetailActivityCompleted extends AppCompatActivity{
 
 
     }else if(giveawayType.equals("15")){
-
+            binding.layout2.setVisibility(View.VISIBLE);
             binding.matchStatus.setText("Completed");
             binding.matchUpdateLayout.setVisibility(View.VISIBLE);
 
@@ -904,13 +991,28 @@ public class DetailActivityCompleted extends AppCompatActivity{
 
 
             if(channelType.equals("1")){
+
+                if(channelTitle== null || channelTitle.isEmpty()){
+                    binding.giveawayTitle.setText("Subscribe & Win\n₹" +prizeAmount);
+                    binding.giveawayDesc.setText("Join Now & Win Rewards");
+
+                }else{
+                    binding.giveawayTitle.setText("Subscribe & Win\n" +channelTitle);
+                    binding.giveawayDesc.setText("Rewards Worth ₹"+prizeAmount);
+
+
+                }
+
                 binding.btnTxt.setText("View Channel");
                 binding.sponLink.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0000")));
 
                 if(channelVerified.equals("1")) {
 
-                    binding.giveawayTitle.setText("Subscribe & Win\n ₹" + channelTitle);
-                    binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
+
+
+
+//                    binding.giveawayTitle.setText("Subscribe & Win\n ₹" + channelTitle);
+//                    binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
                     binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Assured");
                     int color = ContextCompat.getColor(this, R.color.greencolor);
                     binding.sponSubTitle.setTextColor(color);
@@ -925,9 +1027,9 @@ public class DetailActivityCompleted extends AppCompatActivity{
                 }else  if(channelVerified.equals("1")){
 
 
-                    binding.giveawayTitle.setText("Subscribe & Win\n " + channelTitle);
-
-                    binding.giveawayDesc.setText("Win Rewards Worth ₹"+prizeAmount);
+//                    binding.giveawayTitle.setText("Subscribe & Win\n " + channelTitle);
+//
+//                    binding.giveawayDesc.setText("Win Rewards Worth ₹"+prizeAmount);
 
                     binding.creatorStatus.setText("Un-Verified");
 
@@ -939,7 +1041,7 @@ public class DetailActivityCompleted extends AppCompatActivity{
 
 
                     }else{
-                        binding.sponSubTitle.setText("Creator's ─ Direct Reward");
+                        binding.sponSubTitle.setText("Creator Responsible");
                         int color = ContextCompat.getColor(this, R.color.themeblack);
                         binding.sponSubTitle.setTextColor(color);
                     }
@@ -948,9 +1050,9 @@ public class DetailActivityCompleted extends AppCompatActivity{
 
                 }else {
 
-                    binding.giveawayTitle.setText("Subscribe & Win\n " + channelTitle);
-
-                    binding.giveawayDesc.setText("Join Now & Win Rewards");
+//                    binding.giveawayTitle.setText("Subscribe & Win\n " + channelTitle);
+//
+//                    binding.giveawayDesc.setText("Join Now & Win Rewards");
 
                     binding.creatorStatus.setText("Un-Verified");
 
@@ -961,7 +1063,7 @@ public class DetailActivityCompleted extends AppCompatActivity{
                         binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#006BCD")));
 
                     }else{
-                        binding.sponSubTitle.setText("Creator's ─ Direct Reward");
+                        binding.sponSubTitle.setText("Creator Responsible");
                         int color = ContextCompat.getColor(this, R.color.themeblack);
                         binding.sponSubTitle.setTextColor(color);
                     }
@@ -975,11 +1077,21 @@ public class DetailActivityCompleted extends AppCompatActivity{
                 binding.btnTxt.setText("View Page");
                 binding.sponLink.setBackgroundResource(R.drawable.insta_btn);
 
+                if(channelTitle== null || channelTitle.isEmpty()){
+                    binding.giveawayTitle.setText("Follow & Win\n₹" +prizeAmount);
+                    binding.giveawayDesc.setText("Join Now & Win Rewards");
+
+                }else{
+                    binding.giveawayTitle.setText("Follow & Win\n" +channelTitle);
+                    binding.giveawayDesc.setText("Rewards Worth ₹"+prizeAmount);
+
+
+                }
 
                 if(channelVerified.equals("1")) {
 
-                    binding.giveawayTitle.setText("Follow & Win\n ₹" + channelTitle);
-                    binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
+//                    binding.giveawayTitle.setText("Follow & Win\n ₹" + channelTitle);
+//                    binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
                     binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Assured");
                     int color = ContextCompat.getColor(this, R.color.greencolor);
                     binding.sponSubTitle.setTextColor(color);
@@ -992,9 +1104,9 @@ public class DetailActivityCompleted extends AppCompatActivity{
 
                 }else  if(channelVerified.equals("2")){
 
-                    binding.giveawayTitle.setText("Follow & Win\n " + channelTitle);
-
-                    binding.giveawayDesc.setText("Join Now & Win Rewards");
+//                    binding.giveawayTitle.setText("Follow & Win\n " + channelTitle);
+//
+//                    binding.giveawayDesc.setText("Join Now & Win Rewards");
 
                     binding.creatorStatus.setText("Un-Verified");
 
@@ -1009,7 +1121,7 @@ public class DetailActivityCompleted extends AppCompatActivity{
                         binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#006BCD")));
 
                     }else{
-                        binding.sponSubTitle.setText("Creator's ─ Direct Reward");
+                        binding.sponSubTitle.setText("Creator Responsible");
                         int color = ContextCompat.getColor(this, R.color.themeblack);
                         binding.sponSubTitle.setTextColor(color);
                     }
@@ -1017,9 +1129,9 @@ public class DetailActivityCompleted extends AppCompatActivity{
                     binding.sponTypeInfo.setVisibility(View.VISIBLE);
 
                 }else {
-                    binding.giveawayTitle.setText("Follow & Win\n " + channelTitle);
-
-                    binding.giveawayDesc.setText("Win Rewards Worth ₹"+prizeAmount);
+//                    binding.giveawayTitle.setText("Follow & Win\n " + channelTitle);
+//
+//                    binding.giveawayDesc.setText("Win Rewards Worth ₹"+prizeAmount);
 
                     binding.creatorStatus.setText("Un-Verified");
 
@@ -1030,7 +1142,7 @@ public class DetailActivityCompleted extends AppCompatActivity{
                         binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#006BCD")));
 
                     }else{
-                        binding.sponSubTitle.setText("Creator's ─ Direct Reward");
+                        binding.sponSubTitle.setText("Creator Responsible");
                         int color = ContextCompat.getColor(this, R.color.themeblack);
                         binding.sponSubTitle.setTextColor(color);
                     }
@@ -1054,7 +1166,8 @@ public class DetailActivityCompleted extends AppCompatActivity{
             binding.editOtpView5.setVisibility(View.GONE);
 
 
-        }else if(giveawayType.equals("16")){
+        }else if(giveawayType.equals("16") || giveawayType.equals("17")){
+
 
             binding.matchStatus.setText("Completed");
             binding.matchUpdateLayout.setVisibility(View.VISIBLE);
@@ -1078,13 +1191,26 @@ public class DetailActivityCompleted extends AppCompatActivity{
 
 
             if(channelType.equals("1")){
+
+
+                if(channelTitle== null || channelTitle.isEmpty()){
+                    binding.giveawayTitle.setText("Subscribe & Win\n₹" +prizeAmount);
+                    binding.giveawayDesc.setText("Join Now & Win Rewards");
+
+                }else{
+                    binding.giveawayTitle.setText("Subscribe & Win\n" +channelTitle);
+                    binding.giveawayDesc.setText("Rewards Worth ₹"+prizeAmount);
+
+
+                }
+
                 binding.btnTxt.setText("View Channel");
                 binding.sponLink.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0000")));
 
                 if(channelVerified.equals("1")) {
 
-                    binding.giveawayTitle.setText("Subscribe & Win\n ₹" + channelTitle);
-                    binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
+//                    binding.giveawayTitle.setText("Subscribe & Win\n " + channelTitle);
+//                    binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
                     binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Assured");
                     int color = ContextCompat.getColor(this, R.color.greencolor);
                     binding.sponSubTitle.setTextColor(color);
@@ -1098,10 +1224,10 @@ public class DetailActivityCompleted extends AppCompatActivity{
 
                 }else  if(channelVerified.equals("1")){
 
-
-                    binding.giveawayTitle.setText("Subscribe & Win\n " + channelTitle);
-
-                    binding.giveawayDesc.setText("Win Rewards Worth ₹"+prizeAmount);
+//
+//                    binding.giveawayTitle.setText("Subscribe & Win\n " + channelTitle);
+//
+//                    binding.giveawayDesc.setText("Win Rewards Worth ₹"+prizeAmount);
 
                     binding.creatorStatus.setText("Un-Verified");
 
@@ -1113,7 +1239,7 @@ public class DetailActivityCompleted extends AppCompatActivity{
 
 
                     }else{
-                        binding.sponSubTitle.setText("Creator's ─ Direct Reward");
+                        binding.sponSubTitle.setText("Creator Responsible");
                         int color = ContextCompat.getColor(this, R.color.themeblack);
                         binding.sponSubTitle.setTextColor(color);
                     }
@@ -1122,9 +1248,9 @@ public class DetailActivityCompleted extends AppCompatActivity{
 
                 }else {
 
-                    binding.giveawayTitle.setText("Subscribe & Win\n " + channelTitle);
-
-                    binding.giveawayDesc.setText("Join Now & Win Rewards");
+//                    binding.giveawayTitle.setText("Subscribe & Win\n " + channelTitle);
+//
+//                    binding.giveawayDesc.setText("Join Now & Win Rewards");
 
                     binding.creatorStatus.setText("Un-Verified");
 
@@ -1135,7 +1261,7 @@ public class DetailActivityCompleted extends AppCompatActivity{
                         binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#006BCD")));
 
                     }else{
-                        binding.sponSubTitle.setText("Creator's ─ Direct Reward");
+                        binding.sponSubTitle.setText("Creator Responsible");
                         int color = ContextCompat.getColor(this, R.color.themeblack);
                         binding.sponSubTitle.setTextColor(color);
                     }
@@ -1148,13 +1274,22 @@ public class DetailActivityCompleted extends AppCompatActivity{
             }else{
                 binding.btnTxt.setText("View Page");
                 binding.sponLink.setBackgroundResource(R.drawable.insta_btn);
+                if(channelTitle== null || channelTitle.isEmpty()){
+                    binding.giveawayTitle.setText("Follow & Win\n₹" +prizeAmount);
+                    binding.giveawayDesc.setText("Join Now & Win Rewards");
 
+                }else{
+                    binding.giveawayTitle.setText("Follow & Win\n" +channelTitle);
+                    binding.giveawayDesc.setText("Rewards Worth ₹"+prizeAmount);
+
+
+                }
 
                 if(channelVerified.equals("1")) {
 
-                    binding.giveawayTitle.setText("Follow & Win\n ₹" + channelTitle);
-                    binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
-                    binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Assured");
+//                    binding.giveawayTitle.setText("Follow & Win\n " + channelTitle);
+//                    binding.giveawayDesc.setText("Predict 4 Digit Number & Win Rewards");
+//                    binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Assured");
                     int color = ContextCompat.getColor(this, R.color.greencolor);
                     binding.sponSubTitle.setTextColor(color);
                     binding.creatorStatus.setText("Verified");
@@ -1166,9 +1301,9 @@ public class DetailActivityCompleted extends AppCompatActivity{
 
                 }else  if(channelVerified.equals("2")){
 
-                    binding.giveawayTitle.setText("Follow & Win\n " + channelTitle);
-
-                    binding.giveawayDesc.setText("Join Now & Win Rewards");
+//                    binding.giveawayTitle.setText("Follow & Win\n " + channelTitle);
+//
+//                    binding.giveawayDesc.setText("Join Now & Win Rewards");
 
                     binding.creatorStatus.setText("Un-Verified");
 
@@ -1183,7 +1318,7 @@ public class DetailActivityCompleted extends AppCompatActivity{
                         binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#006BCD")));
 
                     }else{
-                        binding.sponSubTitle.setText("Creator's ─ Direct Reward");
+                        binding.sponSubTitle.setText("Creator Responsible");
                         int color = ContextCompat.getColor(this, R.color.themeblack);
                         binding.sponSubTitle.setTextColor(color);
                     }
@@ -1191,9 +1326,9 @@ public class DetailActivityCompleted extends AppCompatActivity{
                     binding.sponTypeInfo.setVisibility(View.VISIBLE);
 
                 }else {
-                    binding.giveawayTitle.setText("Follow & Win\n " + channelTitle);
-
-                    binding.giveawayDesc.setText("Win Rewards Worth ₹"+prizeAmount);
+//                    binding.giveawayTitle.setText("Follow & Win\n " + channelTitle);
+//
+//                    binding.giveawayDesc.setText("Win Rewards Worth ₹"+prizeAmount);
 
                     binding.creatorStatus.setText("Un-Verified");
 
@@ -1204,7 +1339,7 @@ public class DetailActivityCompleted extends AppCompatActivity{
                         binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#006BCD")));
 
                     }else{
-                        binding.sponSubTitle.setText("Creator's ─ Direct Reward");
+                        binding.sponSubTitle.setText("Creator Responsible");
                         int color = ContextCompat.getColor(this, R.color.themeblack);
                         binding.sponSubTitle.setTextColor(color);
                     }
@@ -1228,8 +1363,8 @@ public class DetailActivityCompleted extends AppCompatActivity{
             binding.editOtpView5.setVisibility(View.GONE);
 
 
-        }else if(giveawayType.equals("18")||giveawayType.equals("17")){
-
+        }else if(giveawayType.equals("18")){
+            binding.layout2.setVisibility(View.VISIBLE);
             if(channelVerified.equals("1")){
                 binding.spclInfo.setVisibility(View.VISIBLE);
             }else{
@@ -1657,6 +1792,247 @@ public class DetailActivityCompleted extends AppCompatActivity{
             binding.editOtpView5.setVisibility(View.GONE);
 
 
+        }else if(giveawayType.equals("20")){
+
+            binding.layout2.setVisibility(View.VISIBLE);
+            binding.giveawayCondition.setVisibility(View.GONE);
+            binding.giveawayCondition.setPaintFlags(binding.giveawayCondition.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+
+
+            if(channelVerified.equals("1")){
+                binding.spclInfo.setVisibility(View.VISIBLE);
+            }else{
+                binding.spclInfo.setVisibility(View.GONE);
+            }
+
+
+
+            binding.creatorStatus.setVisibility(View.GONE);
+            binding.creatorStatus.setText("Creator earned ₹"+creatorWinAmount);
+
+            binding.matchStatus.setText("Completed");
+            binding.matchUpdateLayout.setVisibility(View.VISIBLE);
+
+            callCreatedProfile(createdByID);
+            binding.telegramClick.setVisibility(View.GONE);
+
+            Glide.with(getApplicationContext())
+                    .asBitmap()
+                    .placeholder(R.drawable.prize30) // shown while loading
+                    .load(R.drawable.prize30)
+                    .into(binding.giveawayImg);
+
+            Glide.with(getApplicationContext())
+                    .asBitmap()
+                    .placeholder(R.drawable.prize30) // shown while loading
+                    .load(giveawayImage)
+                    .into(binding.sponImg);
+
+
+
+
+            if(channelType.equals("1")){
+                binding.sponLink.setVisibility(View.GONE);
+                binding.btnTxt.setText("View Channel");
+                binding.sponLink.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0000")));
+
+                if(channelVerified.equals("1")) {
+
+                    if(channelTitle== null || channelTitle.isEmpty()){
+                        binding.giveawayTitle.setText("Join & Win\n₹" +prizeAmount);
+                        binding.giveawayDesc.setText("Join Now & Win Rewards");
+
+                    }else{
+                        binding.giveawayTitle.setText("Join & Win\n" +channelTitle);
+                        binding.giveawayDesc.setText("Rewards Worth ₹"+prizeAmount);
+
+
+                    }
+
+
+
+                  //  binding.giveawayDesc.setText("Join Now & Win Rewards");
+
+                    // binding.creatorStatus.setText("Un-Verified");
+
+                    if(isFirstTime.equals("1")){
+                        binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Assured");
+                        int color = ContextCompat.getColor(this, R.color.bluecolor);
+                        binding.sponSubTitle.setTextColor(color);
+                        binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#006BCD")));
+
+                    }else{
+                        binding.sponSubTitle.setText("Creator Responsible");
+                        int color = ContextCompat.getColor(this, R.color.themeblack);
+                        binding.sponSubTitle.setTextColor(color);
+                    }
+
+                    binding.sponTypeInfo.setVisibility(View.VISIBLE);
+
+
+
+                }else  if(channelVerified.equals("2")){
+
+                    if(channelTitle== null || channelTitle.isEmpty()){
+                        binding.giveawayTitle.setText("Join & Win\n₹" +prizeAmount);
+                        binding.giveawayDesc.setText("Join Now & Win Rewards");
+
+                    }else{
+                        binding.giveawayTitle.setText("Join & Win\n" +channelTitle);
+                        binding.giveawayDesc.setText("Rewards Worth ₹"+prizeAmount);
+
+
+                    }
+
+
+                    // binding.creatorStatus.setText("Un-Verified");
+
+                    if(isFirstTime.equals("1")){
+                        binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Assured");
+                        int color = ContextCompat.getColor(this, R.color.bluecolor);
+                        binding.sponSubTitle.setTextColor(color);
+                        binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#006BCD")));
+
+                    }else{
+                        binding.sponSubTitle.setText("Creator Responsible");
+                        int color = ContextCompat.getColor(this, R.color.themeblack);
+                        binding.sponSubTitle.setTextColor(color);
+                    }
+
+                    binding.sponTypeInfo.setVisibility(View.VISIBLE);
+
+                }else {
+                    if(channelTitle== null || channelTitle.isEmpty()){
+                        binding.giveawayTitle.setText("Join & Win\n₹" +prizeAmount);
+                        binding.giveawayDesc.setText("Join Now & Win Rewards");
+
+                    }else{
+                        binding.giveawayTitle.setText("Join & Win\n" +channelTitle);
+                        binding.giveawayDesc.setText("Rewards Worth ₹"+prizeAmount);
+
+
+                    }
+
+
+                    // binding.creatorStatus.setText("Un-Verified");
+
+                    if(isFirstTime.equals("1")){
+                        binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Assured");
+                        int color = ContextCompat.getColor(this, R.color.bluecolor);
+                        binding.sponSubTitle.setTextColor(color);
+                        binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#006BCD")));
+
+                    }else{
+                        binding.sponSubTitle.setText("Creator Responsible");
+                        int color = ContextCompat.getColor(this, R.color.themeblack);
+                        binding.sponSubTitle.setTextColor(color);
+                    }
+
+                    binding.sponTypeInfo.setVisibility(View.VISIBLE);
+
+                }
+
+            }else{
+                binding.sponLink.setVisibility(View.GONE);
+                binding.btnTxt.setText("View Page");
+                binding.sponLink.setBackgroundResource(R.drawable.insta_btn);
+
+
+                if(channelVerified.equals("1")) {
+
+                    binding.giveawayTitle.setText("Join & Win\n " + channelTitle);
+
+                    binding.giveawayDesc.setText("Join Now & Win Rewards");
+
+                    // binding.creatorStatus.setText("Un-Verified");
+
+//                    binding.sponSubTitle.setText("Creator's ─ Direct Reward");
+//                    int color = ContextCompat.getColor(this, R.color.themeblack);
+//                    binding.sponSubTitle.setTextColor(color);
+
+                    if(isFirstTime.equals("1")){
+                        binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Assured");
+                        int color = ContextCompat.getColor(this, R.color.bluecolor);
+                        binding.sponSubTitle.setTextColor(color);
+                        binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#006BCD")));
+
+                    }else{
+                        binding.sponSubTitle.setText("Creator Responsible");
+                        int color = ContextCompat.getColor(this, R.color.themeblack);
+                        binding.sponSubTitle.setTextColor(color);
+                    }
+
+                    binding.sponTypeInfo.setVisibility(View.VISIBLE);
+
+
+                }else  if(channelVerified.equals("2")){
+
+                    binding.giveawayTitle.setText("Join & Win\n " + channelTitle);
+
+                    binding.giveawayDesc.setText("Join Now & Win Rewards");
+
+                    // binding.creatorStatus.setText("Un-Verified");
+
+//                    binding.sponSubTitle.setText("Creator's ─ Direct Reward");
+//                    int color = ContextCompat.getColor(this, R.color.themeblack);
+//                    binding.sponSubTitle.setTextColor(color);
+
+                    if(isFirstTime.equals("1")){
+                        binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Assured");
+                        int color = ContextCompat.getColor(this, R.color.bluecolor);
+                        binding.sponSubTitle.setTextColor(color);
+                        binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#006BCD")));
+
+                    }else{
+                        binding.sponSubTitle.setText("Trezzo Guaranteed");
+                        int color = ContextCompat.getColor(this, R.color.greencolor);
+                        binding.sponSubTitle.setTextColor(color);
+
+                        binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#019B53")));
+
+                    }
+
+                    binding.sponTypeInfo.setVisibility(View.VISIBLE);
+
+                }else {
+                    binding.giveawayTitle.setText("Join & Win\n " + channelTitle);
+
+                    binding.giveawayDesc.setText("Win Rewards Worth ₹"+prizeAmount);
+
+                    //  binding.creatorStatus.setText("Un-Verified");
+
+                    if(isFirstTime.equals("1")){
+                        binding.sponSubTitle.setText("\uD83D\uDEE1 Trezzo Assured");
+                        int color = ContextCompat.getColor(this, R.color.bluecolor);
+                        binding.sponSubTitle.setTextColor(color);
+                        binding.sponTypeInfo.setImageTintList(ColorStateList.valueOf(Color.parseColor("#006BCD")));
+
+                    }else{
+                        binding.sponSubTitle.setText("Creator Responsible");
+                        int color = ContextCompat.getColor(this, R.color.themeblack);
+                        binding.sponSubTitle.setTextColor(color);
+                    }
+
+                    binding.sponTypeInfo.setVisibility(View.VISIBLE);
+
+                }
+            }
+
+
+            binding.editOtpView2.setOTP(giveawayCode);
+
+            binding.sponsorsection.setVisibility(View.VISIBLE);
+            binding.userProfile.setVisibility(View.VISIBLE);
+            binding.creatorStatus.setVisibility(View.GONE);
+            binding.sponTitle.setText(giveawayName);
+
+            binding.editOtpView.setVisibility(View.GONE);
+            binding.editOtpView2.setVisibility(View.VISIBLE);
+            binding.editOtpView3.setVisibility(View.GONE);
+            binding.editOtpView4.setVisibility(View.GONE);
+            binding.editOtpView5.setVisibility(View.GONE);
+
+
         }else{
 
             Glide.with(getApplicationContext())
@@ -1678,6 +2054,14 @@ public class DetailActivityCompleted extends AppCompatActivity{
             binding.editOtpView5.setVisibility(View.GONE);
 
         }
+
+        binding.giveawayCondition.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                binding.alertcondition.conditionLinear.setVisibility(View.VISIBLE);
+            }
+        });
+
 
         binding.profileView.setPaintFlags(binding.profileView.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
 
@@ -1921,7 +2305,7 @@ public class DetailActivityCompleted extends AppCompatActivity{
        if(giveawayWinner.equals("1")){
            binding.layoutRefund.setVisibility(View.GONE);
 
-           if(giveawayType.equals("15") || giveawayType.equals("16")){
+           if(giveawayType.equals("15") || giveawayType.equals("16") || giveawayType.equals("17")){
                binding.layoutEnquiryStatus.setVisibility(View.VISIBLE);
            }else{
                binding.layoutEnquiryStatus.setVisibility(View.GONE);
@@ -2188,7 +2572,7 @@ public class DetailActivityCompleted extends AppCompatActivity{
         binding.sponTypeInfoClick.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if(giveawayType.equals("18")||giveawayType.equals("17")){
+                if(giveawayType.equals("18")){
                     binding.alertcreatorInfo.creatorLayout.setVisibility(View.GONE);
                     binding.alertassuredInfo.directLayout.setVisibility(View.GONE);
                     binding.alerttrezguaInfo.trezzoGuarntReward.setVisibility(View.VISIBLE);
@@ -2677,7 +3061,7 @@ public class DetailActivityCompleted extends AppCompatActivity{
                     editor.putString("STATUS_DONE", statusDone);
                     editor.apply();
 
-                    if(giveawayType.equals("15") || giveawayType.equals("16")) {
+                    if(giveawayType.equals("15") || giveawayType.equals("16") || giveawayType.equals("17")) {
                         binding.alertwinlayout.alertWinnerLayout.setVisibility(View.GONE);
                     }else{
 
@@ -2907,7 +3291,19 @@ public class DetailActivityCompleted extends AppCompatActivity{
             public void onSuccess(List<RepoParticipantAll> modifiedList,int totalPage, String totalCount, String uniqueCode) {
 
                 binding.participantCount.setText("Participations ("+totalCount+")");
-                binding.invalidCount.setText(joinedCountSpcl);
+
+
+                if(giveawayType.equals("18")){
+
+                    binding.invalidCount.setText(joinedCountSpcl);
+
+                }else  if(giveawayType.equals("20")){
+
+                    binding.invalidCount.setText(visitorJoined);
+
+                }else{
+                    binding.invalidCount.setText(uniqueCode);
+                }
 
                 if (modifiedList != null && !modifiedList.isEmpty()) {
 
@@ -2916,7 +3312,7 @@ public class DetailActivityCompleted extends AppCompatActivity{
                     // If you have getter
                     String userIud = firstItem.getUserId();
 
-                   if(giveawayType.equals("15") || giveawayType.equals("16")  ){
+                   if(giveawayType.equals("15") || giveawayType.equals("16")  || giveawayType.equals("17")){
 
                    }else{
 

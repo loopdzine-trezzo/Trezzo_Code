@@ -8,6 +8,7 @@
 
     tools:context=".views.activity.MainActivity">
 
+
     <RelativeLayout
         android:id="@+id/btm_holder"
         android:layout_width="match_parent"
@@ -82,6 +83,9 @@
 
     <include
         layout="@layout/alert_streaks"/>
+
+    <include
+        layout="@layout/alert_editprofile"/>
 
 
 

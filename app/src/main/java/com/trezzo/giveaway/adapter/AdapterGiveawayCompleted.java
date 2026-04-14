@@ -470,7 +470,7 @@ public class AdapterGiveawayCompleted extends RecyclerView.Adapter<AdapterGiveaw
             holder.binding.typeCricPrize.setTextColor(Color.parseColor("#FB8C00"));
 
 
-        }else if(repoGiveawayList.get(position).getGiveawayType().equals("15") || repoGiveawayList.get(position).getGiveawayType().equals("16")){
+        }else if(repoGiveawayList.get(position).getGiveawayType().equals("15")){
 
             Glide.with(context)
                     .asBitmap()
@@ -479,9 +479,51 @@ public class AdapterGiveawayCompleted extends RecyclerView.Adapter<AdapterGiveaw
                     .into(holder.binding.giveawayImg);
 
             if(repoGiveawayList.get(position).getVerified().equals("1")) {
-                holder.binding.giveawayTitle.setText("Find & Win\n ₹" + repoGiveawayList.get(position).getChanneltitle());
+                holder.binding.giveawayTitle.setText("Find & Win\n " + repoGiveawayList.get(position).getChanneltitle());
             }else{
                 holder.binding.giveawayTitle.setText("Find & Win\n " + repoGiveawayList.get(position).getChanneltitle());
+            }
+
+            if(repoGiveawayList.get(position).getChanneltitle()== null || repoGiveawayList.get(position).getChanneltitle().isEmpty()){
+                holder.binding.giveawayTitle.setText("Find & Win\n₹" +repoGiveawayList.get(position).getPrizeValue());
+
+            }else{
+                holder.binding.giveawayTitle.setText("Find & Win\n" +repoGiveawayList.get(position).getChanneltitle());
+
+
+            }
+
+            int dpValue = 10; // 16dp
+            float scale = context.getResources().getDisplayMetrics().density;
+            int pxValue = (int) (dpValue * scale + 0.5f);
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams)  holder.binding.giveawayTitle.getLayoutParams();
+
+            params.leftMargin = pxValue;
+            holder.binding.giveawayTitle.setLayoutParams(params);
+
+            holder.binding.layout1.setVisibility(View.VISIBLE);
+            holder.binding.layout4.setVisibility(View.GONE);
+        } else if(repoGiveawayList.get(position).getGiveawayType().equals("16")|| repoGiveawayList.get(position).getGiveawayType().equals("17")){
+
+            Glide.with(context)
+                    .asBitmap()
+                    .placeholder(R.drawable.trezz_wat) // shown while loading
+                    .load(repoGiveawayList.get(position).getChannelImage())
+                    .into(holder.binding.giveawayImg);
+
+            if(repoGiveawayList.get(position).getVerified().equals("1")) {
+                holder.binding.giveawayTitle.setText("Find & Win\n₹" + repoGiveawayList.get(position).getChanneltitle());
+            }else{
+                holder.binding.giveawayTitle.setText("Find & Win\n" + repoGiveawayList.get(position).getChanneltitle());
+            }
+
+            if(repoGiveawayList.get(position).getChanneltitle()== null || repoGiveawayList.get(position).getChanneltitle().isEmpty()){
+                holder.binding.giveawayTitle.setText("Find & Win\n₹" +repoGiveawayList.get(position).getPrizeValue());
+
+            }else{
+                holder.binding.giveawayTitle.setText("Find & Win\n" +repoGiveawayList.get(position).getChanneltitle());
+
+
             }
 
             int dpValue = 10; // 16dp
@@ -495,7 +537,7 @@ public class AdapterGiveawayCompleted extends RecyclerView.Adapter<AdapterGiveaw
             holder.binding.layout1.setVisibility(View.VISIBLE);
             holder.binding.layout4.setVisibility(View.GONE);
 
-        }else if(repoGiveawayList.get(position).getGiveawayType().equals("18") || repoGiveawayList.get(position).getGiveawayType().equals("17")){
+        }else if(repoGiveawayList.get(position).getGiveawayType().equals("18")){
 
             Glide.with(context)
                     .asBitmap()
@@ -509,6 +551,14 @@ public class AdapterGiveawayCompleted extends RecyclerView.Adapter<AdapterGiveaw
                 holder.binding.giveawayTitle.setText("Join & Win\n " + repoGiveawayList.get(position).getChanneltitle());
             }
 
+            if(repoGiveawayList.get(position).getChanneltitle()== null || repoGiveawayList.get(position).getChanneltitle().isEmpty()){
+                holder.binding.giveawayTitle.setText("Join & Win\n₹" +repoGiveawayList.get(position).getPrizeValue());
+
+            }else{
+                holder.binding.giveawayTitle.setText("Join & Win\n" +repoGiveawayList.get(position).getChanneltitle());
+
+
+            }
             int dpValue = 10; // 16dp
             float scale = context.getResources().getDisplayMetrics().density;
             int pxValue = (int) (dpValue * scale + 0.5f);
@@ -533,6 +583,51 @@ public class AdapterGiveawayCompleted extends RecyclerView.Adapter<AdapterGiveaw
             }else{
                 holder.binding.giveawayTitle.setText("Join & Win\n " + repoGiveawayList.get(position).getChanneltitle());
             }
+
+            if(repoGiveawayList.get(position).getChanneltitle()== null || repoGiveawayList.get(position).getChanneltitle().isEmpty()){
+                holder.binding.giveawayTitle.setText("Join & Win\n₹" +repoGiveawayList.get(position).getPrizeValue());
+
+            }else{
+                holder.binding.giveawayTitle.setText("Join & Win\n" +repoGiveawayList.get(position).getChanneltitle());
+
+
+            }
+
+            int dpValue = 10; // 16dp
+            float scale = context.getResources().getDisplayMetrics().density;
+            int pxValue = (int) (dpValue * scale + 0.5f);
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams)  holder.binding.giveawayTitle.getLayoutParams();
+
+            params.leftMargin = pxValue;
+            holder.binding.giveawayTitle.setLayoutParams(params);
+
+            holder.binding.layout1.setVisibility(View.VISIBLE);
+            holder.binding.layout4.setVisibility(View.GONE);
+
+        }else if(repoGiveawayList.get(position).getGiveawayType().equals("20")){
+
+            Glide.with(context)
+                    .asBitmap()
+                    .placeholder(R.drawable.trezz_wat) // shown while loading
+                    .load(repoGiveawayList.get(position).getGiveawayImage())
+                    .into(holder.binding.giveawayImg);
+
+            if(repoGiveawayList.get(position).getVerified().equals("1")) {
+                holder.binding.giveawayTitle.setText("Join & Win\n " + repoGiveawayList.get(position).getChanneltitle());
+            }else{
+                holder.binding.giveawayTitle.setText("Join & Win\n " + repoGiveawayList.get(position).getChanneltitle());
+            }
+
+            if(repoGiveawayList.get(position).getChanneltitle()== null || repoGiveawayList.get(position).getChanneltitle().isEmpty()){
+                holder.binding.giveawayTitle.setText("Join & Win\n₹" +repoGiveawayList.get(position).getPrizeValue());
+
+            }else{
+                holder.binding.giveawayTitle.setText("Join & Win\n" +repoGiveawayList.get(position).getChanneltitle());
+
+
+            }
+
+
 
             int dpValue = 10; // 16dp
             float scale = context.getResources().getDisplayMetrics().density;

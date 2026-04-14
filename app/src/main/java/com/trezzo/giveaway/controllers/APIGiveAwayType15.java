@@ -52,8 +52,8 @@ public class APIGiveAwayType15 {
                                 .filter(item -> !(safeSaveType.equals("1") && "6".equals(item.getGiveawayType())))
                                 .filter(item -> "15".equals(item.getGiveawayType()) ||"16".equals(item.getGiveawayType()) ||
                                         "18".equals(item.getGiveawayType())||"17".equals(item.getGiveawayType())||
-                                        "19".equals(item.getGiveawayType()))
-                                .collect(Collectors.toList());
+                                        "19".equals(item.getGiveawayType()) || "20".equals(item.getGiveawayType()))
+                                        .collect(Collectors.toList());
 
                        // Collections.shuffle(filteredList); // 🔀 randomize order
 

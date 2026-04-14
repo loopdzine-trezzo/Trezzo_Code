@@ -1,0 +1,987 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/customer_qr"
+    android:layout_width="match_parent"
+    android:visibility="visible"
+    android:layout_height="match_parent"
+    tools:context=".views.activity.QRGenerator">
+
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=" app:cardUseCompatPadding=&quot;true&quot;&#xA;    app:cardPreventCornerOverlap=&quot;true&quot;" />
+
+    <ImageView
+        android:id="@+id/backgroundColor"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:src="@drawable/qrscannerback"
+        android:visibility="visible"
+        android:scaleType="centerCrop"/>
+
+
+    <FrameLayout
+        android:id="@+id/getLocalLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#050505"
+        android:visibility="visible">
+
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardview_ticker"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <ImageView
+                    android:id="@+id/getLocalImage"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:src="@drawable/testimg"
+                    android:layout_marginBottom="5dp"
+                    android:scaleType="centerCrop"/>
+
+            </androidx.cardview.widget.CardView>
+        </FrameLayout>
+
+
+
+
+        <ir.beigirad.zigzagview.ZigzagView
+            android:layout_width="match_parent"
+            android:layout_marginLeft="-6dp"
+            android:layout_marginRight="-6dp"
+            android:layout_marginTop="-3dp"
+            android:layout_height="50dp"
+            app:zigzagBackgroundColor="#050505"
+            app:zigzagElevation="1dp"
+            app:zigzagPadding="2dp"
+            app:zigzagHeight="10dp"
+            app:zigzagShadowAlpha="0.2"
+            app:zigzagSides="bottom"
+
+            app:zigzagPaddingContent="16dp">
+        </ir.beigirad.zigzagview.ZigzagView>
+
+
+
+
+        <ir.beigirad.zigzagview.ZigzagView
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginLeft="-6dp"
+            android:layout_marginRight="-6dp"
+            android:layout_marginBottom="-3dp"
+            android:layout_gravity="bottom"
+            app:zigzagBackgroundColor="#050505"
+            app:zigzagElevation="1dp"
+            app:zigzagPadding="-2dp"
+            app:zigzagHeight="10dp"
+            app:zigzagShadowAlpha="0.2"
+            app:zigzagSides="top"
+
+            app:zigzagPaddingContent="16dp">
+
+
+        </ir.beigirad.zigzagview.ZigzagView>
+
+
+    </FrameLayout>
+
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/cardView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_margin="35dp"
+        app:cardCornerRadius="25dp"
+        app:cardElevation="25dp"
+        app:cardPreventCornerOverlap="true"
+        app:cardBackgroundColor="@android:color/transparent">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:weightSum="3"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="65dp"
+                    android:layout_marginRight="-10dp"
+                    android:layout_weight="1"
+                    android:background="#fffdf5"/>
+
+                <com.vipulasri.ticketview.TicketView
+                    android:layout_width="75dp"
+                    android:layout_height="65dp"
+                    android:layout_weight="1"
+                    app:ticketShadowColor ="@android:color/transparent"
+                    android:layout_gravity="center|top"
+                    app:ticketBorderColor="@android:color/transparent"
+                    app:ticketBorderWidth="0dp"
+                    app:ticketBackgroundColor="#fffdf5"
+                    app:ticketCornerType="rounded"
+                    app:ticketDividerPadding="0dp"
+                    app:ticketDividerWidth="3dp"
+                    app:ticketDividerColor="#ffffff"
+                    app:ticketDividerDashLength="10dp"
+                    app:ticketDividerDashGap="5dp"
+                    app:ticketOrientation="vertical"
+                    app:ticketScallopRadius="15dp"
+                    app:ticketShowBorder="false"
+                    app:ticketShowDivider="false" />
+
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="65dp"
+                    android:layout_marginLeft="-10dp"
+                    android:layout_weight="1"
+                    android:background="#fffdf5"/>
+
+            </LinearLayout>
+
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="30dp"
+                android:layout_marginTop="40dp"
+                android:background="#fffdf5"/>
+        </RelativeLayout>
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:layout_marginRight="5dp"
+                    android:src="@drawable/starglitter"
+                    app:tint="#5E04E4" />
+
+
+                <ImageView
+                    android:layout_width="75dp"
+                    android:layout_height="55dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/trextxt" />
+
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:layout_marginLeft="5dp"
+                    android:src="@drawable/starglitter"
+                    app:tint="#5E04E4" />
+
+            </LinearLayout>
+
+
+            <RelativeLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="-10dp"
+                android:layout_marginBottom="-1dp"
+                android:background="#fffdf5"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginLeft="20dp"
+                    android:layout_marginRight="20dp"
+                    android:fontFamily="@font/anton"
+                    android:gravity="center"
+                    android:letterSpacing="0.02"
+                    android:text="Exclusive Membership Card"
+                    android:textColor="#ffd801"
+                    android:textSize="18dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="22dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginRight="20dp"
+                    android:fontFamily="@font/anton"
+                    android:gravity="center"
+                    android:letterSpacing="0.02"
+                    android:text="Exclusive Membership Card"
+                    android:textColor="#015cc9"
+                    android:textSize="18dp" />
+            </RelativeLayout>
+
+            <com.vipulasri.ticketview.TicketView
+                android:id="@+id/ticketView"
+                android:layout_width="match_parent"
+                android:layout_height="35dp"
+                app:ticketBackgroundColor="#fffdf5"
+                app:ticketShadowColor ="@android:color/transparent"
+                app:ticketBorderColor="@color/black"
+                app:ticketBorderWidth="0dp"
+                app:ticketCornerType="rounded"
+                app:ticketDividerPadding="0dp"
+                app:ticketDividerWidth="2dp"
+                app:ticketDividerColor="@color/grey"
+                app:ticketDividerDashLength="10dp"
+                app:ticketDividerDashGap="5dp"
+                app:ticketDividerType="dash"
+                app:ticketOrientation="horizontal"
+                app:ticketScallopRadius="15dp"
+                app:ticketShowBorder="false"
+                app:ticketShowDivider="true" />
+
+            <TextView
+                android:id="@+id/txt_username"
+                android:layout_width="match_parent"
+                android:background="#fffdf5"
+                android:layout_marginTop="-1dp"
+                android:layout_height="wrap_content"
+                android:layout_above="@+id/layout_gsiginauth"
+                android:layout_gravity="center"
+                android:fontFamily="@font/ankextrabold"
+                android:gravity="center"
+                android:text="Welcome, Yasik!"
+                android:textColor="#26272A"
+                android:textSize="22dp" />
+
+            <TextView
+                android:id="@+id/txt_username2"
+                android:layout_width="match_parent"
+                android:background="#fffdf5"
+                android:layout_marginTop="-1dp"
+                android:layout_height="wrap_content"
+                android:layout_above="@+id/layout_gsiginauth"
+                android:layout_gravity="center"
+                android:fontFamily="@font/ankmedium"
+                android:gravity="center"
+                android:text="Lulu Loyality Club"
+                android:textColor="#4B4A4A"
+                android:textSize="17dp" />
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="-15dp"
+                android:background="#fffdf5">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginBottom="10dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="50dp"
+                        android:layout_height="1dp"
+                        android:background="#D1D1D1"
+                        android:gravity="center" />
+
+                    <TextView
+                        android:id="@+id/accessName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginLeft="15dp"
+                        android:layout_marginRight="15dp"
+                        android:fontFamily="@font/ankmedium"
+                        android:gravity="center"
+                        android:text="STAMPS"
+                        android:letterSpacing=".1"
+                        android:textColor="#767676"
+                        android:textSize="12dp" />
+
+                    <View
+                        android:layout_width="50dp"
+                        android:layout_height="1dp"
+                        android:background="#D1D1D1"
+                        android:gravity="center" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/verifyCustom1"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:layout_marginTop="5dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/verifyLay1"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginRight="7.5dp"
+                        android:layout_marginLeft="7.5dp"
+                        android:background="@drawable/circle_button1_condition"
+                        android:gravity="center">
+
+                        <TextView
+                            android:id="@+id/verifyTxt1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/ankmedium"
+                            android:gravity="center"
+                            android:text="1"
+                            android:textColor="#9600897B"
+                            android:textSize="16dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/verifyLay2"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginRight="7.5dp"
+                        android:layout_marginLeft="7.5dp"
+                        android:background="@drawable/circle_button1_condition"
+                        android:gravity="center">
+
+                        <TextView
+                            android:id="@+id/verifyTxt2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/ankmedium"
+                            android:gravity="center"
+                            android:text="2"
+                            android:textColor="#9600897B"
+                            android:textSize="16dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/verifyLay3"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginRight="7.5dp"
+                        android:layout_marginLeft="7.5dp"
+                        android:background="@drawable/circle_button1_condition"
+                        android:gravity="center">
+
+                        <TextView
+                            android:id="@+id/verifyTxt3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/ankmedium"
+                            android:gravity="center"
+                            android:text="3"
+                            android:textColor="#9600897B"
+                            android:textSize="16dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/verifyLay4"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginRight="7.5dp"
+                        android:layout_marginLeft="7.5dp"
+                        android:background="@drawable/circle_button1_condition"
+                        android:gravity="center">
+
+                        <TextView
+                            android:id="@+id/verifyTxt4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/ankmedium"
+                            android:gravity="center"
+                            android:text="4"
+                            android:textColor="#9600897B"
+                            android:textSize="16dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/verifyLay5"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginRight="7.5dp"
+                        android:layout_marginLeft="7.5dp"
+                        android:background="@drawable/circle_button1_condition"
+                        android:gravity="center">
+
+                        <TextView
+                            android:id="@+id/verifyTxt5"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/ankmedium"
+                            android:gravity="center"
+                            android:text="5"
+                            android:textColor="#9600897B"
+                            android:textSize="16dp" />
+                    </LinearLayout>
+
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/verifyCustom2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:visibility="gone"
+                    android:layout_marginTop="15dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/verifyLay6"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginRight="7.5dp"
+                        android:layout_marginLeft="7.5dp"
+                        android:background="@drawable/circle_button1_condition"
+                        android:gravity="center">
+
+                        <TextView
+                            android:id="@+id/verifyTxt6"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/ankmedium"
+                            android:gravity="center"
+                            android:text="6"
+                            android:textColor="#9600897B"
+                            android:textSize="16dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/verifyLay7"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginRight="7.5dp"
+                        android:layout_marginLeft="7.5dp"
+                        android:background="@drawable/circle_button1_condition"
+                        android:gravity="center">
+
+                        <TextView
+                            android:id="@+id/verifyTxt7"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/ankmedium"
+                            android:gravity="center"
+                            android:text="7"
+                            android:textColor="#9600897B"
+                            android:textSize="16dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/verifyLay8"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginRight="7.5dp"
+                        android:layout_marginLeft="7.5dp"
+                        android:background="@drawable/circle_button1_condition"
+                        android:gravity="center">
+
+                        <TextView
+                            android:id="@+id/verifyTxt8"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/ankmedium"
+                            android:gravity="center"
+                            android:text="8"
+                            android:textColor="#9600897B"
+                            android:textSize="16dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/verifyLay9"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginRight="7.5dp"
+                        android:layout_marginLeft="7.5dp"
+                        android:background="@drawable/circle_button1_condition"
+                        android:gravity="center">
+
+                        <TextView
+                            android:id="@+id/verifyTxt9"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/ankmedium"
+                            android:gravity="center"
+                            android:text="9"
+                            android:textColor="#9600897B"
+                            android:textSize="16dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/verifyLay10"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginRight="7.5dp"
+                        android:layout_marginLeft="7.5dp"
+                        android:background="@drawable/circle_button1_condition"
+                        android:gravity="center">
+
+                        <TextView
+                            android:id="@+id/verifyTxt10"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/ankmedium"
+                            android:gravity="center"
+                            android:text="10"
+                            android:textColor="#9600897B"
+                            android:textSize="16dp" />
+                    </LinearLayout>
+
+
+                </LinearLayout>
+
+
+                <View
+                    android:layout_width="50dp"
+                    android:layout_height="1dp"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="15dp"
+                    android:layout_marginBottom="20dp"
+                    android:background="#D1D1D1" />
+
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="120dp"
+                    android:layout_marginLeft="20dp"
+                    android:layout_marginRight="20dp"
+                    android:layout_marginBottom="15dp"
+                    android:background="@drawable/back_visited"
+                    android:orientation="horizontal"
+                    android:paddingLeft="-10dp"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp">
+
+                    <LinearLayout
+                        android:layout_width="100dp"
+                        android:layout_height="100dp"
+                        android:layout_gravity="center"
+                        android:layout_marginRight="15dp"
+                        android:layout_marginLeft="25dp"
+                        android:gravity="center">
+
+                        <ImageView
+                            android:id="@+id/idIVQrcode"
+                            android:layout_width="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_height="match_parent" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="1dp"
+                        android:layout_height="100dp"
+                        android:layout_gravity="center"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:visibility="visible">
+
+
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="10dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="#9494AD" />
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="10dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="#9494AD" />
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="10dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="#9494AD" />
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="10dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="#9494AD" />
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="10dp"
+                            android:background="#9494AD" />
+
+
+                    </LinearLayout>
+
+                    <FrameLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_gravity="center">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:layout_gravity="center"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/txt_cusamount2"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_above="@+id/layout_gsiginauth"
+                                android:fontFamily="@font/anton"
+                                android:gravity="center"
+                                android:text="Spend ₹250"
+                                android:textColor="#F6DE5A"
+                                android:textSize="22dp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_above="@+id/layout_gsiginauth"
+                                android:fontFamily="@font/anton"
+                                android:gravity="center"
+                                android:text="✦"
+                                android:textColor="#F6DE5A"
+                                android:textSize="16dp" />
+
+                            <TextView
+                                android:id="@+id/txt_visitors2"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_above="@+id/layout_gsiginauth"
+                                android:fontFamily="@font/anton"
+                                android:gravity="center"
+                                android:text="6 Visits"
+                                android:textColor="#F6DE5A"
+                                android:textSize="22dp" />
+
+                        </LinearLayout>
+
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:layout_marginRight="1dp"
+                            android:layout_marginBottom="1dp"
+                            android:layout_gravity="center"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/txt_cusamount"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_above="@+id/layout_gsiginauth"
+                                android:fontFamily="@font/anton"
+                                android:gravity="center"
+                                android:text="Spend ₹250"
+                                android:textColor="#26272A"
+                                android:textSize="22dp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_above="@+id/layout_gsiginauth"
+                                android:fontFamily="@font/anton"
+                                android:gravity="center"
+                                android:text="✦"
+                                android:textColor="#2F3640"
+                                android:textSize="16dp" />
+
+                            <TextView
+                                android:id="@+id/txt_visitors"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_above="@+id/layout_gsiginauth"
+                                android:fontFamily="@font/anton"
+                                android:gravity="center"
+                                android:text="6 Visits"
+                                android:textColor="#26272A"
+                                android:textSize="22dp" />
+
+
+                        </LinearLayout>
+
+                    </FrameLayout>
+
+                </LinearLayout>
+
+
+                    <FrameLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="15dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/ribbon_back">
+
+                        <TextView
+                            android:id="@+id/txt_rewards"
+                            android:layout_width="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:layout_marginBottom="5dp"
+                            android:paddingLeft="25dp"
+                            android:paddingRight="25dp"
+                            android:paddingTop="10dp"
+                            android:letterSpacing="0.03"
+                            android:paddingBottom="10dp"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/ankextrabold"
+                            android:gravity="center"
+                            android:text="GET ₹500 REWARD"
+                            android:layout_marginLeft="2dp"
+                            android:textColor="#033A1D"
+                            android:textSize="24dp" />
+
+                        <TextView
+                            android:id="@+id/txt_rewards2"
+                            android:layout_width="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:layout_marginBottom="5dp"
+                            android:paddingLeft="25dp"
+                            android:paddingRight="25dp"
+                            android:paddingTop="10dp"
+                            android:letterSpacing="0.03"
+                            android:paddingBottom="10dp"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/ankextrabold"
+                            android:gravity="center"
+                            android:text="GET ₹500 REWARD"
+                            android:textColor="#FFFFFF"
+                            android:textSize="24dp" />
+
+                    </FrameLayout>
+
+
+                <LinearLayout
+                    android:id="@+id/shareQrScreen"
+                    android:layout_width="match_parent"
+                    android:layout_height="45dp"
+                    android:visibility="gone"
+                    android:layout_marginLeft="20dp"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginRight="20dp"
+                    android:layout_marginBottom="25dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/corner_button2"
+                    android:backgroundTint="#00897B">
+
+                    <TextView
+                        android:id="@+id/all_filter_txt"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:fontFamily="@font/anksemibold"
+                        android:gravity="center"
+                        android:text="Share QR"
+                        android:textColor="@color/white"
+                        android:textSize="14dp" />
+                </LinearLayout>
+
+                </LinearLayout>
+            </RelativeLayout>
+
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:weightSum="3"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="35dp"
+                    android:layout_marginRight="-10dp"
+                    android:layout_weight="1"
+                    android:background="#fffdf5"/>
+
+                <com.vipulasri.ticketview.TicketView
+                    android:layout_width="75dp"
+                    android:layout_height="35dp"
+                    android:layout_weight="1"
+                    app:ticketShadowColor ="@android:color/transparent"
+
+                    android:layout_gravity="center|top"
+                    app:ticketBorderColor="@color/black"
+                    app:ticketBorderWidth="0dp"
+                    app:ticketCornerType="rounded"
+                    app:ticketDividerPadding="0dp"
+                    app:ticketDividerWidth="3dp"
+                    app:ticketDividerColor="#fffdf5"
+                    app:ticketDividerDashLength="10dp"
+                    app:ticketDividerDashGap="5dp"
+                    app:ticketOrientation="vertical"
+                    app:ticketScallopRadius="15dp"
+                    app:ticketShowBorder="false"
+                    app:ticketShowDivider="false" />
+
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="35dp"
+                    android:layout_marginLeft="-10dp"
+                    android:layout_weight="1"
+                    android:background="#fffdf5"/>
+
+            </LinearLayout>
+
+
+        </LinearLayout>
+
+    </androidx.cardview.widget.CardView>
+
+
+
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/floatLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/layout"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <!-- This will be the parent Floating Action Button -->
+            <!-- After the implementation the Floating Action Button
+                 at the bottom right corner -->
+            <!-- After clicking the above button the following two buttons
+                 will pop up. So this button is considered as parent FAB -->
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/button_settings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="16dp"
+                android:src="@drawable/baseline_share_24"
+                app:fabSize="normal"
+                app:backgroundTint="#F57C00"
+                app:tint="@android:color/white"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+            <!-- Floating action button for home -->
+            <!-- Make sure that you are constraining this
+                 button to the parent button -->
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/button_home"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                app:fabSize="normal"
+                app:backgroundTint="#25D366"
+                app:tint="@android:color/white"
+                app:layout_constraintBottom_toTopOf="@+id/button_settings"
+                app:layout_constraintEnd_toEndOf="@+id/button_settings"
+                app:layout_constraintStart_toStartOf="@+id/button_settings"
+                app:srcCompat="@drawable/float_whatsapp" />
+
+            <!-- Action name text for the home button -->
+            <!-- Make sure that you are constraining this Text to
+                 the Home FAB button -->
+
+            <!-- Floating action button for profile -->
+            <!-- Make sure that you are constraining this
+                 button to the Home FAB button -->
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/button_profile"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                app:fabSize="normal"
+                app:backgroundTint="#25D366"
+                app:tint="@android:color/white"
+                app:layout_constraintBottom_toTopOf="@+id/button_home"
+                app:layout_constraintEnd_toEndOf="@+id/button_home"
+                app:layout_constraintStart_toStartOf="@+id/button_home"
+                app:srcCompat="@drawable/float_whatbus" />
+
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/button_gmail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                app:fabSize="normal"
+                app:tint="@null"
+                app:backgroundTint="#FFFFFF"
+                app:layout_constraintBottom_toTopOf="@+id/button_profile"
+                app:layout_constraintEnd_toEndOf="@+id/button_profile"
+                app:layout_constraintStart_toStartOf="@+id/button_profile"
+                app:srcCompat="@drawable/float_gmail" />
+
+
+
+            <!-- Action name text for the profile button -->
+            <!-- Make sure that you are constraining this Text
+                 to the Profile FAB button -->
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </FrameLayout>
+
+
+
+
+    <include
+        android:id="@+id/alertgetaccess"
+        layout="@layout/alert_getaccess"/>
+
+    <include
+        android:id="@+id/alertgiveaccess"
+        layout="@layout/alert_giveaccess"/>
+
+    <include
+        android:id="@+id/alerterror"
+        layout="@layout/alert_error"/>
+
+
+
+</RelativeLayout>

@@ -1,0 +1,1234 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--No UPI ALERT-->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:card_view="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/tc_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:visibility="gone"
+    android:clickable="true"
+    android:background="#AD000000">
+
+
+    <RelativeLayout
+        android:id="@+id/alert_dwitdraw_page"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="100dp"
+        android:layout_alignParentBottom="true">
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="-10dp"
+            android:foreground="?android:attr/selectableItemBackground"
+            card_view:cardBackgroundColor="#ffffff"
+            card_view:cardCornerRadius="10dp"
+            card_view:cardElevation="0dp"
+            card_view:cardUseCompatPadding="false" >
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/trupaybold"
+                            android:gravity="left"
+                            android:text="Giveaway T&amp;C"
+                            android:textColor="@color/black"
+                            android:textSize="24sp" />
+                        <ImageView
+                            android:id="@+id/tc_close"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/outline_close_24"
+                            android:layout_alignParentRight="true"
+                            android:layout_centerVertical="true"/>
+
+                    </RelativeLayout>
+
+
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="1. Eligibility"
+                        android:gravity="left"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/trupaybold"
+                        android:textSize="14sp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Free participation; no entry fee or purchase required."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Open to individuals 18 years or older."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/tcconditionTxt3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="You must scan the QR code generated by the creator or their supervisor to be eligible to join."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Additional eligibility rules, if any, may be specified by the Giveaway Provider."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+
+
+
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="2. Schedule"
+                        android:gravity="left"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/trupaybold"
+                        android:textSize="14sp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:id="@+id/tc_point2_txt1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="This giveaway is operated by an external Giveaway Provider and hosted on our platform for user participation."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:id="@+id/tc_point2_txt2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="The giveaway runs daily as communicated within the app."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:id="@+id/tc_point2_txt3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Each day, participants can access a locked file containing the pre-generated “Winning Number.”"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="After the entry period closes, the password to unlock the file will be released to reveal the Winning Number."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Important: Fair &amp; Transparent Process"
+                        android:gravity="left"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/trupaybold"
+                        android:textSize="14sp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="The Winning Number is system-generated in advance and securely locked."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="The Giveaway Provider cannot view, influence, alter, or determine the Winning Number or the winners."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Every participant has an equal and fair opportunity."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="3. Nearby Giveaway Terms"
+                        android:gravity="left"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/trupaybold"
+                        android:textSize="14sp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="No purchase is necessary to participate."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Customers and visitors have the same chance of winning."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Being a customer does not increase your chance of winning more than a visitor."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Giveaway ends when either the Customer target or Visitor target is reached."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Merchant verification may be required to join."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Merchants are responsible for following local laws and any additional conditions."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="The platform may remove any giveaway or merchant that violates these rules."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="4. Winners &amp; Prizes"
+                        android:gravity="left"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/trupaybold"
+                        android:textSize="14sp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Participants whose predictions match the system-generated Winning Number will be declared winners."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="If multiple winners qualify, the prize may be split or distributed as per the Giveaway Provider’s policy."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="In special circumstances, the Giveaway Provider may request basic verification to ensure fair use of the giveaway."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Assured Giveaway: Guaranteed prizes will be distributed by Trezzo"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Direct Rewards: Giveaway Providers are responsible for prize distributions"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="5. Taxes"
+                        android:gravity="left"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/trupaybold"
+                        android:textSize="14sp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="0dp"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="TDS @ 30% may be deducted if the prize value exceeds ₹10,000 (or)"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Any tax responsibilities, if applicable, are handled by the participant according to local regulations."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+
+
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="6. General Conditions"
+                        android:gravity="left"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/trupaybold"
+                        android:textSize="14sp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Our app acts solely as a platform to host and display the giveaway."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="The Giveaway Provider may modify, suspend, or cancel the giveaway at any time."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="All decisions regarding prize eligibility and distribution are determined by the Giveaway Provider and are final."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="By participating, users agree to these Terms &amp; Conditions and the Giveaway Provider’s rules."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="We are not responsible for:"
+                        android:gravity="left"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/trupaybold"
+                        android:textSize="14sp"
+                        android:layout_gravity="left"
+                        android:textColor="@color/black" />
+
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Prize handling, fulfilment, or delays"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Winner verification or disputes"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Any operational decisions made by the Giveaway Provider"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Changes, suspension, or cancellation of the giveaway"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Errors or information provided by the Giveaway Provider"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="All responsibilities for running the giveaway rest with the Giveaway Provider."
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                    </LinearLayout>
+
+
+
+                    <RelativeLayout
+                        android:id="@+id/tc_okay"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="15dp"
+                        android:layout_marginBottom="5dp"
+                        android:visibility="visible"
+                        android:background="@drawable/corner_button">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Okay"
+                            android:fontFamily="@font/trupaysemibold"
+                            android:textSize="18sp"
+                            android:layout_centerInParent="true"
+                            android:layout_marginLeft="10dp"
+                            android:textColor="@color/white" />
+                    </RelativeLayout>
+
+
+
+                </LinearLayout>
+            </ScrollView>
+        </androidx.cardview.widget.CardView>
+
+
+    </RelativeLayout>
+</RelativeLayout>
+
+    <!--No UPI ALERT-->

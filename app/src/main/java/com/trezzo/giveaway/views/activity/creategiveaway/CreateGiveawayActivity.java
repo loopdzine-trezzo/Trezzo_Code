@@ -165,6 +165,27 @@ public class CreateGiveawayActivity extends AppCompatActivity implements Fragmen
             }
         });
 
+        binding.scanEarn.scanEarnClose.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                binding.scanEarn.scanEarnLayout.setVisibility(View.GONE);
+            }
+        });
+
+        binding.prmEarn.sprmEarnClose.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                binding.prmEarn.sprmEarnLayout.setVisibility(View.GONE);
+            }
+        });
+
+        binding.sprGiveaway.sprgiveawayClose.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                binding.sprGiveaway.sprgiveawayLayout.setVisibility(View.GONE);
+            }
+        });
+
 
         //CHAT INFO
         binding.giveawaySuccess.downarrowimage.setOnClickListener(new View.OnClickListener() {
@@ -190,10 +211,18 @@ public class CreateGiveawayActivity extends AppCompatActivity implements Fragmen
     @Override
     public void onAssuredClicked(int value) {
 
-        if (value == 1) {
+        if (value == 0) {
             binding.assuredinfo.assuredLayout.setVisibility(View.VISIBLE);
-        }else if (value == 2) {
+        }else if (value == 1) {
             binding.directinfo.directLayout.setVisibility(View.VISIBLE);
+        }else if (value == 2) {
+            binding.twoXinfo.twoxLayout.setVisibility(View.VISIBLE);
+        }else if (value == 3) {
+            binding.scanEarn.scanEarnLayout.setVisibility(View.VISIBLE);
+        }else if (value == 4) {
+            binding.prmEarn.sprmEarnLayout.setVisibility(View.VISIBLE);
+        }else if (value == 5) {
+            binding.sprGiveaway.sprgiveawayLayout.setVisibility(View.VISIBLE);
         }else{
 
             binding.twoXinfo.twoxLayout.setVisibility(View.VISIBLE);

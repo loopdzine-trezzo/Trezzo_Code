@@ -12,7 +12,9 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.trezzo.giveaway.adapter.AdapterFollowerList;
 import com.trezzo.giveaway.adapter.AdapterFollowingList;
+import com.trezzo.giveaway.controllers.APIFollowStatus;
 import com.trezzo.giveaway.controllers.APIFollowerList;
 import com.trezzo.giveaway.controllers.APIFollowingList;
 import com.trezzo.giveaway.controllers.APIUnFollowRequest;
@@ -106,80 +108,8 @@ public class FragmentFollowing  extends Fragment {
 
     private void callApiFollowers(int pageId) {
 
-        if (pageId > limitValue) {
-            binding.progressLoading.setVisibility(View.GONE);
-            return;
-        }
+        checkFollowStatus(saveduserID, creatoruserId,pageId);
 
-        apiFollowingList = new APIFollowingList();
-        apiFollowingList.getFollowingList(creatoruserId, pageId, new APIFollowingList.AuthResponseCallback() {
-
-            @Override
-            public void onSuccess(List<RepoFollowing> modifiedList, String totalRecord, int totalPage) {
-
-                binding.recyclerView.setVisibility(View.VISIBLE);
-                binding.progressLoading.setVisibility(View.GONE);
-                binding.alertNoData.nodataError.setVisibility(View.GONE);
-
-                sendTotal(totalRecord);
-
-
-                if (pageId == 0) {
-                    // Clear the adapter data if it's the first page
-                    if (adapterFollowingList != null) {
-                        adapterFollowingList.getData().clear();
-                    }
-                }
-
-                if (adapterFollowingList == null) {
-
-
-
-                    adapterFollowingList = new AdapterFollowingList(
-                            requireContext(),creatoruserId,saveduserID,  // Context
-                            modifiedList,      // List<RepoFollowers>
-                            new OnFollowClickListener() {
-                                @Override
-                                public void onFollowClick(int position, String followType, String followingID) {
-                                   // Toast.makeText(getContext(),followingID,Toast.LENGTH_SHORT).show();
-
-                                    if (getActivity() instanceof OnUnfollowListener) {
-                                        ((OnUnfollowListener) getActivity()).onUnfollow(followingID);
-                                    }
-
-                                    callUnFollowerRequest(saveduserID,followingID);
-                                }
-                            }
-                    );
-
-
-                    binding.recyclerView.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
-                    binding.recyclerView.setAdapter(adapterFollowingList);
-
-
-                }else{
-
-                    adapterFollowingList.getData().addAll(modifiedList);
-                    adapterFollowingList.notifyDataSetChanged();
-                }
-
-                limitValue =totalPage-1;
-
-            }
-
-            @Override
-            public void onError(String errorCode) {
-                binding.progressLoading.setVisibility(View.GONE);
-                binding.recyclerView.setVisibility(View.GONE);
-
-                binding.alertNoData.nodataError.setVisibility(View.VISIBLE);
-                binding.alertNoData.nodataTitle.setText("Not following yet!");
-                binding.alertNoData.nodataContent.setVisibility(View.GONE);
-
-            }
-
-
-        });
 
     }
 
@@ -209,5 +139,154 @@ public class FragmentFollowing  extends Fragment {
         });
 
     }
+
+    private void checkFollowStatus(String saveduserID, String creatoruserId,int pageId ) {
+
+        APIFollowStatus apiFollowStatus = new APIFollowStatus();
+        apiFollowStatus.checkfollowRequest(creatoruserId, saveduserID, new APIFollowStatus.AuthResponseCallback() {
+
+            @Override
+            public void onSuccess(String isFollowing) {
+
+                if(isFollowing.equals("1")){
+
+                    if (pageId > limitValue) {
+                        binding.progressLoading.setVisibility(View.GONE);
+                        return;
+                    }
+
+                    apiFollowingList = new APIFollowingList();
+                    apiFollowingList.getFollowingList(creatoruserId, pageId, new APIFollowingList.AuthResponseCallback() {
+
+                        @Override
+                        public void onSuccess(List<RepoFollowing> modifiedList, String totalRecord, int totalPage) {
+
+                            binding.recyclerView.setVisibility(View.VISIBLE);
+                            binding.progressLoading.setVisibility(View.GONE);
+                            binding.alertNoData.nodataError.setVisibility(View.GONE);
+
+                            sendTotal(totalRecord);
+
+
+                            if (pageId == 0) {
+                                // Clear the adapter data if it's the first page
+                                if (adapterFollowingList != null) {
+                                    adapterFollowingList.getData().clear();
+                                }
+                            }
+
+                            if (adapterFollowingList == null) {
+
+
+
+                                adapterFollowingList = new AdapterFollowingList(
+                                        requireContext(),creatoruserId,saveduserID,  // Context
+                                        modifiedList,      // List<RepoFollowers>
+                                        new OnFollowClickListener() {
+                                            @Override
+                                            public void onFollowClick(int position, String followType, String followingID) {
+                                                // Toast.makeText(getContext(),followingID,Toast.LENGTH_SHORT).show();
+
+                                                if (getActivity() instanceof OnUnfollowListener) {
+                                                    ((OnUnfollowListener) getActivity()).onUnfollow(followingID);
+                                                }
+
+                                                callUnFollowerRequest(saveduserID,followingID);
+                                            }
+                                        }
+                                );
+
+
+                                binding.recyclerView.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
+                                binding.recyclerView.setAdapter(adapterFollowingList);
+
+
+                            }else{
+
+                                adapterFollowingList.getData().addAll(modifiedList);
+                                adapterFollowingList.notifyDataSetChanged();
+                            }
+
+                            limitValue =totalPage-1;
+
+                        }
+
+                        @Override
+                        public void onError(String errorCode) {
+                            binding.progressLoading.setVisibility(View.GONE);
+                            binding.recyclerView.setVisibility(View.GONE);
+
+                            binding.alertNoData.nodataError.setVisibility(View.VISIBLE);
+                            binding.alertNoData.nodataTitle.setText("No Supporting yet!");
+                            binding.alertNoData.nodataContent.setText("When people Support, they’ll appear here.");
+                            binding.alertNoData.nodataContent.setVisibility(View.GONE);
+
+                        }
+
+
+                    });
+
+
+                }else{
+
+                    apiFollowingList = new APIFollowingList();
+                    apiFollowingList.getFollowingList(creatoruserId, pageId, new APIFollowingList.AuthResponseCallback() {
+
+                        @Override
+                        public void onSuccess(List<RepoFollowing> modifiedList, String totalRecord, int totalPage) {
+
+                            binding.progressLoading.setVisibility(View.GONE);
+                            binding.recyclerView.setVisibility(View.GONE);
+
+                            binding.alertNoData.nodataError.setVisibility(View.VISIBLE);
+                            binding.alertNoData.nodataTitle.setVisibility(View.GONE);
+                            binding.alertNoData.nodataContent.setText("This user must support you to view the list of people they are supporting.");
+
+
+
+                        }
+
+                        @Override
+                        public void onError(String errorCode) {
+                            binding.progressLoading.setVisibility(View.GONE);
+                            binding.recyclerView.setVisibility(View.GONE);
+
+                            binding.alertNoData.nodataError.setVisibility(View.VISIBLE);
+                            binding.alertNoData.nodataTitle.setText("No Supporting yet!");
+                            binding.alertNoData.nodataContent.setText("When people support, they’ll appear here.");
+
+                        }
+
+
+                    });
+
+
+
+
+
+//                    binding.progressLoading.setVisibility(View.GONE);
+//                    binding.recyclerView.setVisibility(View.GONE);
+//
+//                    binding.alertNoData.nodataError.setVisibility(View.VISIBLE);
+//                    binding.alertNoData.nodataTitle.setText("Follow Required");
+//                    binding.alertNoData.nodataContent.setText("You need to follow this user to view the follower list.");
+
+                }
+            }
+
+            @Override
+            public void onError(String errorCode) {
+                binding.progressLoading.setVisibility(View.GONE);
+                binding.recyclerView.setVisibility(View.GONE);
+
+                binding.alertNoData.nodataError.setVisibility(View.VISIBLE);
+                binding.alertNoData.nodataTitle.setVisibility(View.GONE);
+                binding.alertNoData.nodataContent.setText("This user must support you to view the list of people they are supporting.");
+
+            }
+        });
+
+    }
+
 
 }

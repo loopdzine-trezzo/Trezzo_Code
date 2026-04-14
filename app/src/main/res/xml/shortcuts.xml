@@ -1,0 +1,16 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:shortcutId="open_new_activity"
+        android:enabled="true"
+        android:icon="@drawable/trezlog"
+        android:shortcutShortLabel="@string/shortcut_short_label"
+        android:shortcutLongLabel="@string/shortcut_long_label">
+
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.trezzo.giveaway"
+            android:targetClass="com.trezzo.giveaway.views.activity.QRScannerActivity" />
+    </shortcut>
+
+</shortcuts>

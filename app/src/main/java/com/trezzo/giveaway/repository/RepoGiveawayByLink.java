@@ -4,7 +4,7 @@ import com.google.gson.annotations.SerializedName;
 
 public class RepoGiveawayByLink {
 
-    public RepoGiveawayByLink(String giveawayName, String giveawayType, String giveawayPdf, String giveawayStartdate, String giveawayEnddate, String giveawayServerdate, String giveawayDiffsecond, String giveawayId, String contestStatus, String winType, String winHint, String teamName1, String teamName2, String teamImage1, String teamImage2, String winInviter, String pageTitle, String pageLink, String pageImage, String language, String channelType, String winTitle, String statusDone, String totalUniqueJoined, String isFirstTime, String selfiImage, String isSelfiUpdated, String giveawayImage, String creatorWinAmount,String joinedCountSpcl) {
+    public RepoGiveawayByLink(String giveawayName, String giveawayType, String giveawayPdf, String giveawayStartdate, String giveawayEnddate, String giveawayServerdate, String giveawayDiffsecond, String giveawayId, String contestStatus, String winType, String winHint, String teamName1, String teamName2, String teamImage1, String teamImage2, String winInviter, String pageTitle, String pageLink, String pageImage, String language, String channelType, String winTitle, String statusDone, String totalUniqueJoined, String isFirstTime, String selfiImage, String isSelfiUpdated, String giveawayImage, String creatorWinAmount,String joinedCountSpcl, String userLimit,String conditions,String category, String latitude, String longitude, String distanceKm) {
         this.giveawayName = giveawayName;
         this.giveawayType = giveawayType;
         this.giveawayPdf = giveawayPdf;
@@ -35,6 +35,12 @@ public class RepoGiveawayByLink {
         this.giveawayImage = giveawayImage;
         this.creatorWinAmount = creatorWinAmount;
         this.joinedCountSpcl = joinedCountSpcl;
+        this.userLimit = userLimit;
+        this.conditions = conditions;
+        this.category = category;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.distanceKm = distanceKm;
 
     }
 
@@ -83,6 +89,17 @@ public class RepoGiveawayByLink {
 
     @SerializedName("win_type")
     private String winType;
+
+    public String getUserLimit() {
+        return userLimit;
+    }
+
+    public void setUserLimit(String userLimit) {
+        this.userLimit = userLimit;
+    }
+
+    @SerializedName("user_limit")
+    private String userLimit;
 
     @SerializedName("hint")
     private String winHint;
@@ -481,6 +498,62 @@ public class RepoGiveawayByLink {
     public void setGiveawayDiffsecond(String giveawayDiffsecond) {
         this.giveawayDiffsecond = giveawayDiffsecond;
     }
+
+    public String getConditions() {
+        return conditions;
+    }
+
+    public void setConditions(String conditions) {
+        this.conditions = conditions;
+    }
+
+    @SerializedName("conditions")
+    private String conditions;
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public String getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(String latitude) {
+        this.latitude = latitude;
+    }
+
+    public String getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(String longitude) {
+        this.longitude = longitude;
+    }
+
+    public String getDistanceKm() {
+        return distanceKm;
+    }
+
+    public void setDistanceKm(String distanceKm) {
+        this.distanceKm = distanceKm;
+    }
+
+    @SerializedName("category")
+    private String category;
+
+    @SerializedName("latitude")
+    private String latitude;
+
+    @SerializedName("longitude")
+    private String longitude;
+
+    @SerializedName("distance_km")
+    private String distanceKm;
+
 
 
 }

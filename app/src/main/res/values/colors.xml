@@ -65,6 +65,7 @@
     <color name="color18">#bdbdbd</color>
     <color name="color19">#465962</color>
     <color name="color21">#E73536</color>
+    <color name="color22">#118264</color>
 
     <integer-array name="androidcolors">
         <item>@color/color1</item>

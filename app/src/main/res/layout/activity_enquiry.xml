@@ -280,6 +280,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="5dp"
                     android:layout_marginLeft="6dp"
+                    android:visibility="gone"
                     android:layout_marginRight="6dp"
                     android:background="@drawable/dotted_line" />
 
@@ -289,7 +290,7 @@
                     android:layout_height="wrap_content"
                     android:text="Winner must complete 'selfie verification' to claim prize."
                     android:gravity="left"
-                    android:visibility="visible"
+                    android:visibility="gone"
                     android:layout_marginLeft="6dp"
                     android:layout_marginTop="5dp"
                     android:layout_marginBottom="5dp"
@@ -305,6 +306,7 @@
                     android:layout_marginTop="3dp"
                     android:layout_marginLeft="6dp"
                     android:layout_marginRight="6dp"
+
                     android:background="@drawable/dotted_line" />
 
                 <TextView
@@ -335,7 +337,7 @@
                     android:id="@+id/pinned_info_txt3"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Trezzo App is not responsible for prize distribution in Creator's--Direct reward(Non-Assured) type giveaways."
+                    android:text="Trezzo App is not responsible for prize distribution in Creator Responsible type giveaways."
                     android:gravity="left"
                     android:layout_marginLeft="6dp"
                     android:layout_marginTop="5dp"
@@ -348,7 +350,7 @@
                     android:id="@+id/pinned_info_txt4"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Creator responsible for prize distribution but winners and creators can share messages publicly from 'View details/Chat' page from 'completed giveaways'."
+                    android:text="Creator responsible for prize distribution but winners and creators can share messages publicly from 'Reward status/Chat' page from 'completed giveaways'."
                     android:gravity="left"
                     android:layout_marginLeft="6dp"
                     android:layout_marginTop="5dp"

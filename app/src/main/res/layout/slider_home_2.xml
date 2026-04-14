@@ -14,7 +14,7 @@
             android:layout_width="match_parent"
             android:layout_height="95dp"
             android:scaleType="fitXY"
-            android:src="@drawable/referfriends"/>
+            android:src="@drawable/membershipbanner"/>
 
     </androidx.cardview.widget.CardView>
 

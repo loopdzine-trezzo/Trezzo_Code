@@ -152,6 +152,15 @@ public class FragmentProfile extends Fragment {
             }
         });
 
+        binding.editProfile.setPaintFlags(binding.editProfile.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+        binding.editProfile.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                callback.onButtonClicked(binding.editProfile.getText().toString(),"4");
+            }
+        });
+
         binding.btnRefer.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -282,7 +291,7 @@ public class FragmentProfile extends Fragment {
 
                 double value = calculateReferral;
 
-                if (value > 25) {
+                if (value > 100) {
 
 
                     SharedPreferences prefs = getActivity().getSharedPreferences("MonthlyPrefs", MODE_PRIVATE);
@@ -493,7 +502,7 @@ Toast.makeText(getContext(),"Succ",Toast.LENGTH_SHORT).show();
 
 
             @Override
-            public void onSuccess(String shareValue, String shareThreshold, String actualThreshold, String referralThreshold, String referralCommision, String idreferralCommision, String referalUpi, String firebasetrigger, String updateMinimum, String updateMaximum, String referalupiFirst) {
+            public void onSuccess(String shareValue, String shareThreshold, String actualThreshold, String referralThreshold, String referralCommision, String idreferralCommision, String referalUpi, String firebasetrigger, String updateMinimum, String updateMaximum, String referalupiFirst,String distance) {
 
 
 //                binding.inviteinfo.setText(Html.fromHtml(

@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".views.activity.QRGenerator">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:src="@drawable/qrscannerback"
+        android:scaleType="centerCrop"/>
+
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:layout_margin="35dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/white"
+        android:gravity="center"
+        tools:context=".MainActivity">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:layout_marginBottom="25dp"
+            android:layout_centerVertical="true">
+
+            <ImageView
+                android:id="@+id/logoClick"
+                android:layout_width="150dp"
+                android:layout_height="45dp"
+                android:layout_centerInParent="true"
+                android:layout_gravity="center"
+                android:src="@drawable/trextxt"/>
+
+
+        </RelativeLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/txt_username"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Hi,Guest"
+                android:gravity="center"
+                android:textSize="22dp"
+                android:fontFamily="@font/anksemibold"
+                android:textColor="@color/themeblack" />
+
+            <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/animationView"
+                android:layout_toRightOf="@+id/txt_username"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_gravity="center"
+                android:layout_centerVertical="true"
+                app:lottie_rawRes="@raw/handwave"
+                app:lottie_autoPlay="true"
+                app:lottie_loop="true"/>
+        </LinearLayout>
+
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="15dp"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="20dp"
+            android:background="@drawable/radio_curve">
+
+            <RadioGroup
+                android:id="@+id/idRadioGroupOption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginLeft="20dp"
+                android:layout_marginRight="20dp"
+                android:visibility="visible"
+                android:layout_gravity="center"
+                android:gravity="center">
+
+                <!-- Radio Button 1 -->
+                <RadioButton
+                    android:id="@+id/prizeWorth"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Customer"
+                    android:visibility="visible"
+                    android:checked="true"
+                    android:layout_marginRight="10dp"
+                    android:fontFamily="@font/trupaymedium"
+                    android:textSize="16sp" />
+
+
+                <!-- Radio Button 2 -->
+                <RadioButton
+                    android:id="@+id/cashPrize"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Visitor"
+                    android:fontFamily="@font/trupaymedium"
+                    android:textSize="16sp"/>
+
+            </RadioGroup>
+
+        </LinearLayout>
+
+
+        <!--We are using this image
+            view to display our QR code-->
+        <ImageView
+            android:id="@+id/idIVQrcode"
+            android:layout_width="match_parent"
+            android:layout_height="300dp" />
+
+        <TextView
+            android:id="@+id/accessName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ask your customers to scan &amp; join the giveaway offered by"
+            android:gravity="center"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="20dp"
+            android:layout_marginTop="-20dp"
+            android:textSize="14dp"
+            android:letterSpacing=".1"
+            android:layout_gravity="center"
+            android:fontFamily="@font/ankatinregular"
+            android:textColor="@color/themeblack" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:weightSum="2"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="20dp"
+            android:layout_marginTop="20dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/give_access"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:paddingTop="10dp"
+                android:layout_marginRight="5dp"
+                android:paddingBottom="10dp"
+                android:paddingLeft="20dp"
+                android:paddingRight="20dp"
+                android:backgroundTint="#F4511E"
+                android:background="@drawable/corner_button2">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Add Manager"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:textSize="14dp"
+                    android:fontFamily="@font/anksemibold"
+                    android:textColor="@color/white" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/get_access"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="5dp"
+                android:paddingTop="10dp"
+                android:layout_weight="1"
+                android:paddingBottom="10dp"
+                android:paddingLeft="20dp"
+                android:paddingRight="20dp"
+                android:backgroundTint="#00897B"
+                android:background="@drawable/corner_button2">
+                <TextView
+                    android:id="@+id/all_filter_txt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Get Access"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:textSize="14dp"
+                    android:fontFamily="@font/anksemibold"
+                    android:textColor="@color/white" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="No internet required!"
+            android:gravity="center"
+            android:layout_marginTop="15dp"
+            android:layout_marginBottom="15dp"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="20dp"
+            android:textSize="12dp"
+            android:layout_gravity="center"
+            android:fontFamily="@font/winzyitalic"
+            android:textColor="#00B0FF" />
+
+        <!--Edit text to enter text
+            for creating a QR code-->
+        <EditText
+            android:id="@+id/idEdt"
+            android:layout_width="match_parent"
+            android:visibility="gone"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:hint="Enter your info"
+            android:inputType="text" />
+
+        <!--Button for creating a QR code-->
+        <Button
+            android:id="@+id/idBtnGenerateQR"
+            android:visibility="gone"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="30dp"
+            android:layout_marginEnd="20dp"
+            android:text="Generate QR Code" />
+
+    </LinearLayout>
+
+
+            <LinearLayout
+                android:id="@+id/qrCreate"
+                android:layout_width="match_parent"
+                android:layout_alignParentRight="true"
+                android:layout_centerInParent="true"
+                android:layout_height="45dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/corner_button2_c"
+                android:backgroundTint="@color/themeblack2"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🎁 Create Membership Card"
+                    android:gravity="center"
+                    android:textSize="16dp"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/anksemibold"
+                    android:textColor="@color/white" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </androidx.core.widget.NestedScrollView>
+
+
+
+
+
+    <include
+        android:id="@+id/alertgetaccess"
+        layout="@layout/alert_getaccess"/>
+
+    <include
+        android:id="@+id/alertgiveaccess"
+        layout="@layout/alert_giveaccess"/>
+
+    <include
+        android:id="@+id/alerterror"
+        layout="@layout/alert_error"/>
+
+</RelativeLayout>

@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--No UPI ALERT-->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:card_view="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/conditionLinear"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:visibility="gone"
+    android:clickable="true"
+    android:background="#AD000000">
+
+
+    <RelativeLayout
+        android:id="@+id/alert_dwitdraw_page"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="100dp"
+        android:layout_alignParentBottom="true">
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="-10dp"
+            android:foreground="?android:attr/selectableItemBackground"
+            card_view:cardBackgroundColor="#ffffff"
+            card_view:cardCornerRadius="10dp"
+            card_view:cardElevation="0dp"
+            card_view:cardUseCompatPadding="false" >
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/trupaybold"
+                            android:gravity="left"
+                            android:text="Giveaway Condition"
+                            android:textColor="@color/black"
+                            android:textSize="24sp" />
+
+
+                    </RelativeLayout>
+
+
+                    <LinearLayout
+                        android:id="@+id/conditionLayout1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:id="@+id/conditionTxt1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="This giveaway is not verified or guaranteed by Trezzo"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+                    </LinearLayout>
+
+
+                    <LinearLayout
+                        android:id="@+id/show_condition2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:id="@+id/conditionTxt2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="The creator is solely responsible for distributing prizes"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/show_condition3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:id="@+id/conditionTxt3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="We encourage you to review the creator’s Trezzo profile, check their history of previous successful giveaways"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                    </LinearLayout>
+
+
+                    <LinearLayout
+                        android:id="@+id/show_condition4"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:id="@+id/conditionTxt4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Also verify their authenticity through Instagram or YouTube before participating"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/show_condition5"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➢"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_marginRight="3dp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                        <TextView
+                            android:id="@+id/conditionTxt5"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Please make your decision to join based on your own review and discretion"
+                            android:gravity="left"
+                            android:lineSpacingExtra="1dp"
+                            android:fontFamily="@font/trupayregular"
+                            android:textSize="14sp"
+                            android:layout_gravity="left"
+                            android:textColor="@color/black" />
+
+                    </LinearLayout>
+
+
+
+                    <RelativeLayout
+                        android:id="@+id/conditionOkay"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="15dp"
+                        android:layout_marginBottom="5dp"
+                        android:visibility="visible"
+                        android:background="@drawable/corner_button">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Okay"
+                            android:fontFamily="@font/trupaysemibold"
+                            android:textSize="18sp"
+                            android:layout_centerInParent="true"
+                            android:layout_marginLeft="10dp"
+                            android:textColor="@color/white" />
+                    </RelativeLayout>
+
+
+
+                </LinearLayout>
+            </ScrollView>
+        </androidx.cardview.widget.CardView>
+
+
+    </RelativeLayout>
+</RelativeLayout>
+
+    <!--No UPI ALERT-->

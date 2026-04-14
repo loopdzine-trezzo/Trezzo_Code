@@ -37,6 +37,18 @@ public class RepoCommonData {
     @SerializedName("update_max")
     private String updateMaximum;
 
+    public String getDistance() {
+        return distance;
+    }
+
+    public void setDistance(String distance) {
+        this.distance = distance;
+    }
+
+    @SerializedName("distance")
+    private String distance;
+
+
 
     public String getShareValue() {
         return shareValue;

@@ -1,5 +1,7 @@
 package com.trezzo.giveaway.views.activity;
 
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -8,11 +10,13 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.view.animation.TranslateAnimation;
 import android.widget.Toast;
 
@@ -33,6 +37,7 @@ import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.textfield.TextInputEditText;
 import com.trezzo.giveaway.R;
 import com.trezzo.giveaway.adapter.AdapterCreatorList;
 import com.trezzo.giveaway.adapter.AdapterGiveaway7;
@@ -60,15 +65,18 @@ import com.trezzo.giveaway.views.fragment.FragmentMyGiveaway;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 
-public class OwnGiveaway extends AppCompatActivity implements OnUnfollowListener {
+public class OwnGiveaway extends AppCompatActivity implements OnUnfollowListener{
 
     ActivityOwnGiveawayBinding binding;
     String creatorUserID,savedUserID,chooseTab;
+
+
 
     String giveawayCount,giveawayCount2;
     APIGiveawayJoinedType apiGiveAwayType15;
@@ -85,6 +93,10 @@ public class OwnGiveaway extends AppCompatActivity implements OnUnfollowListener
     boolean isLoading = false;
     ProfileViewModel profileviewModel;
 
+    Animation slideDown;
+
+    String userFollowing ="0";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -92,7 +104,7 @@ public class OwnGiveaway extends AppCompatActivity implements OnUnfollowListener
 
         binding = ActivityOwnGiveawayBinding.inflate(getLayoutInflater());
 
-      //  EdgeToEdge.enable(this);
+        //  EdgeToEdge.enable(this);
         setContentView(binding.getRoot());
 
         Window window = getWindow();
@@ -112,6 +124,7 @@ public class OwnGiveaway extends AppCompatActivity implements OnUnfollowListener
         this.random = new Random();
 
 
+
         Intent intent = getIntent();
         creatorUserID = intent.getStringExtra("creatorID");
         chooseTab = intent.getStringExtra("chooseTab");
@@ -120,9 +133,11 @@ public class OwnGiveaway extends AppCompatActivity implements OnUnfollowListener
         savedUserID = sharedPref.getString("userid", "");
 
         callFollowCount(creatorUserID);
+        slideDown = AnimationUtils.loadAnimation(this, R.anim.slide_down);
 
 
-         profileviewModel =
+
+        profileviewModel =
                 new ViewModelProvider(this).get(ProfileViewModel.class);
 
 
@@ -196,8 +211,8 @@ public class OwnGiveaway extends AppCompatActivity implements OnUnfollowListener
 
 
         // binding.tabLayout.addTab(binding.tabLayout.newTab().setText("Giveaway"));
-        binding.tabLayout.addTab(binding.tabLayout.newTab().setText("Followers ("+getFollowCount+")"));
-        binding.tabLayout.addTab(binding.tabLayout.newTab().setText("Following ("+getFollowingCount+")"));
+        binding.tabLayout.addTab(binding.tabLayout.newTab().setText("Supporters ("+getFollowCount+")"));
+        binding.tabLayout.addTab(binding.tabLayout.newTab().setText("Supporting ("+getFollowingCount+")"));
         ViewPagerProfile viewPagerAdapter = new ViewPagerProfile(OwnGiveaway.this);
         binding.viewPager.setAdapter(viewPagerAdapter);
 
@@ -305,7 +320,137 @@ public class OwnGiveaway extends AppCompatActivity implements OnUnfollowListener
         });
 
 
+        binding.joinedGiveaway.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
 
+                APIFollowStatus apiFollowStatus = new APIFollowStatus();
+                apiFollowStatus.checkfollowRequest(creatorUserID, savedUserID, new APIFollowStatus.AuthResponseCallback() {
+
+                    @Override
+                    public void onSuccess(String isFollowing) {
+
+                        if(isFollowing.equals("1")){
+
+                            Intent intent = new Intent(getApplicationContext(), JoinedGiveaway.class);
+                            intent.putExtra("joineduserid", creatorUserID);
+                            startActivity(intent);
+
+                        }else{
+
+                            showErrorMessage("This user must support you to view the giveaways they have joined.");
+
+                        }
+                    }
+
+                    @Override
+                    public void onError(String errorCode) {
+                        showErrorMessage("This user must support you to view the giveaways they have joined.");
+                    }
+                });
+
+            }
+        });
+
+
+
+        binding.floatingBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                APIFollowStatus apiFollowStatus = new APIFollowStatus();
+                apiFollowStatus.checkfollowRequest(creatorUserID, savedUserID, new APIFollowStatus.AuthResponseCallback() {
+
+                    @Override
+                    public void onSuccess(String isFollowing) {
+
+                        if(isFollowing.equals("1")){
+
+                           binding.alertexclusive.exclusiveLayout.setVisibility(View.VISIBLE);
+
+                        }else{
+
+                           showErrorMessage("This customer must support you, then only you can send exclusive offers to them directly");
+
+                        }
+                    }
+
+                    @Override
+                    public void onError(String errorCode) {
+
+                        showErrorMessage("This customer must support you, then only you can send exclusive offers to them directly");
+                    }
+                });
+
+            }
+        });
+
+
+
+       binding.alertexclusive.editDate.setOnClickListener(v -> {
+            Calendar calendar = Calendar.getInstance();
+
+            int year = calendar.get(Calendar.YEAR);
+            int month = calendar.get(Calendar.MONTH);
+            int day = calendar.get(Calendar.DAY_OF_MONTH);
+
+            DatePickerDialog datePickerDialog = new DatePickerDialog(
+                    this,
+                    (view, selectedYear, selectedMonth, selectedDay) -> {
+                        String date = selectedDay + "/" + (selectedMonth + 1) + "/" + selectedYear;
+                        binding.alertexclusive.editDate.setText(date);
+                    },
+                    year, month, day
+            );
+
+            datePickerDialog.show();
+        });
+
+
+        binding.alertexclusive.editTime.setOnClickListener(v -> {
+            Calendar calendar = Calendar.getInstance();
+
+            int hour = calendar.get(Calendar.HOUR_OF_DAY);
+            int minute = calendar.get(Calendar.MINUTE);
+
+            TimePickerDialog timePickerDialog = new TimePickerDialog(
+                    this,
+                    (view, selectedHour, selectedMinute) -> {
+                        String time = String.format("%02d:%02d", selectedHour, selectedMinute);
+                        binding.alertexclusive.editTime.setText(time);
+                    },
+                    hour,
+                    minute,
+                    true // true = 24-hour format, false = AM/PM
+            );
+
+            timePickerDialog.show();
+        });
+
+        binding.alertexclusive.exclusiveOkay.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showErrorMessage("This feature under development!");
+                binding.alertexclusive.exclusiveLayout.setVisibility(View.GONE);
+
+                binding.alertexclusive.editDate.setText("");
+                binding.alertexclusive.editTime.setText("");
+                binding.alertexclusive.giveTitle.setText("");
+                binding.alertexclusive.givedetaial.setText("");
+            }
+        });
+
+        binding.alertexclusive.exclusiveClose.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //showErrorMessage("This feature under development!");
+                binding.alertexclusive.exclusiveLayout.setVisibility(View.GONE);
+                binding.alertexclusive.editDate.setText("");
+                binding.alertexclusive.editTime.setText("");
+                binding.alertexclusive.giveTitle.setText("");
+                binding.alertexclusive.givedetaial.setText("");
+            }
+        });
 
 
 
@@ -416,7 +561,7 @@ public class OwnGiveaway extends AppCompatActivity implements OnUnfollowListener
 
                 binding.followCount.setText(followerCount);
                 binding.followingCount.setText(followingCount);
-             //   binding.userEmail.setText(userEmail);
+                //   binding.userEmail.setText(userEmail);
 
                 binding.iconText.setVisibility(View.VISIBLE);
                 binding.iconText.setText(userName);
@@ -432,7 +577,7 @@ public class OwnGiveaway extends AppCompatActivity implements OnUnfollowListener
                 getFollowingCount = followingCount;
 
                 // ✅ UPDATE TAB COUNTS HERE
-             //   TabLayout.Tab giveawayTab = binding.tabLayout.getTabAt(0);
+                //   TabLayout.Tab giveawayTab = binding.tabLayout.getTabAt(0);
                 TabLayout.Tab followersTab = binding.tabLayout.getTabAt(0);
                 TabLayout.Tab followingTab = binding.tabLayout.getTabAt(1);
 
@@ -440,10 +585,10 @@ public class OwnGiveaway extends AppCompatActivity implements OnUnfollowListener
 //                    giveawayTab.setText("Joined Giveaway");
 //                }
                 if (followersTab != null) {
-                    followersTab.setText("Followers (" + getFollowCount + ")");
+                    followersTab.setText("Supporters (" + getFollowCount + ")");
                 }
                 if (followingTab != null) {
-                    followingTab.setText("Following (" + getFollowingCount + ")");
+                    followingTab.setText("Supporting (" + getFollowingCount + ")");
                 }
             }
 
@@ -551,6 +696,20 @@ public class OwnGiveaway extends AppCompatActivity implements OnUnfollowListener
 
     }
 
+
+    private void showErrorMessage(String content) {
+
+        binding.alerterror.errorNotify.setAnimation(slideDown);
+        binding.alerterror.errorNotify.setVisibility(View.VISIBLE);
+        binding.alerterror.errorMessage.setText(content);
+        binding.alerterror.errorNotify.setBackgroundTintList(ContextCompat.getColorStateList(getApplicationContext(),R.color.themeblack2));
+        new Handler().postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                binding.alerterror.errorNotify.setVisibility(View.GONE);
+            }
+        }, 5000);
+    }
 
 
 }

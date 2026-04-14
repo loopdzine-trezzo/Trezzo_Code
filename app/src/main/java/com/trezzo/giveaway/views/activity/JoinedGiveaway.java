@@ -39,7 +39,7 @@ import java.util.Locale;
 public class JoinedGiveaway extends AppCompatActivity {
 
     ActivityJoinedGiveawayBinding binding;
-    String savedUserID;
+    String savedUserID,joineduserid;
     APIGiveawayJoinedType apiGiveAwayType15;
     APIProfile apiProfile;
     AdapterCreatorList adapterCreatorList;
@@ -72,8 +72,18 @@ public class JoinedGiveaway extends AppCompatActivity {
 //        Intent intent = getIntent();
 //        savedUserID = intent.getStringExtra("creatorID");
 
-        SharedPreferences sharedPref = getApplicationContext().getSharedPreferences("saveUserId", Context.MODE_PRIVATE);
-        savedUserID = sharedPref.getString("userid", "");
+        Intent intent = getIntent();
+        joineduserid = intent.getStringExtra("joineduserid");
+
+
+        if(joineduserid==null||joineduserid.isEmpty()){
+            SharedPreferences sharedPref = getApplicationContext().getSharedPreferences("saveUserId", Context.MODE_PRIVATE);
+            savedUserID = sharedPref.getString("userid", "");
+        }else{
+            savedUserID = joineduserid;
+        }
+
+
 
 
         callCreatedProfile(savedUserID);
@@ -226,6 +236,13 @@ public class JoinedGiveaway extends AppCompatActivity {
                             intent.putExtra("giveawayImage", item.getGiveawayImage());
                             intent.putExtra("creatorWinAmount", item.getCreatorWinAmount());
                             intent.putExtra("joinedCountSpcl", item.getJoinedCountSpcl());
+                            intent.putExtra("userLimit", item.getUserLimit());
+                            intent.putExtra("conditions", item.getConditions());
+                            intent.putExtra("distanceKm", item.getDistanceKm());
+                            intent.putExtra("latitude", item.getLatitude());
+                            intent.putExtra("longitude", item.getLongitude());
+                            intent.putExtra("visitor_limit", item.getVisitorLimit());
+                            intent.putExtra("visitor_joined", item.getVisitorJoined());
                             startActivity(intent);
 
                         } else {
@@ -268,6 +285,7 @@ public class JoinedGiveaway extends AppCompatActivity {
                             intent.putExtra("giveawayImage", item.getGiveawayImage());
                             intent.putExtra("creatorWinAmount", item.getCreatorWinAmount());
                             intent.putExtra("joinedCountSpcl", item.getJoinedCountSpcl());
+                            intent.putExtra("conditions", item.getConditions());
                             startActivity(intent);
 
 //

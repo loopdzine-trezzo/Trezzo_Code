@@ -14,6 +14,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import com.trezzo.giveaway.adapter.AdapterFollowerList;
 import com.trezzo.giveaway.controllers.APIFollowRequest;
+import com.trezzo.giveaway.controllers.APIFollowStatus;
 import com.trezzo.giveaway.controllers.APIFollowerList;
 import com.trezzo.giveaway.controllers.APIPdfClick;
 import com.trezzo.giveaway.controllers.APIUnFollowRequest;
@@ -123,66 +124,139 @@ public class FragmentFollowers extends Fragment {
 
     private void callApiFollowers(int pageId) {
 
-        if (pageId > limitValue) {
-            binding.progressLoading.setVisibility(View.GONE);
-            return;
-        }
 
-        apiFollowerList = new APIFollowerList();
-        apiFollowerList.getFolloweList(creatoruserId, pageId, new APIFollowerList.AuthResponseCallback() {
+        checkFollowStatus(saveduserID, creatoruserId,pageId);
+
+
+
+    }
+
+    private void checkFollowStatus(String saveduserID, String creatoruserId,int pageId ) {
+
+        APIFollowStatus apiFollowStatus = new APIFollowStatus();
+        apiFollowStatus.checkfollowRequest(saveduserID, creatoruserId, new APIFollowStatus.AuthResponseCallback() {
 
             @Override
-            public void onSuccess(List<RepoFollowers> modifiedList, String totalRecord, int totalPage) {
+            public void onSuccess(String isFollowing) {
 
-                binding.progressLoading.setVisibility(View.GONE);
-                binding.alertNoData.nodataError.setVisibility(View.GONE);
-                binding.recyclerView.setVisibility(View.VISIBLE);
+                if(isFollowing.equals("1")){
 
-             //   sendTotal(totalRecord);
-
-
-                if (pageId == 0) {
-                    // Clear the adapter data if it's the first page
-                    if (adapterFollowerList != null) {
-                        adapterFollowerList.getData().clear();
+                    if (pageId > limitValue) {
+                        binding.progressLoading.setVisibility(View.GONE);
+                        return;
                     }
-                }
 
-                if (adapterFollowerList == null) {
+                    apiFollowerList = new APIFollowerList();
+                    apiFollowerList.getFolloweList(creatoruserId, pageId, new APIFollowerList.AuthResponseCallback() {
+
+                        @Override
+                        public void onSuccess(List<RepoFollowers> modifiedList, String totalRecord, int totalPage) {
+
+                            binding.progressLoading.setVisibility(View.GONE);
+                            binding.alertNoData.nodataError.setVisibility(View.GONE);
+                            binding.recyclerView.setVisibility(View.VISIBLE);
+
+                            //   sendTotal(totalRecord);
 
 
-                    adapterFollowerList = new AdapterFollowerList(
-                            requireContext(),  creatoruserId,saveduserID, // Context
-                            modifiedList,      // List<RepoFollowers>
-                            new OnFollowClickListener() {
-                                @Override
-                                public void onFollowClick(int position, String followType, String followingID) {
-
-                                    if(followType.equals("1")){
-
-                                        callFollowerRequest(creatoruserId, followingID);
-
-                                    }else{
-
-                                        callUnFollowerRequest(creatoruserId, followingID);
-                                    }
-
+                            if (pageId == 0) {
+                                // Clear the adapter data if it's the first page
+                                if (adapterFollowerList != null) {
+                                    adapterFollowerList.getData().clear();
                                 }
                             }
-                    );
 
-                    binding.recyclerView.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
-                    binding.recyclerView.setAdapter(adapterFollowerList);
+                            if (adapterFollowerList == null) {
 
+
+                                adapterFollowerList = new AdapterFollowerList(
+                                        requireContext(),  creatoruserId,saveduserID, // Context
+                                        modifiedList,      // List<RepoFollowers>
+                                        new OnFollowClickListener() {
+                                            @Override
+                                            public void onFollowClick(int position, String followType, String followingID) {
+
+                                                if(followType.equals("1")){
+
+                                                    callFollowerRequest(creatoruserId, followingID);
+
+                                                }else{
+
+                                                    callUnFollowerRequest(creatoruserId, followingID);
+                                                }
+
+                                            }
+                                        }
+                                );
+
+                                binding.recyclerView.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
+                                binding.recyclerView.setAdapter(adapterFollowerList);
+
+
+                            }else{
+
+                                adapterFollowerList.getData().addAll(modifiedList);
+                                adapterFollowerList.notifyDataSetChanged();
+                            }
+
+                            limitValue =totalPage-1;
+
+                        }
+
+                        @Override
+                        public void onError(String errorCode) {
+                            binding.progressLoading.setVisibility(View.GONE);
+                            binding.recyclerView.setVisibility(View.GONE);
+
+                            binding.alertNoData.nodataError.setVisibility(View.VISIBLE);
+                            binding.alertNoData.nodataTitle.setText("No Supporters yet!");
+                            binding.alertNoData.nodataContent.setText("When people support, they’ll appear here.");
+
+                        }
+
+
+                    });
 
                 }else{
 
-                    adapterFollowerList.getData().addAll(modifiedList);
-                    adapterFollowerList.notifyDataSetChanged();
+
+                    apiFollowerList = new APIFollowerList();
+                    apiFollowerList.getFolloweList(creatoruserId, pageId, new APIFollowerList.AuthResponseCallback() {
+
+                        @Override
+                        public void onSuccess(List<RepoFollowers> modifiedList, String totalRecord, int totalPage) {
+                            binding.progressLoading.setVisibility(View.GONE);
+                            binding.recyclerView.setVisibility(View.GONE);
+
+                            binding.alertNoData.nodataError.setVisibility(View.VISIBLE);
+                            binding.alertNoData.nodataTitle.setVisibility(View.GONE);
+                            binding.alertNoData.nodataContent.setText("You must support this user to view their supporters list.");
+
+
+                        }
+
+                        @Override
+                        public void onError(String errorCode) {
+                            binding.progressLoading.setVisibility(View.GONE);
+                            binding.recyclerView.setVisibility(View.GONE);
+
+                            binding.alertNoData.nodataError.setVisibility(View.VISIBLE);
+                            binding.alertNoData.nodataTitle.setText("No Supporters yet!");
+                            binding.alertNoData.nodataContent.setText("When people support, they’ll appear here.");
+
+                        }
+
+
+                    });
+
+//                    binding.progressLoading.setVisibility(View.GONE);
+//                    binding.recyclerView.setVisibility(View.GONE);
+//
+//                    binding.alertNoData.nodataError.setVisibility(View.VISIBLE);
+//                    binding.alertNoData.nodataTitle.setText("Follow Required");
+//                    binding.alertNoData.nodataContent.setText("You need to follow this user to view the follower list.");
+
                 }
-
-                limitValue =totalPage-1;
-
             }
 
             @Override
@@ -191,12 +265,10 @@ public class FragmentFollowers extends Fragment {
                 binding.recyclerView.setVisibility(View.GONE);
 
                 binding.alertNoData.nodataError.setVisibility(View.VISIBLE);
-                binding.alertNoData.nodataTitle.setText("No Followers yet!");
-                binding.alertNoData.nodataContent.setText("When people follow you, they’ll appear here.");
+                binding.alertNoData.nodataTitle.setVisibility(View.GONE);
+                binding.alertNoData.nodataContent.setText("You must support this user to view their supporters list.");
 
             }
-
-
         });
 
     }

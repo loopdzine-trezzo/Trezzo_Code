@@ -5,6 +5,9 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
+import android.graphics.drawable.Icon;
 import android.location.Address;
 import android.location.Geocoder;
 import android.location.LocationManager;
@@ -52,9 +55,12 @@ import com.trezzo.giveaway.databinding.ActivityAuthenticationBinding;
 import com.trezzo.giveaway.views.activity.MainActivity;
 import com.trezzo.giveaway.controllers.APICheckUser;
 import com.trezzo.giveaway.views.activity.OwnGiveaway;
+import com.trezzo.giveaway.views.activity.QRGenerator;
 import com.trezzo.giveaway.views.activity.TestingActvity;
 
 import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -123,7 +129,7 @@ public class AuthenticationActivity extends AppCompatActivity {
         slideDown = AnimationUtils.loadAnimation(this, R.anim.slide_down);
 
         /*TEXT Call*/
-        String htmlText = "Predict & Win Daily, Get <font color='#4D43FE'>Rewarded</font> Instantly";
+        String htmlText = "Join Giveaways Around You & <font color='#4D43FE'>Win Rewards</font> Daily";
         binding.txtTitle.setText(Html.fromHtml(htmlText, Html.FROM_HTML_MODE_LEGACY));
 
         /*Image Call*/
@@ -146,16 +152,56 @@ public class AuthenticationActivity extends AppCompatActivity {
 
                 // Trigger Google Sign-In
 
-//                binding.progressLoading.setVisibility(View.VISIBLE);
-//                binding.btnGooglesignin.setVisibility(View.GONE);
-//
-//                Intent signInIntent = googleSignInClient.getSignInIntent();
-//                signInLauncher.launch(signInIntent);
+                binding.progressLoading.setVisibility(View.VISIBLE);
+                binding.btnGooglesignin.setVisibility(View.GONE);
 
-             CallRegisterApi(binding.editEmailId.getText().toString());
+                Intent signInIntent = googleSignInClient.getSignInIntent();
+                signInLauncher.launch(signInIntent);
 
+         // CallRegisterApi(binding.editEmailId.getText().toString());
 
+            }
+        });
 
+        //SHORTCUT
+        binding.btnShortcut.setOnClickListener(new View.OnClickListener() {
+            @RequiresApi(api = Build.VERSION_CODES.O)
+            @Override
+            public void onClick(View v) {
+
+                ShortcutManager shortcutManager = getSystemService(ShortcutManager.class);
+
+                if (shortcutManager != null && shortcutManager.isRequestPinShortcutSupported()) {
+
+                    boolean shortcutExists = false;
+
+                    for (ShortcutInfo shortcut : shortcutManager.getPinnedShortcuts()) {
+                        if ("shortcut_id".equals(shortcut.getId())) {
+                            shortcutExists = true;
+                            break;
+                        }
+                    }
+
+                    if (!shortcutExists) {
+                        ShortcutInfo shortcut = new ShortcutInfo.Builder(AuthenticationActivity.this, "shortcut_id")
+                                .setShortLabel("Trezzo QR")
+                                .setLongLabel("Trezzo QR")
+                                .setIcon(Icon.createWithResource(AuthenticationActivity.this, R.mipmap.ic_launcher_qr))
+                                .setIntent(new Intent(AuthenticationActivity.this, QRGenerator.class)
+                                        .setAction(Intent.ACTION_VIEW))
+                                .build();
+
+                        shortcutManager.requestPinShortcut(shortcut, null);
+                        showErrorMessage("Shortcut created on your phone home screen to generate QR as merchant");
+                    } else {
+                       // showErrorMessage("Shortcut already exists on home screen");
+                        Intent intent = new Intent(getApplicationContext(),QRGenerator.class);
+                        startActivity(intent);
+                    }
+                }else{
+                    Intent intent = new Intent(getApplicationContext(),QRGenerator.class);
+                    startActivity(intent);
+                }
 
             }
         });
@@ -273,6 +319,12 @@ public class AuthenticationActivity extends AppCompatActivity {
                 editor.putString("userName", userName);
                 editor.putString("emailID", emailId);
                 editor.apply();
+
+//                SharedPreferences prefs = getSharedPreferences("MyPrefs", MODE_PRIVATE);
+//                String todayDate = getTodayDate();
+//                SharedPreferences.Editor editorQR = prefs.edit();
+//                editorQR.putString("last_click_date", todayDate);
+//                editorQR.apply();
 
                 Intent intent = new Intent(getApplicationContext(), MainActivity.class);
                 startActivity(intent);
@@ -480,6 +532,10 @@ public class AuthenticationActivity extends AppCompatActivity {
 
     //GPS LOCATION FUNCTION
 
+    private String getTodayDate() {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd", Locale.getDefault());
+        return sdf.format(new Date());
+    }
 
 
 }

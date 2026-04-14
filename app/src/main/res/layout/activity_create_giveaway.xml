@@ -71,6 +71,18 @@
         android:id="@+id/twoXinfo"
         layout="@layout/alert_2xinfo"/>
 
+    <include
+        android:id="@+id/scanEarn"
+        layout="@layout/alert_scanearn"/>
+
+    <include
+        android:id="@+id/sprGiveaway"
+        layout="@layout/alert_sprgiveaway"/>
+
+    <include
+        android:id="@+id/prmEarn"
+        layout="@layout/alert_prmearn"/>
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">

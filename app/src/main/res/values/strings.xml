@@ -25,4 +25,7 @@
     <string name="hello_blank_fragment">Hello blank fragment</string>
 
 
+    <string name="shortcut_short_label">Open Screen</string>
+    <string name="shortcut_long_label">Open New Activity</string>
+
 </resources>

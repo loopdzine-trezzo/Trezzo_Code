@@ -16,9 +16,9 @@ public class APICreateGiveawayType {
         void onError(String responseCode);
     }
 
-    public void getCreateGiveaway(String userId, String giveawayName,String endDate, String language, String prizeAmount, String channelType, String channelLink, String winningNumber, String pdfPassword, String pdfFile, String verified,String title, String postLink, String condition,String channelImage, String contestType,String isFirstTime, APICreateGiveawayType.AuthResponseCallback callback) {
+    public void getCreateGiveaway(String userId, String giveawayName,String endDate, String language, String prizeAmount, String channelType, String channelLink, String winningNumber, String pdfPassword, String pdfFile, String verified,String title, String postLink, String condition,String channelImage, String contestType,String isFirstTime,String resultType,String userLimit,String creatorWinning, APICreateGiveawayType.AuthResponseCallback callback) {
 
-        call = APIClient.getInstance().getApi().createGiveawayType(userId,giveawayName,endDate,language,prizeAmount,channelType,channelLink,winningNumber,pdfPassword,pdfFile, verified, title, postLink, condition,"",contestType,isFirstTime);
+        call = APIClient.getInstance().getApi().createGiveawayType(userId,giveawayName,endDate,language,prizeAmount,channelType,channelLink,winningNumber,pdfPassword,pdfFile, verified, title, postLink, condition,channelImage,contestType,isFirstTime,resultType,userLimit,creatorWinning);
         call.enqueue(new Callback<ModelCreateGiveaway>() {
             @Override
             public void onResponse(Call<ModelCreateGiveaway> call, Response<ModelCreateGiveaway> response) {

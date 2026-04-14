@@ -16,6 +16,7 @@ import com.trezzo.giveaway.model.ModelFollowStatus;
 import com.trezzo.giveaway.model.ModelFollowers;
 import com.trezzo.giveaway.model.ModelFollowing;
 import com.trezzo.giveaway.model.ModelGiveawayByLink;
+import com.trezzo.giveaway.model.ModelGiveawayByUserId;
 import com.trezzo.giveaway.model.ModelGiveawayComplete;
 import com.trezzo.giveaway.model.ModelGiveawayContest;
 import com.trezzo.giveaway.model.ModelGiveawayMessage;
@@ -25,8 +26,10 @@ import com.trezzo.giveaway.model.ModelParticipantOwn;
 import com.trezzo.giveaway.model.ModelProfile;
 import com.trezzo.giveaway.model.ModelReferral;
 import com.trezzo.giveaway.model.ModelRegistration;
+import com.trezzo.giveaway.model.ModelUpdateName;
 import com.trezzo.giveaway.model.ModelUpdatePDF;
 import com.trezzo.giveaway.model.ModelUpdateProfile;
+import com.trezzo.giveaway.model.ModelUpdateQR;
 
 import retrofit2.Call;
 import retrofit2.http.Field;
@@ -86,7 +89,8 @@ public interface APIInterface {
 
             @Field("id") String giveawayId,
             @Field("user_id") String userId,
-            @Field("prediction_code") String predictionCode
+            @Field("prediction_code") String predictionCode,
+            @Field("is_visitor") String joinGiveawayContest
     );
 
     @FormUrlEncoded
@@ -135,6 +139,20 @@ public interface APIInterface {
             @Field("package_name") String packageName
     );
 
+
+    @FormUrlEncoded
+    @POST("chk_package_limit")
+    Call<ModelUpdateQR> checkQRCode(
+            @Field("package_name") String packageName
+    );
+
+
+    @FormUrlEncoded
+    @POST("update_package")
+    Call<ModelUpdateQR> updateQRCode(
+            @Field("package_name") String packageName
+    );
+
     @GET("common_data")
     Call<ModelCommonData> commonData();
 
@@ -149,6 +167,15 @@ public interface APIInterface {
             @Field("user_id") String userId,
             @Field("special_buy") String specialBuy,
             @Field("claim_status") String claimStatus
+
+    );
+
+    @FormUrlEncoded
+    @POST("update_name")
+    Call<ModelUpdateName> updateName(
+
+         @Field("user_id") String userId,
+          @Field("user_name") String userName
 
     );
 
@@ -230,6 +257,39 @@ public interface APIInterface {
 
     @FormUrlEncoded
     @POST("create_giveaway")
+    Call<ModelCreateGiveaway> createGiveawaySuper(
+
+            @Field("user_id") String userID,
+            @Field("name") String name,
+            @Field("end_date") String endDate,
+            @Field("language") String language,
+            @Field("prize_value") String prizeValue,
+            @Field("channel_type") String channelType,
+            @Field("channel_link") String channelLink,
+            @Field("winning_number") String winningNumber,
+            @Field("pdf_password") String pdfPassword,
+            @Field("pdf_file") String pdfFile,
+            @Field("verified") String verified,
+            @Field("title") String title,
+            @Field("postlink") String postlink,
+            @Field("conditions") String conditions,
+            @Field("channel_image") String channelImage,
+            @Field("contest_type") String contestType,
+            @Field("is_first_time") String isFirstTime,
+            @Field("result_type") String resultType,
+            @Field("user_limit") String userLimit,
+            @Field("creator_winning_amount") String creatorWinning,
+            @Field("giveaway_image") String giveawayImage,
+            @Field("giveaway_image_ext") String giveawayImageExt,
+            @Field("latitude") String latitude,
+            @Field("longitude") String longitude,
+            @Field("category") String category,
+            @Field("visitor_limit") String visitor_limit
+
+    );
+
+    @FormUrlEncoded
+    @POST("create_giveaway")
     Call<ModelCreateGiveaway> createGiveawayType(
             @Field("user_id") String userID,
             @Field("name") String name,
@@ -247,7 +307,10 @@ public interface APIInterface {
             @Field("conditions") String conditions,
             @Field("channel_image") String channelImage,
             @Field("contest_type") String contestType,
-            @Field("is_first_time") String isFirstTime
+            @Field("is_first_time") String isFirstTime,
+            @Field("result_type") String resultType,
+            @Field("user_limit") String userLimit,
+            @Field("creator_winning_amount") String creatorWinning
     );
 
 
@@ -303,6 +366,15 @@ public interface APIInterface {
     Call<ModelGiveawayContest> giveawayCreator(
             @Field("filter") String contestType,
             @Field("page") String pageId
+    );
+
+    @FormUrlEncoded
+    @POST("giveaway_contest_live_location")
+    Call<ModelGiveawayContest> giveawayLocation(
+            @Field("latitude") String latitude,
+            @Field("longitude") String longitude,
+            @Field("filter") String category,
+            @Field("type") String giveawaytype
     );
 
 
@@ -376,6 +448,12 @@ public interface APIInterface {
             @Field("giveaway_id") String channelLink
     );
 
+    @FormUrlEncoded
+    @POST("giveaway_detail_by_userid")
+    Call<ModelGiveawayByUserId> giveawayByUserId(
+            @Field("user_id") String channelLink
+    );
+
 
     @GET("check_locatiom")
     Call<ModelCheckLocation> checkLocation();
@@ -387,5 +465,19 @@ public interface APIInterface {
             @Field("ticket") String ticket
     );
 
+    @FormUrlEncoded
+    @POST("update_offer_id")
+    Call<ModelUpdateQR> updateOfferId(
+            @Field("package_name") String packageName,
+            @Field("customer_name") String customerName,
+            @Field("business_name") String businessName,
+            @Field("visits_required") String visitsRequired,
+            @Field("min_amount") String minAmount,
+            @Field("reward_value") String rewardValue,
+            @Field("phone_no") String phoneNo,
+            @Field("email_id") String emailId,
+            @Field("current_visits") String currentVisits
+
+    );
 
 }

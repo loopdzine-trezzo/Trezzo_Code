@@ -399,6 +399,9 @@ public class FragmentCompleted extends Fragment {
                         intent.putExtra("giveawayImage", item.getGiveawayImage());
                         intent.putExtra("creatorWinAmount", item.getCreatorWinAmount());
                         intent.putExtra("joinedCountSpcl", item.getJoinedCountSpcl());
+                        intent.putExtra("conditions", item.getConditions());
+                        intent.putExtra("visitor_limit", item.getVisitorLimit());
+                        intent.putExtra("visitor_joined", item.getVisitorJoined());
 
                         startActivity(intent);
 
@@ -606,7 +609,7 @@ public class FragmentCompleted extends Fragment {
                         intent.putExtra("giveawayImage", item.getGiveawayImage());
                         intent.putExtra("creatorWinAmount", item.getCreatorWinAmount());
                         intent.putExtra("joinedCountSpcl", item.getJoinedCountSpcl());
-
+                        intent.putExtra("userLimit", item.getUserLimit());
                         getActivity().startActivity(intent);
 
                     } else {
@@ -651,7 +654,9 @@ public class FragmentCompleted extends Fragment {
                         intent.putExtra("giveawayImage", item.getGiveawayImage());
                         intent.putExtra("creatorWinAmount", item.getCreatorWinAmount());
                         intent.putExtra("joinedCountSpcl", item.getJoinedCountSpcl());
-
+                        intent.putExtra("conditions", item.getConditions());
+                        intent.putExtra("visitor_limit", item.getVisitorLimit());
+                        intent.putExtra("visitor_joined", item.getVisitorJoined());
                         startActivity(intent);
 //
 

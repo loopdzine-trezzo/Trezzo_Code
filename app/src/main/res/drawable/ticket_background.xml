@@ -1,0 +1,99 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Main background -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/white"/>
+            <corners android:radius="25dp"/>
+        </shape>
+    </item>
+
+    <!-- LEFT SIDE CUTS -->
+    <!-- Repeat 10 circles -->
+
+    <!-- 1 -->
+    <item android:left="-15dp" android:top="10dp">
+        <shape android:shape="oval">
+            <size android:width="30dp" android:height="30dp"/>
+            <solid android:color="@android:color/transparent"/>
+        </shape>
+    </item>
+
+    <!-- 2 -->
+    <item android:left="-15dp" android:top="60dp">
+        <shape android:shape="oval">
+            <size android:width="30dp" android:height="30dp"/>
+            <solid android:color="@android:color/transparent"/>
+        </shape>
+    </item>
+
+    <!-- 3 -->
+    <item android:left="-15dp" android:top="110dp">
+        <shape android:shape="oval">
+            <size android:width="30dp" android:height="30dp"/>
+            <solid android:color="@android:color/transparent"/>
+        </shape>
+    </item>
+
+    <!-- 4 -->
+    <item android:left="-15dp" android:top="160dp">
+        <shape android:shape="oval">
+            <size android:width="30dp" android:height="30dp"/>
+            <solid android:color="@android:color/transparent"/>
+        </shape>
+    </item>
+
+    <!-- 5 -->
+    <item android:left="-15dp" android:top="210dp">
+        <shape android:shape="oval">
+            <size android:width="30dp" android:height="30dp"/>
+            <solid android:color="@android:color/transparent"/>
+        </shape>
+    </item>
+
+    <!-- 6 -->
+    <item android:left="-15dp" android:top="260dp">
+        <shape android:shape="oval">
+            <size android:width="30dp" android:height="30dp"/>
+            <solid android:color="@android:color/transparent"/>
+        </shape>
+    </item>
+
+    <!-- 7 -->
+    <item android:left="-15dp" android:top="310dp">
+        <shape android:shape="oval">
+            <size android:width="30dp" android:height="30dp"/>
+            <solid android:color="@android:color/transparent"/>
+        </shape>
+    </item>
+
+    <!-- 8 -->
+    <item android:left="-15dp" android:top="360dp">
+        <shape android:shape="oval">
+            <size android:width="30dp" android:height="30dp"/>
+            <solid android:color="@android:color/transparent"/>
+        </shape>
+    </item>
+
+    <!-- 9 -->
+    <item android:left="-15dp" android:top="410dp">
+        <shape android:shape="oval">
+            <size android:width="30dp" android:height="30dp"/>
+            <solid android:color="@android:color/transparent"/>
+        </shape>
+    </item>
+
+    <!-- 10 -->
+    <item android:left="-15dp" android:top="460dp">
+        <shape android:shape="oval">
+            <size android:width="30dp" android:height="30dp"/>
+            <solid android:color="@android:color/transparent"/>
+        </shape>
+    </item>
+
+
+    <!-- RIGHT SIDE CUTS (mirror of left) -->
+
+
+
+</layer-list>

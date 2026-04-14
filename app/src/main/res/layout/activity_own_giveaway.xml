@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+
+<LinearLayout
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -107,8 +114,8 @@
 
                 <de.hdodenhof.circleimageview.CircleImageView
                     android:id="@+id/img_profile"
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
+                    android:layout_width="100dp"
+                    android:layout_height="100dp"
                     android:background="@drawable/circle_button"
                     android:backgroundTint="#E4E4E4" />
 
@@ -145,8 +152,8 @@
 
                     <TextView
                         android:id="@+id/user_name"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
                         android:text=""
                         android:gravity="left"
                         android:lineSpacingExtra="-6dp"
@@ -217,7 +224,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="followers"
+                                android:text="supporters"
                                 android:layout_marginTop="-4dp"
                                 android:layout_centerVertical="true"
                                 android:lineSpacingExtra="1dp"
@@ -251,7 +258,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="following"
+                                android:text="supporting"
                                 android:layout_marginTop="-4dp"
                                 android:layout_centerVertical="true"
                                 android:lineSpacingExtra="1dp"
@@ -264,6 +271,68 @@
 
                     </LinearLayout>
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:layout_gravity="bottom"
+                    android:orientation="horizontal">
+
+
+                    <LinearLayout
+                        android:id="@+id/followClick"
+                        android:layout_width="match_parent"
+                        android:layout_alignParentRight="true"
+                        android:layout_height="36dp"
+                        android:gravity="center"
+                        android:visibility="visible"
+                        android:background="@drawable/follow_background2"
+                        android:backgroundTint="#4a5df9"
+                        android:orientation="horizontal"
+                        android:clickable="true"
+                        android:paddingTop="3dp"
+                        android:paddingBottom="3dp"
+                        android:paddingLeft="5dp"
+                        android:paddingRight="5dp"
+                        android:focusable="true">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Follow"
+                            android:textSize="14sp"
+                            android:fontFamily="@font/sfbld"
+                            android:textColor="#FFFFFF" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/unfollowClick"
+                        android:layout_width="match_parent"
+                        android:layout_alignParentRight="true"
+                        android:layout_height="36dp"
+                        android:gravity="center"
+                        android:visibility="gone"
+                        android:background="@drawable/follow_background2"
+                        android:backgroundTint="#f0f2f5"
+                        android:orientation="horizontal"
+                        android:clickable="true"
+                        android:paddingTop="3dp"
+                        android:paddingBottom="3dp"
+                        android:paddingLeft="5dp"
+                        android:paddingRight="5dp"
+                        android:focusable="true">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Following"
+                            android:textSize="14sp"
+                            android:fontFamily="@font/sfbld"
+                            android:textColor="#0c1014" />
+
+                    </LinearLayout>
+                </LinearLayout>
 
                 </LinearLayout>
 
@@ -316,22 +385,21 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:weightSum="2"
-            android:layout_marginTop="30dp"
+            android:layout_marginTop="20dp"
             android:layout_gravity="bottom"
             android:orientation="horizontal">
 
-
             <LinearLayout
-                android:id="@+id/followClick"
+                android:id="@+id/joinedGiveaway"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:layout_marginRight="3dp"
+                android:layout_marginRight="8dp"
                 android:layout_alignParentRight="true"
                 android:layout_height="36dp"
                 android:gravity="center"
                 android:visibility="visible"
                 android:background="@drawable/follow_background2"
-                android:backgroundTint="#4a5df9"
+                android:backgroundTint="#1A00897B"
                 android:orientation="horizontal"
                 android:clickable="true"
                 android:paddingTop="3dp"
@@ -343,39 +411,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Follow"
+                    android:text="Joined Giveaways"
                     android:textSize="14sp"
                     android:fontFamily="@font/sfbld"
-                    android:textColor="#FFFFFF" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/unfollowClick"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_marginRight="3dp"
-                android:layout_alignParentRight="true"
-                android:layout_height="36dp"
-                android:gravity="center"
-                android:visibility="gone"
-                android:background="@drawable/follow_background2"
-                android:backgroundTint="#f0f2f5"
-                android:orientation="horizontal"
-                android:clickable="true"
-                android:paddingTop="3dp"
-                android:paddingBottom="3dp"
-                android:paddingLeft="5dp"
-                android:paddingRight="5dp"
-                android:focusable="true">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Following"
-                    android:textSize="14sp"
-                    android:fontFamily="@font/sfbld"
-                    android:textColor="#0c1014" />
+                    android:textColor="#00897B" />
 
             </LinearLayout>
 
@@ -384,13 +423,13 @@
                 android:id="@+id/giveawayList"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:layout_marginLeft="3dp"
+                android:layout_marginLeft="8dp"
                 android:layout_alignParentRight="true"
                 android:layout_height="36dp"
                 android:gravity="center"
                 android:visibility="visible"
                 android:background="@drawable/follow_background2"
-                android:backgroundTint="#f0f2f5"
+                android:backgroundTint="#1DFB8C00"
                 android:orientation="horizontal"
                 android:clickable="true"
                 android:paddingTop="3dp"
@@ -402,10 +441,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Giveaways"
+                    android:text="Created Giveaways"
                     android:textSize="14sp"
                     android:fontFamily="@font/sfbld"
-                    android:textColor="#0c1014" />
+                    android:textColor="#FB8C00" />
 
             </LinearLayout>
 
@@ -418,6 +457,12 @@
 
 
     </LinearLayout>
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:layout_marginTop="0dp"
+        android:background="#F0F0F0"/>
 
 
     <com.google.android.material.tabs.TabLayout
@@ -462,3 +507,69 @@
 
 
 </LinearLayout>
+
+    <include
+        android:id="@+id/alerterror"
+        layout="@layout/alert_error"/>
+
+
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="25dp"
+        android:orientation="vertical"
+        android:layout_alignParentRight="true"
+        android:layout_alignParentBottom="true">
+
+        <!-- Circular Text -->
+
+
+        <!-- Button -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/floatingBtn"
+            android:layout_width="73dp"
+            android:layout_height="73dp"
+            android:layout_gravity="center"
+            app:cardCornerRadius="100dp"
+            app:cardElevation="2dp">
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/giftfloat_grad">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true">
+                    <com.trezzo.giveaway.helper.CircularTextView
+                        android:layout_width="73dp"
+                        android:layout_height="73dp" />
+
+                    <com.airbnb.lottie.LottieAnimationView
+                        android:id="@+id/animationView"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:layout_gravity="center"
+                        app:lottie_rawRes="@raw/giftyellow"
+                        app:lottie_autoPlay="true"
+                        app:lottie_loop="true"/>
+                </FrameLayout>
+
+
+            </RelativeLayout>
+
+        </androidx.cardview.widget.CardView>
+
+    </LinearLayout>
+
+
+
+    <include
+        android:id="@+id/alertexclusive"
+        layout="@layout/alert_exclusive"/>
+
+
+
+</RelativeLayout>

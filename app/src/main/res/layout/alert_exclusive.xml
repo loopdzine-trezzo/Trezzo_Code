@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--No UPI ALERT-->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:card_view="http://schemas.android.com/tools"
+    android:id="@+id/exclusiveLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:visibility="gone"
+    android:clickable="true"
+    android:background="#AD000000">
+
+
+    <RelativeLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="100dp"
+        android:layout_alignParentBottom="true">
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="-10dp"
+            android:foreground="?android:attr/selectableItemBackground"
+            card_view:cardBackgroundColor="#ffffff"
+            card_view:cardCornerRadius="10dp"
+            card_view:cardElevation="0dp"
+            card_view:cardUseCompatPadding="false" >
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/trupaybold"
+                            android:gravity="left"
+                            android:text="🎁 Send Exclusive Offer  💝"
+                            android:textColor="@color/black"
+                            android:textSize="18sp" />
+                        <ImageView
+                            android:id="@+id/exclusiveClose"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/outline_close_24"
+                            android:layout_alignParentRight="true"
+                            android:layout_centerVertical="true"/>
+
+                    </RelativeLayout>
+
+
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                        app:boxBackgroundColor="#F2F2F7"
+                        app:hintTextColor="@color/editcolor1"
+                        android:textColorHint="@color/editcolor2">
+
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/giveTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="55dp"
+                            android:inputType="text"
+                            android:gravity="left"
+                            android:textSize="16sp"
+                            android:fontFamily="@font/trupaymedium"
+                            android:textColor="@color/themeblack2"
+                            android:hint="Gift Title" />
+
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <LinearLayout
+                        android:id="@+id/timeHideHeader"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:weightSum="2"
+                        android:layout_marginTop="15dp"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginRight="5dp"
+                            android:layout_weight="1">
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                                app:boxBackgroundColor="#F6F7FA"
+                                app:hintTextColor="#9D9FA0">
+
+                                <com.google.android.material.textfield.TextInputLayout
+                                    android:id="@+id/textInputDate"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                                    app:boxBackgroundColor="#F2F2F7"
+                                    app:hintTextColor="@color/editcolor1"
+                                    android:textColorHint="@color/editcolor2">
+
+
+                                    <com.google.android.material.textfield.TextInputEditText
+                                        android:id="@+id/edit_date"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="55dp"
+                                        android:gravity="left"
+                                        android:textSize="16sp"
+                                        android:focusable="false"
+                                        android:focusableInTouchMode="false"
+                                        android:clickable="true"
+                                        android:inputType="none"
+                                        android:fontFamily="@font/trupaymedium"
+                                        android:textColor="@color/themeblack2"
+                                        android:hint="Offer End Date" />
+
+
+                                </com.google.android.material.textfield.TextInputLayout>
+
+                            </com.google.android.material.textfield.TextInputLayout>
+
+
+
+                        </LinearLayout>
+
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="5dp"
+                            android:layout_weight="1">
+
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                                app:boxBackgroundColor="#F6F7FA"
+                                app:hintTextColor="#9D9FA0">
+
+                                <com.google.android.material.textfield.TextInputLayout
+                                    android:id="@+id/textInputTime"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                                    app:boxBackgroundColor="#F2F2F7"
+                                    app:hintTextColor="@color/editcolor1"
+                                    android:textColorHint="@color/editcolor2">
+
+
+                                    <com.google.android.material.textfield.TextInputEditText
+                                        android:id="@+id/edit_time"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="55dp"
+                                        android:gravity="left"
+                                        android:textSize="16sp"
+                                        android:focusable="false"
+                                        android:focusableInTouchMode="false"
+                                        android:clickable="true"
+                                        android:inputType="none"
+                                        android:fontFamily="@font/trupaymedium"
+                                        android:textColor="@color/themeblack2"
+                                        android:hint="Offer End Time" />
+
+
+                                </com.google.android.material.textfield.TextInputLayout>
+
+                            </com.google.android.material.textfield.TextInputLayout>
+
+
+
+
+                        </LinearLayout>
+
+
+                    </LinearLayout>
+
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="15dp"
+                        style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                        app:boxBackgroundColor="#F2F2F7"
+                        app:hintTextColor="@color/editcolor1"
+                        android:textColorHint="@color/editcolor2">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/givedetaial"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textMultiLine"
+                            android:gravity="top|start"
+                            android:minLines="3"
+                            android:maxLines="6"
+                            android:textSize="16sp"
+                            android:fontFamily="@font/trupaymedium"
+                            android:textColor="@color/themeblack2"
+                            android:hint="Offer Description"
+                            android:scrollbars="vertical" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+
+
+
+                    <RelativeLayout
+                        android:id="@+id/exclusiveOkay"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="25dp"
+                        android:layout_marginBottom="5dp"
+                        android:visibility="visible"
+                        android:backgroundTint="@color/themeblack2"
+                        android:background="@drawable/corner_button">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Okay"
+                            android:fontFamily="@font/trupaysemibold"
+                            android:textSize="18sp"
+                            android:layout_centerInParent="true"
+                            android:layout_marginLeft="10dp"
+                            android:textColor="@color/white" />
+                    </RelativeLayout>
+
+
+
+                </LinearLayout>
+            </ScrollView>
+        </androidx.cardview.widget.CardView>
+
+
+    </RelativeLayout>
+</RelativeLayout>
+
+    <!--No UPI ALERT-->
