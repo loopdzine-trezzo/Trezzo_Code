@@ -4,7 +4,7 @@ import com.google.gson.annotations.SerializedName;
 
 public class RepoGiveawayComplete {
 
-    public RepoGiveawayComplete(String giveawayName, String giveawayType, String giveawayPdf, String giveawayStartdate, String giveawayEnddate, String giveawayPassword, String giveawayWinCode, String giveawayId, String winnerAvailable, String winType, String teamOne, String teamTwo, String teamOneImage, String teamTwoImage, String resultPublished, String winInviter, String statusDone, String isFirstTime, String giveawayImage, String  creatorWinAmount,String joinedCountSpcl, String conditions,String visitorLimit, String visitorJoined) {
+    public RepoGiveawayComplete(String giveawayName, String giveawayType, String giveawayPdf, String giveawayStartdate, String giveawayEnddate, String giveawayPassword, String giveawayWinCode, String giveawayId, String winnerAvailable, String winType, String teamOne, String teamTwo, String teamOneImage, String teamTwoImage, String resultPublished, String winInviter, String statusDone, String isFirstTime, String giveawayImage, String  creatorWinAmount,String joinedCountSpcl, String conditions,String visitorLimit, String visitorJoined, String promoterType) {
         this.giveawayName = giveawayName;
         this.giveawayType = giveawayType;
         this.giveawayPdf = giveawayPdf;
@@ -29,6 +29,8 @@ public class RepoGiveawayComplete {
         this.conditions = conditions;
         this.visitorLimit =  visitorLimit;
         this.visitorJoined = visitorJoined;
+        this.promoterType = promoterType;
+
     }
 
     public String getGiveawayId() {
@@ -77,6 +79,17 @@ public class RepoGiveawayComplete {
 
     @SerializedName("win_type")
     private String winType;
+
+    public String getPromoterType() {
+        return promoterType;
+    }
+
+    public void setPromoterType(String promoterType) {
+        this.promoterType = promoterType;
+    }
+
+    @SerializedName("hint")
+    private String promoterType;
 
     @SerializedName("inviter")
     private String winInviter;

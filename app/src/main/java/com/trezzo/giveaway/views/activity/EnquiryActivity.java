@@ -97,7 +97,7 @@ public class EnquiryActivity extends AppCompatActivity {
     String loadAuthType = "0";
 
     private Uri photoUri;
-    private String currentPhotoPath;
+    private String currentPhotoPath,promoterId,promoterName;
 
     private Uri createImageUri() throws IOException {
         String fileName = "selfie_" + System.currentTimeMillis();
@@ -141,6 +141,8 @@ public class EnquiryActivity extends AppCompatActivity {
         isSelfie = intent.getStringExtra("isSelfie");
         isSelfieImg = intent.getStringExtra("isSelfieImg");
         giveawayType = intent.getStringExtra("giveawayType");
+        promoterId = intent.getStringExtra("promoterId");
+        promoterName = intent.getStringExtra("promoterName");
 
 
 
@@ -217,7 +219,7 @@ public class EnquiryActivity extends AppCompatActivity {
         }
 
 
-        if (creatorUserID.equals(saveduserID) || winnerUserID.equals(saveduserID)) {
+        if (creatorUserID.equals(saveduserID) || winnerUserID.equals(saveduserID)|| promoterId.equals(saveduserID)) {
 
             binding.enquiryBox.setFocusable(true);
             binding.enquiryBox.setClickable(true);
@@ -316,7 +318,7 @@ public class EnquiryActivity extends AppCompatActivity {
             }
         });
 
-        if(creatorUserID.equals(saveduserID) || winnerUserID.equals(saveduserID)){
+        if(creatorUserID.equals(saveduserID) || winnerUserID.equals(saveduserID)|| promoterId.equals(saveduserID)){
 
 
             binding.uparrowimage.setVisibility(View.VISIBLE);
@@ -335,7 +337,7 @@ public class EnquiryActivity extends AppCompatActivity {
         binding.enquiryBox.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if(creatorUserID.equals(saveduserID) || winnerUserID.equals(saveduserID)){
+                if(creatorUserID.equals(saveduserID) || winnerUserID.equals(saveduserID)|| promoterId.equals(saveduserID)){
 
 
                 }else if("147".equals(saveduserID)){
@@ -882,7 +884,7 @@ public class EnquiryActivity extends AppCompatActivity {
 
                 if (adapterEnquiryList == null) {
 
-                    adapterEnquiryList = new AdapterEnquiryList(getApplicationContext(), modifiedList, creatorUserID, winnerUserID,saveduserID,statusDone);
+                    adapterEnquiryList = new AdapterEnquiryList(getApplicationContext(), modifiedList, creatorUserID, winnerUserID,saveduserID,statusDone,promoterId,promoterName);
                     adapterEnquiryList.setOnItemClickListener((position, item) -> {
 
                         if (item.getImage() == null || item.getImage().trim().isEmpty()) {

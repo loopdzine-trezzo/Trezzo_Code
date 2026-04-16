@@ -106,7 +106,7 @@
                                     android:id="@+id/filter3txt"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Scan &amp; Earn"
+                                    android:text="Create &amp; Earn"
                                     android:gravity="left"
                                     android:layout_marginRight="5dp"
                                     android:textSize="16dp"
@@ -507,6 +507,93 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
 
+                <RelativeLayout
+                    android:id="@+id/emailVerify"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    android:layout_marginTop="15dp">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/textInputEmailId"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:visibility="visible"
+                        style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                        app:boxBackgroundColor="#F2F2F7"
+                        app:hintTextColor="@color/editcolor1"
+                        android:textColorHint="@color/editcolor2"
+                        android:hint="Promotor/Referrer Email ID">
+
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edit_emailid"
+                            android:layout_width="match_parent"
+                            android:layout_height="55dp"
+                            android:inputType="textEmailAddress"
+                            android:gravity="left"
+                            android:textSize="16sp"
+                            android:fontFamily="@font/trupaymedium"
+                            android:textColor="@color/themeblack2"
+                            />
+
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <ImageView
+                        android:id="@+id/locCheckEmail"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/check"
+                        app:tint="#1E88E5"
+                        android:visibility="gone"
+                        android:layout_marginRight="10dp"
+                        android:layout_alignParentRight="true"
+                        android:layout_centerInParent="true"
+                        />
+
+                    <ProgressBar
+                        android:id="@+id/progressEmail"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center"
+                        android:indeterminateTint="#1E88E5"
+                        android:minWidth="25dp"
+                        android:layout_marginRight="10dp"
+                        android:layout_alignParentRight="true"
+                        android:layout_centerInParent="true"
+                        android:minHeight="25dp"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/btn_verifymail"
+                        android:layout_width="wrap_content"
+                        android:layout_height="35dp"
+                        android:visibility="visible"
+                        android:layout_marginRight="10dp"
+                        android:layout_centerVertical="true"
+                        android:layout_alignParentRight="true"
+                        android:layout_centerInParent="true"
+                        android:background="@drawable/corner_button"
+                        android:clickable="true"
+                        android:backgroundTint="#1E88E5"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/ankmedium"
+                            android:text="Verify Email"
+                            android:layout_marginLeft="10dp"
+                            android:layout_marginRight="10dp"
+                            android:textColor="#fff"
+                            android:textSize="14sp" />
+
+                    </LinearLayout>
+                </RelativeLayout>
+
 
                 <LinearLayout
                     android:id="@+id/timeHideHeader"
@@ -788,6 +875,7 @@
 
 
                 <FrameLayout
+                    android:id="@+id/channelQR"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="15dp">
@@ -826,6 +914,7 @@
 
                     </com.google.android.material.textfield.TextInputLayout>
 
+
                     <FrameLayout
                         android:id="@+id/qrClick"
                         android:visibility="gone"
@@ -843,6 +932,13 @@
                         app:tint="#9E9E9E" />
 
                 </FrameLayout>
+
+
+                <!--USER LIMIT-->
+
+
+
+                <!--USER LIMIT-->
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/textInputLocation"
@@ -871,6 +967,65 @@
 
 
                 </com.google.android.material.textfield.TextInputLayout>
+
+
+
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/textInputShopLink"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                    app:boxBackgroundColor="#F2F2F7"
+                    android:layout_marginTop="15dp"
+                    android:visibility="gone"
+                    app:hintTextColor="@color/editcolor1"
+                    android:textColorHint="@color/editcolor2"
+                    android:hint="Social Media Link (optional)">
+
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/edit_shoplink"
+                        android:layout_width="match_parent"
+                        android:layout_height="55dp"
+                        android:inputType="textCapWords"
+                        android:gravity="left"
+                        android:textSize="16sp"
+                        android:fontFamily="@font/trupaymedium"
+                        android:textColor="@color/themeblack2"
+                        android:hint="" />
+
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/textInputUserLimit"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
+                    app:boxBackgroundColor="#F2F2F7"
+                    android:layout_marginTop="15dp"
+                    android:visibility="gone"
+                    app:hintTextColor="@color/editcolor1"
+                    android:textColorHint="@color/editcolor2"
+                    android:hint="No. of participants required">
+
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/edit_userLimit"
+                        android:layout_width="match_parent"
+                        android:layout_height="55dp"
+                        android:inputType="number"
+                        android:gravity="left"
+                        android:textSize="16sp"
+                        android:fontFamily="@font/trupaymedium"
+                        android:textColor="@color/themeblack2"
+                        android:hint="" />
+
+
+                </com.google.android.material.textfield.TextInputLayout>
+
 
 
                 <RelativeLayout
@@ -1387,6 +1542,7 @@
                         android:layout_height="wrap_content"
                         android:text="Exclusive Promotion Campaigns"
                         android:gravity="left"
+                        android:visibility="gone"
                         android:textSize="16dp"
                         android:fontFamily="@font/trupaysemibold"
                         android:textColor="@color/themeblack" />
@@ -1397,6 +1553,7 @@
                         android:layout_height="wrap_content"
                         android:text="Choose one to create and start earning rewards"
                         android:gravity="left"
+                        android:visibility="gone"
                         android:textSize="14dp"
                         android:fontFamily="@font/trupayregular"
                         android:textColor="@color/themeblack" />
@@ -1407,7 +1564,6 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         app:strokeWidth="0dp"
-                        android:layout_marginTop="15dp"
                         app:cardCornerRadius="20dp"
                         app:cardElevation="15dp"
                         android:outlineSpotShadowColor="@color/cardshadow">

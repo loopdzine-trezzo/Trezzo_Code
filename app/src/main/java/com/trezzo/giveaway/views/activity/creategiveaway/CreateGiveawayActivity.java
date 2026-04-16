@@ -38,12 +38,18 @@ public class CreateGiveawayActivity extends AppCompatActivity implements Fragmen
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-       // EdgeToEdge.enable(this);
+        EdgeToEdge.enable(this);
 
 
 
         binding = ActivityCreateGiveawayBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());   // ✅ use binding root instead of layout resource
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
 
         Window window = getWindow();
         window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);

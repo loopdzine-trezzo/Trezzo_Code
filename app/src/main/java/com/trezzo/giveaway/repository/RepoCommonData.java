@@ -48,6 +48,73 @@ public class RepoCommonData {
     @SerializedName("distance")
     private String distance;
 
+    public String getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(String latitude) {
+        this.latitude = latitude;
+    }
+
+    public String getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(String longitude) {
+        this.longitude = longitude;
+    }
+
+    @SerializedName("latitude")
+    private String latitude;
+
+
+    @SerializedName("longitude")
+    private String longitude;
+
+    public String getCreatorRange() {
+        return creatorRange;
+    }
+
+    public void setCreatorRange(String creatorRange) {
+        this.creatorRange = creatorRange;
+    }
+
+    public String getWinnerRange() {
+        return winnerRange;
+    }
+
+    public void setWinnerRange(String winnerRange) {
+        this.winnerRange = winnerRange;
+    }
+
+    public String getWinnerOther() {
+        return winnerOther;
+    }
+
+    public void setWinnerOther(String winnerOther) {
+        this.winnerOther = winnerOther;
+    }
+
+    public String getCreatorOther() {
+        return creatorOther;
+    }
+
+    public void setCreatorOther(String creatorOther) {
+        this.creatorOther = creatorOther;
+    }
+
+    @SerializedName("creator_range")
+    private String creatorRange;
+
+    @SerializedName("winner_range")
+    private String winnerRange;
+
+    @SerializedName("winner_other")
+    private String winnerOther;
+
+    @SerializedName("creator_other")
+    private String creatorOther;
+
 
 
     public String getShareValue() {

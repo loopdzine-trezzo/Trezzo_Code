@@ -181,7 +181,13 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
                     new ActivityResultCallback<Boolean>() {
                         @Override
                         public void onActivityResult(Boolean granted) {
-                            // no-op; token fetch below will still work
+                            if (granted != null && granted) {
+                                // ✅ Permission granted
+                                Log.d("Permission", "Notification permission granted");
+                            } else {
+                                // ❌ Permission denied
+                                Log.d("Permission", "Notification permission denied");
+                            }
                         }
                     });
 
@@ -1611,7 +1617,7 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
 
 
             @Override
-            public void onSuccess(String shareValue, String shareThreshold, String actualThreshold, String referralThreshold, String referralCommision, String idreferralCommision, String referalUpi, String firebasetrigger, String updateMinimum, String updateMaximum, String referalupiFirst,String distance) {
+            public void onSuccess(String shareValue, String shareThreshold, String actualThreshold, String referralThreshold, String referralCommision, String idreferralCommision, String referalUpi, String firebasetrigger, String updateMinimum, String updateMaximum, String referalupiFirst,String distance, String latitude, String longitude,String creatorRange,String creatorOther, String winnerRange, String winnerOther) {
 
                 double minValue = Double.parseDouble(updateMinimum);
                 double maxValue = Double.parseDouble(updateMaximum);
@@ -1624,6 +1630,15 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
                 SharedPreferences sharedDistance = getSharedPreferences("distancekm", Context.MODE_PRIVATE);
                 SharedPreferences.Editor editorDistance = sharedDistance.edit();
                 editorDistance.putString("distance",distance);
+                editorDistance.putString("latitude",latitude);
+                editorDistance.putString("longitude",longitude);
+
+                editorDistance.putString("creatorRange",creatorRange);
+                editorDistance.putString("creatorOther",creatorOther);
+
+                editorDistance.putString("winnerRange",winnerRange);
+                editorDistance.putString("winnerOther",winnerOther);
+
                 editorDistance.apply();
 
                 PackageManager packageManager = getPackageManager();
@@ -1670,8 +1685,10 @@ public class MainActivity extends AppCompatActivity implements FragmentProfile.O
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                     != PackageManager.PERMISSION_GRANTED) {
                 reqNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
-            }
-        }
+            }else{
+               // Toast.makeText(getApplicationContext(),"hello",Toast.LENGTH_SHORT).show();
+
+            }        }
     }
 
     @Override

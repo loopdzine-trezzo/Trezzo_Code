@@ -402,6 +402,7 @@ public class FragmentCompleted extends Fragment {
                         intent.putExtra("conditions", item.getConditions());
                         intent.putExtra("visitor_limit", item.getVisitorLimit());
                         intent.putExtra("visitor_joined", item.getVisitorJoined());
+                        intent.putExtra("promoters", item.getPromoterType());
 
                         startActivity(intent);
 
@@ -657,6 +658,7 @@ public class FragmentCompleted extends Fragment {
                         intent.putExtra("conditions", item.getConditions());
                         intent.putExtra("visitor_limit", item.getVisitorLimit());
                         intent.putExtra("visitor_joined", item.getVisitorJoined());
+                        intent.putExtra("promoters", item.getWinType());
                         startActivity(intent);
 //
 

@@ -125,6 +125,7 @@ import com.leocardz.link.preview.library.TextCrawler;
 import com.trezzo.giveaway.R;
 import com.trezzo.giveaway.controllers.APICheckGiveaway;
 import com.trezzo.giveaway.controllers.APICheckLink;
+import com.trezzo.giveaway.controllers.APICheckUser;
 import com.trezzo.giveaway.controllers.APICreateGiveaway;
 import com.trezzo.giveaway.controllers.APICreateGiveawaySpecial;
 import com.trezzo.giveaway.controllers.APICreateGiveawaySuper;
@@ -163,6 +164,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -196,6 +198,8 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
     private static final int PICK_IMAGE_REQUEST = 1001;
 
+    String gmailStatus = "0";
+    String gmailValue;
     private String imageBase64 = null;
     private String imageFileName = null;
     private String imgExtension = null;
@@ -285,6 +289,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
     private static final int CAMERA_PERMISSION_CODE = 100;
     private ActivityResultLauncher<String> cameraPermissionLauncher;
+    private ActivityResultLauncher<String> cameraPermissionLauncher2;
 
     private Uri photoUri;
     private String currentPhotoPath,isFisrtTimeGet,backendisFisrtTimeGet;
@@ -496,6 +501,27 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                             }
                         });
 
+        cameraPermissionLauncher2 =
+                registerForActivityResult(
+                        new ActivityResultContracts.RequestPermission(),
+                        isGranted -> {
+
+                            if (isGranted) {
+
+                                Toast.makeText(getContext(),
+                                        "Camera Permission Granted ✅",
+                                        Toast.LENGTH_SHORT).show();
+
+                                openGallery();
+
+                            } else {
+
+                                Toast.makeText(getContext(),
+                                        "Camera Permission Denied ❌",
+                                        Toast.LENGTH_SHORT).show();
+                            }
+                        });
+
 
         // Take the instance of Spinner and apply OnItemSelectedListener on it
 
@@ -571,11 +597,20 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             public void onClick(View v) {
 
                 if(radioString.equals("3")){
-                    binding.progressloc.setVisibility(View.VISIBLE);
-                    binding.btnAddloc.setVisibility(View.GONE);
 
-                    //LOCATION
-                    checkPermissionAndProceed();
+                  if (binding.editUserLimit.getText().toString().isEmpty()) {
+                        binding.textInputUserLimit.setError("UserLimit is required");
+                        binding.textInputUserLimit.requestFocus();
+
+                    }else{
+                      binding.progressloc.setVisibility(View.VISIBLE);
+                      binding.btnAddloc.setVisibility(View.GONE);
+
+                      //LOCATION
+                      checkPermissionAndProceed();
+                  }
+
+
                 }else{
 
                     String[] options = {"Auto Fetch Location", "Add Location Manually"};
@@ -710,6 +745,112 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 binding.textInputName.setError(null);
                 binding.textInputName.setErrorEnabled(false);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+
+        binding.editEmailid.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                binding.textInputEmailId.setError(null);
+                binding.textInputEmailId.setErrorEnabled(false);
+                binding.btnVerifymail.setVisibility(View.VISIBLE);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+
+        binding.editUserLimit.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                binding.textInputUserLimit.setError(null);
+                binding.textInputUserLimit.setErrorEnabled(false);
+                String text = s.toString().trim();
+
+                if (text.isEmpty()) {
+                    // Reset values when input is empty
+                    binding.qrCreatorwinning.setText("₹0");
+                    binding.qrPrizevalue.setText("₹0");
+                    binding.qrUserlimit.setText("Max. 0 participants allowed");
+                    binding.qrUserlimit2.setText("Max. 0 participants allowed");
+                    binding.checkboxRegular.setVisibility(View.GONE);
+                    return;
+                }
+
+                if(binding.addLocation.getText().toString().equals("Location Enabled")){
+
+
+                    try {
+                      //  int userLimit = Integer.parseInt(text);
+
+                        float distanceKm = calculateDistance();
+
+                        String userLimitData = text;
+
+                        SharedPreferences sharedDistance = getContext().getSharedPreferences("distancekm", Context.MODE_PRIVATE);
+                        String distanceKMS  = sharedDistance.getString("distance", "");
+                        String creatorRange  = sharedDistance.getString("creatorRange", "");
+                        String creatorOther  = sharedDistance.getString("creatorOther", "");
+
+                        String winnerRange  = sharedDistance.getString("winnerRange", "");
+                        String winnerOther  = sharedDistance.getString("winnerOther", "");
+
+
+
+
+
+                        float distanceKm2 = Float.parseFloat(distanceKMS);
+
+
+
+
+                        if (distanceKm < distanceKm2) {
+
+                            int calcualteCreator = Integer.parseInt(userLimitData) * Integer.parseInt(creatorRange);
+                            int calcualteWinning = Integer.parseInt(userLimitData) * Integer.parseInt(winnerRange);
+
+
+                            binding.alertpromReg.winRegTxt.setText("₹"+String.valueOf(calcualteWinning));
+                            binding.alertpromReg.youRegTxt.setText("₹"+String.valueOf(calcualteCreator));
+
+
+                        } else {
+
+                            int calcualteCreator = Integer.parseInt(userLimitData) * Integer.parseInt(creatorOther);
+                            int calcualteWinning = Integer.parseInt(userLimitData) * Integer.parseInt(winnerOther);
+
+
+                            binding.alertpromReg.winRegTxt.setText("₹"+String.valueOf(calcualteWinning));
+                            binding.alertpromReg.youRegTxt.setText("₹"+String.valueOf(calcualteCreator));
+
+
+                            binding.specialCreator.setVisibility(View.GONE);
+
+
+                        }
+
+
+
+                    } catch (NumberFormatException e) {
+                        binding.textInputUserLimit.setError("Enter a valid number");
+                    }
+
+                }
+
+
             }
 
             @Override
@@ -1514,7 +1655,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
                                 } else {
 
-                                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+                                    cameraPermissionLauncher2.launch(Manifest.permission.CAMERA);
                                 }
 
 
@@ -1552,13 +1693,62 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
                 }else{
 
-                    hideKeyboard();
+//                    hideKeyboard();
+//
+//                    binding.btnImgupload.setVisibility(View.GONE);
+//                    openImagePicker();
+//
+//                    binding.progressimg.setVisibility(View.VISIBLE);
 
-                    binding.btnImgupload.setVisibility(View.GONE);
-                    openImagePicker();
+                    String[] options = {"Take Photo", "Choose from Gallery"};
 
-                    binding.progressimg.setVisibility(View.VISIBLE);
+                    AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+                    builder.setTitle("Select Option");
 
+                    builder.setItems(options, (dialog, which) -> {
+                        if (which == 0) {
+
+                            if (ContextCompat.checkSelfPermission(requireContext(),
+                                    Manifest.permission.CAMERA)
+                                    == PackageManager.PERMISSION_GRANTED) {
+
+                                hideKeyboard();
+
+                                binding.btnImgupload.setVisibility(View.GONE);
+                                openImagePicker();
+
+                                binding.progressimg.setVisibility(View.VISIBLE);
+
+                            } else {
+
+                                cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+                            }
+
+
+                        } else {
+
+                            if (ContextCompat.checkSelfPermission(requireContext(),
+                                    Manifest.permission.CAMERA)
+                                    == PackageManager.PERMISSION_GRANTED) {
+
+                                hideKeyboard();
+
+                                binding.btnImgupload.setVisibility(View.GONE);
+                                openGallery();
+
+                                binding.progressimg.setVisibility(View.VISIBLE);
+
+                            } else {
+
+                                cameraPermissionLauncher2.launch(Manifest.permission.CAMERA);
+                            }
+
+
+
+                        }
+                    });
+
+                    builder.show();
 
                 }
 
@@ -1715,6 +1905,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                     String addLocation = binding.addLocation.getText().toString();
                     String location = binding.editLocation.getText().toString();
                     int selectedId = binding.idRadioGroup.getCheckedRadioButtonId();
+                    String  shopLink = binding.editShoplink.getText().toString();
                     String prizeAmount;
                     String qrUserLimit,qrCreatorWinning;
 
@@ -1738,64 +1929,28 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
                         showErrorMessage("Enable GPS Location");
 
-                    }else if (imageName.isEmpty()) {
-
-                        showErrorMessage("Please upload image");
-                        binding.progressimg.setVisibility(View.GONE);
-                        binding.btnImgupload.setVisibility(View.VISIBLE);
-
                     }else if (pdfName.isEmpty()) {
 
                         showErrorMessage("Please generate PDF");
 
-                    }else if(!binding.checkboxRegular.isChecked() && !binding.checkboxSpecial.isChecked()){
-                        final Animation zoomIn = AnimationUtils.loadAnimation(getActivity(), R.anim.zoom_in);
-                        final Animation zoomOut = AnimationUtils.loadAnimation(getActivity(), R.anim.zoom_out);
-
-                        // Optional: give the zoom-in a nice overshoot/bounce feel (works for ObjectAnimator too)
-                        try {
-                            zoomIn.setInterpolator(new OvershootInterpolator());
-                        } catch (Exception ignored) {}
-
-                        binding.regularCreator.startAnimation(zoomIn);
-                        binding.specialCreator.startAnimation(zoomIn);
-
-                        zoomIn.setAnimationListener(new Animation.AnimationListener() {
-                            boolean outStarted = false;
-
-                            @Override
-                            public void onAnimationStart(Animation animation) { }
-
-                            @Override
-                            public void onAnimationEnd(Animation animation) {
-                                // Prevents double-calls (safety)
-                                if (!outStarted) {
-                                    outStarted = true;
-                                    binding.regularCreator.startAnimation(zoomOut);
-                                    binding.specialCreator.startAnimation(zoomOut);
-
-                                }
-                            }
-
-                            @Override
-                            public void onAnimationRepeat(Animation animation) { }
-                        });
-
-
-
                     }else{
 
-                        if(backendisFisrtTimeGet.equals("1")){
-                            prizeAmount = binding.qrPrizevalueSpcl.getText().toString().replace("₹", "").trim();
-                            qrUserLimit = binding.qrUserlimitSpcl.getText().toString().replace("₹", "").trim();
-                            qrCreatorWinning = binding.qrCreatorwinningSpcl.getText().toString().replace("₹", "").trim();
+//                        if(backendisFisrtTimeGet.equals("1")){
+//                            prizeAmount = binding.qrPrizevalueSpcl.getText().toString().replace("₹", "").trim();
+//                            qrUserLimit = binding.qrUserlimitSpcl.getText().toString().replace("₹", "").trim();
+//                            qrCreatorWinning = binding.qrCreatorwinningSpcl.getText().toString().replace("₹", "").trim();
+//
+//                        }else{
+//                            prizeAmount = binding.qrPrizevalue.getText().toString().replace("₹", "").trim();
+//                            qrUserLimit = binding.qrUserlimit.getText().toString().replace("₹", "").trim();
+//                            qrCreatorWinning = binding.qrCreatorwinning.getText().toString().replace("₹", "").trim();
+//
+//                        }
 
-                        }else{
-                            prizeAmount = binding.qrPrizevalue.getText().toString().replace("₹", "").trim();
-                            qrUserLimit = binding.qrUserlimit.getText().toString().replace("₹", "").trim();
-                            qrCreatorWinning = binding.qrCreatorwinning.getText().toString().replace("₹", "").trim();
+                        prizeAmount = binding.alertpromReg.winRegTxt.getText().toString().replace("₹", "").trim();
+                        qrUserLimit = binding.editUserLimit.getText().toString();
+                        qrCreatorWinning = binding.alertpromReg.youRegTxt.getText().toString().replace("₹", "").trim();
 
-                        }
 
 
                         new AlertDialog.Builder(getContext())
@@ -1807,7 +1962,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                                     binding.layoutLoading.setVisibility(View.VISIBLE);
 
                                     APICreateGiveawaySuper callSignupBlockApi = new APICreateGiveawaySuper();
-                                    callSignupBlockApi.createGiveawaySuper(saveduserID, userNameQr, "20-04-2027" + " " + "22:00", "0,1,2,3,4,5,6,7,8,9,10,11", qrUserLimit, "1", channelLink, winningNumber, userPassword, pdfFileBase64, verfiedSpecial, "₹"+prizeAmount, binding.editPostverify.getText().toString(), "",channelimageLink,"18",isFirstTime,"1",qrUserLimit,qrCreatorWinning,imageBase64,"png",latitudeTextView,longitTextView,"","", new APICreateGiveawaySpecial.AuthResponseCallback() {
+                                    callSignupBlockApi.createGiveawaySuper(saveduserID, userNameQr, "20-04-2027" + " " + "22:00", "0,1,2,3,4,5,6,7,8,9,10,11", qrUserLimit, "1", channelLink, winningNumber, userPassword, pdfFileBase64, "1", "₹"+prizeAmount,shopLink, "",channelimageLink,"18",isFirstTime,"1",qrUserLimit,qrCreatorWinning,imageBase64,"png",latitudeTextView,longitTextView,"","","", new APICreateGiveawaySpecial.AuthResponseCallback() {
 
                                         @Override
                                         public void onResponse(String responseCode) {
@@ -2169,6 +2324,12 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                             binding.textInputName.setError("Shop/Business name is required");
                             binding.textInputName.requestFocus();
 
+                        }else if (gmailStatus.equals("0")) {
+
+                            binding.textInputEmailId.setError("Gmail required");
+                            binding.textInputEmailId.requestFocus();
+                            binding.locCheckEmail.setVisibility(View.GONE);
+
                         }else if (visitorValue.length() < 1) {
 
                             binding.textInputVisitor.setError("Invalid Value");
@@ -2228,7 +2389,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                                         binding.layoutLoading.setVisibility(View.VISIBLE);
                                         String resultCategory = String.valueOf(Integer.parseInt(finalText2) + 1);
                                         APICreateGiveawaySuper callSignupBlockApi = new APICreateGiveawaySuper();
-                                        callSignupBlockApi.createGiveawaySuper(saveduserID, userName, "20-04-2027" + " " + "22:00", "0,1,2,3,4,5,6,7,8,9,10,11", prizeTitle, "1", channelLink, winningNumber, userPassword, pdfFileBase64, "0", prizeWorth, postVerify, conditionTxt,channelimageLink,"20",isFirstTime,"1",prizeAmount,prizeAmount,imageBase64,"png",latitudeTextView,longitTextView,resultCategory,visitorValue, new APICreateGiveawaySpecial.AuthResponseCallback() {
+                                        callSignupBlockApi.createGiveawaySuper(saveduserID, userName, "20-04-2027" + " " + "22:00", "0,1,2,3,4,5,6,7,8,9,10,11", prizeTitle, "1", channelLink, winningNumber, userPassword, pdfFileBase64, "0", prizeWorth, postVerify, conditionTxt,channelimageLink,"20",isFirstTime,"1",prizeAmount,prizeAmount,imageBase64,"png",latitudeTextView,longitTextView,resultCategory,visitorValue,gmailValue, new APICreateGiveawaySpecial.AuthResponseCallback() {
 
                                             @Override
                                             public void onResponse(String responseCode) {
@@ -2249,6 +2410,8 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                                                 binding.editPrize.setText("");
                                                 binding.editTitle.setText("");
                                                 binding.editPostverify.setText("");
+                                                binding.editEmailid.setText("");
+                                                binding.editVisitor.setText("");
                                                 binding.editCondition1.setText("");
                                                 binding.editCondition2.setText("");
                                                 binding.editCondition3.setText("");
@@ -2384,7 +2547,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                                         binding.layoutLoading.setVisibility(View.VISIBLE);
                                         String resultCategory = String.valueOf(Integer.parseInt(finalText2) + 1);
                                         APICreateGiveawaySuper callSignupBlockApi = new APICreateGiveawaySuper();
-                                        callSignupBlockApi.createGiveawaySuper(saveduserID, userName, "20-04-2027" + " " + "22:00", "0,1,2,3,4,5,6,7,8,9,10,11", prizeTitle, "1", channelLink, winningNumber, userPassword, pdfFileBase64, "0", prizeWorth, postVerify, conditionTxt,channelimageLink,"20",isFirstTime,"1",prizeAmount,prizeAmount,imageBase64,"png",latitudeTextView,longitTextView,resultCategory,visitorValue, new APICreateGiveawaySpecial.AuthResponseCallback() {
+                                        callSignupBlockApi.createGiveawaySuper(saveduserID, userName, "20-04-2027" + " " + "22:00", "0,1,2,3,4,5,6,7,8,9,10,11", prizeTitle, "1", channelLink, winningNumber, userPassword, pdfFileBase64, "0", prizeWorth, postVerify, conditionTxt,channelimageLink,"20",isFirstTime,"1",prizeAmount,prizeAmount,imageBase64,"png",latitudeTextView,longitTextView,resultCategory,visitorValue,gmailValue, new APICreateGiveawaySpecial.AuthResponseCallback() {
 
                                             @Override
                                             public void onResponse(String responseCode) {
@@ -3486,6 +3649,12 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             @Override
             public void onClick(View v) {
 
+                binding.editEmailid.setText("");
+
+                binding.textInputUserLimit.setVisibility(View.GONE);
+
+                binding.emailVerify.setVisibility(View.VISIBLE);
+
                 chooseLanguage = "1";
                 CallLanguage();
 
@@ -3607,6 +3776,10 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             @Override
             public void onClick(View v) {
 
+                binding.editEmailid.setText("");
+
+                binding.emailVerify.setVisibility(View.GONE);
+
                 binding.clickHorizontal.post(() -> {
                     binding.clickHorizontal.smoothScrollBy(-300, 0); // scroll right by 300 pixels
                 });
@@ -3670,8 +3843,9 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
                 binding.textInputPrize.setVisibility(View.GONE);
                 binding.textInputTitle.setVisibility(View.GONE);
                 binding.languagerelative.setVisibility(View.GONE);
-                binding.qrScanner.setVisibility(View.VISIBLE);
-                binding.qrClick.setVisibility(View.VISIBLE);
+                binding.qrScanner.setVisibility(View.GONE);
+                binding.qrClick.setVisibility(View.GONE);
+                binding.channelQR.setVisibility(View.GONE);
 
                 binding.horizontalScrollView.smoothScrollBy(300, 0);
 
@@ -3682,8 +3856,20 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
                 binding.congratsLayout.setVisibility(View.GONE);
 
-                binding.textInputName.setHint("Enter Shop Name");
+                binding.textInputName.setHint("Enter Giveaway Name");
                 binding.textInputChannelLink.setHint("Shop UPI QR code");
+
+                binding.textInputShopLink.setVisibility(View.VISIBLE);
+                binding.textInputUserLimit.setVisibility(View.VISIBLE);
+
+                String time = new SimpleDateFormat("yyyyMMddHHmmss", Locale.getDefault())
+                        .format(new Date());
+                int random = new Random().nextInt(9999);
+
+               String uniqueCode = time + random;
+                binding.editChannellink.setText(uniqueCode);
+                binding.textInputChannelLink.setVisibility(View.GONE);
+
                 //  binding.textInputPrize.setHint("User Required");
 
                 Animation slideUp = AnimationUtils.loadAnimation(getActivity(), R.anim.slide_in_top_to_bottom);
@@ -3733,6 +3919,10 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
         binding.filter4.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+
+                binding.textInputUserLimit.setVisibility(View.GONE);
+                binding.emailVerify.setVisibility(View.GONE);
+                binding.editEmailid.setText("");
 
                 chooseLanguage = "0";
                 CallLanguage();
@@ -3854,12 +4044,16 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             @Override
             public void onClick(View v) {
 
+                binding.textInputUserLimit.setVisibility(View.GONE);
+                binding.editEmailid.setText("");
+
                 binding.clickHorizontal.post(() -> {
                     binding.clickHorizontal.smoothScrollBy(300, 0); // scroll right by 300 pixels
                 });
 
                 chooseLanguage = "0";
                 CallLanguage();
+                binding.emailVerify.setVisibility(View.GONE);
 
                 binding.promotionClaims.setVisibility(View.GONE);
                binding.textInputWorth.setVisibility(View.VISIBLE);
@@ -3976,6 +4170,10 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
         binding.filter1.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+
+                binding.textInputUserLimit.setVisibility(View.GONE);
+                binding.emailVerify.setVisibility(View.GONE);
+                binding.editEmailid.setText("");
 
                 chooseLanguage = "0";
                 CallLanguage();
@@ -4610,7 +4808,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
         });
 
         if(shopCreate.equals("18")){
-            binding.qrFirsttime.setVisibility(View.VISIBLE);
+            binding.promotionClaims.setVisibility(View.VISIBLE);
             binding.showUploadImg.setVisibility(View.VISIBLE);
             binding.showUploadTxt.setVisibility(View.VISIBLE);
             binding.textInputLocation.setVisibility(View.GONE);
@@ -4662,6 +4860,14 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             binding.showLocTxt.setVisibility(View.VISIBLE);
 
             binding.textInputChannelLink.setHint("Shop UPI QR code");
+
+            String time = new SimpleDateFormat("yyyyMMddHHmmss", Locale.getDefault())
+                    .format(new Date());
+            int random = new Random().nextInt(9999);
+
+            String uniqueCode = time + random;
+            binding.editChannellink.setText(uniqueCode);
+            binding.textInputChannelLink.setVisibility(View.GONE);
 
             binding.qrPrizevalueSpcl.setText("₹"+prizeSplValue);
             binding.qrUserlimitSpcl.setText("₹"+userSplLimit);
@@ -4730,6 +4936,61 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
 
             } else {
+
+            }
+        });
+
+
+        binding.btnVerifymail.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                binding.btnVerifymail.setVisibility(View.GONE);
+                binding.progressEmail.setVisibility(View.VISIBLE);
+                hideKeyboard();
+                String emailID =binding.editEmailid.getText().toString();
+                if (emailID.isEmpty()) {
+
+                    binding.textInputEmailId.setError("EmailId required");
+                    binding.textInputEmailId.requestFocus();
+
+                    binding.btnVerifymail.setVisibility(View.GONE);
+                    binding.progressEmail.setVisibility(View.GONE);
+                    binding.locCheckEmail.setVisibility(View.GONE);
+
+                }else{
+
+                    APICheckUser  apiCheckUser = new APICheckUser();
+                    apiCheckUser.getAuthResponse(emailID, new APICheckUser.AuthResponseCallback() {
+
+                        @Override
+                        public void onSuccess(String responseCode, String userId, String inviteCode, String userName, String emailId, String specialBuy) {
+
+                            binding.btnVerifymail.setVisibility(View.GONE);
+                            binding.progressEmail.setVisibility(View.GONE);
+                            binding.locCheckEmail.setVisibility(View.VISIBLE);
+                            gmailStatus = "1";
+                            gmailValue =userId +"@"+ userName;
+                            hideKeyboard();
+
+                        }
+
+                        @Override
+                        public void onError(String responseCode) {
+
+                            binding.btnVerifymail.setVisibility(View.GONE);
+                            binding.progressEmail.setVisibility(View.GONE);
+                            binding.locCheckEmail.setVisibility(View.GONE);
+                            binding.textInputEmailId.setError("EmailId not exist");
+                            binding.textInputEmailId.requestFocus();
+
+                            gmailStatus = "0";
+                        }
+                    });
+
+                }
+
+
 
             }
         });
@@ -5092,7 +5353,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
                         if(binding.addLocation.getText().toString() != null && !binding.addLocation.getText().toString().isEmpty()){
 
-                            binding.qrFirsttime.setVisibility(View.VISIBLE);
+                            binding.promotionClaims.setVisibility(View.VISIBLE);
                         }
 
                     //    binding.qrFirsttime.setVisibility(View.VISIBLE);
@@ -5377,8 +5638,9 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
         binding.textInputPrize.setVisibility(View.GONE);
         binding.textInputTitle.setVisibility(View.GONE);
         binding.languagerelative.setVisibility(View.GONE);
-        binding.qrScanner.setVisibility(View.VISIBLE);
-        binding.qrClick.setVisibility(View.VISIBLE);
+        binding.qrScanner.setVisibility(View.GONE);
+        binding.qrClick.setVisibility(View.GONE);
+        binding.channelQR.setVisibility(View.GONE);
         binding.showUploadImg.setVisibility(View.VISIBLE);
         binding.textInputLocation.setVisibility(View.VISIBLE);
 
@@ -5394,8 +5656,19 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
         binding.congratsLayout.setVisibility(View.GONE);
         //  binding.textInputPrize.setHint("Enter Prize Worth");
         binding.textInputPrize.setHint("TEST Required");
-        binding.textInputName.setHint("Enter Shop Name");
+        binding.textInputName.setHint("Enter Giveaway Name");
         binding.textInputChannelLink.setHint("Shop UPI QR code");
+
+        binding.textInputUserLimit.setVisibility(View.VISIBLE);
+        binding.textInputShopLink.setVisibility(View.VISIBLE);
+
+        String time = new SimpleDateFormat("yyyyMMddHHmmss", Locale.getDefault())
+                .format(new Date());
+        int random = new Random().nextInt(9999);
+
+        String uniqueCode = time + random;
+        binding.editChannellink.setText(uniqueCode);
+        binding.textInputChannelLink.setVisibility(View.GONE);
 
         Animation slideUp = AnimationUtils.loadAnimation(getActivity(), R.anim.slide_in_top_to_bottom);
         hideKeyboard();
@@ -7046,7 +7319,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
         if(radioString.equals("3")){
            if(binding.editChannellink.getText().toString() != null && !binding.editChannellink.getText().toString().isEmpty()){
 
-               binding.qrFirsttime.setVisibility(View.VISIBLE);
+               binding.promotionClaims.setVisibility(View.VISIBLE);
            }
         }
 
@@ -7289,7 +7562,7 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             if(radioString.equals("3")){
                 if(binding.editChannellink.getText().toString() != null && !binding.editChannellink.getText().toString().isEmpty()){
 
-                    binding.qrFirsttime.setVisibility(View.VISIBLE);
+                    binding.promotionClaims.setVisibility(View.VISIBLE);
                 }
             }
 
@@ -7305,14 +7578,33 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
             float distanceKm = calculateDistance();
 
+            String userLimitData = binding.editUserLimit.getText().toString();
 
             SharedPreferences sharedDistance = getContext().getSharedPreferences("distancekm", Context.MODE_PRIVATE);
             String distanceKMS  = sharedDistance.getString("distance", "");
+            String creatorRange  = sharedDistance.getString("creatorRange", "");
+            String creatorOther  = sharedDistance.getString("creatorOther", "");
+
+            String winnerRange  = sharedDistance.getString("winnerRange", "");
+            String winnerOther  = sharedDistance.getString("winnerOther", "");
+
+
+
+
 
             float distanceKm2 = Float.parseFloat(distanceKMS);
 
 
-            if (distanceKm > distanceKm2) {
+
+
+            if (distanceKm < distanceKm2) {
+
+                int calcualteCreator = Integer.parseInt(userLimitData) * Integer.parseInt(creatorRange);
+                int calcualteWinning = Integer.parseInt(userLimitData) * Integer.parseInt(winnerRange);
+
+
+                binding.alertpromReg.winRegTxt.setText("₹"+String.valueOf(calcualteWinning));
+                binding.alertpromReg.youRegTxt.setText("₹"+String.valueOf(calcualteCreator));
 
                 verfiedSpecial = "0";
                 isFisrtTimeGet = "0";
@@ -7324,7 +7616,15 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
             } else {
 
-                binding.specialCreator.setVisibility(View.VISIBLE);
+                int calcualteCreator = Integer.parseInt(userLimitData) * Integer.parseInt(creatorOther);
+                int calcualteWinning = Integer.parseInt(userLimitData) * Integer.parseInt(winnerOther);
+
+
+                binding.alertpromReg.winRegTxt.setText("₹"+String.valueOf(calcualteWinning));
+                binding.alertpromReg.youRegTxt.setText("₹"+String.valueOf(calcualteCreator));
+
+
+                binding.specialCreator.setVisibility(View.GONE);
 
                 if(locationisFirstTime == 1){
 
@@ -7382,9 +7682,47 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
             if(radioString.equals("3")){
                 if(binding.editChannellink.getText().toString() != null && !binding.editChannellink.getText().toString().isEmpty()){
 
-                    binding.qrFirsttime.setVisibility(View.VISIBLE);
+                    binding.promotionClaims.setVisibility(View.VISIBLE);
                 }
+
+//                String userLimitData = binding.editUserLimit.getText().toString();
+//                float distanceKm = calculateDistance();
+//
+//                SharedPreferences sharedDistance = getContext().getSharedPreferences("distancekm", Context.MODE_PRIVATE);
+//                String distanceKMS  = sharedDistance.getString("distance", "");
+//
+//
+//                String creatorRange  = sharedDistance.getString("creatorRange", "");
+//                String creatorOther  = sharedDistance.getString("creatorOther", "");
+//
+//                String winnerRange  = sharedDistance.getString("winnerRange", "");
+//                String winnerOther  = sharedDistance.getString("winnerOther", "");
+//
+//                float distanceKm2 = Float.parseFloat(distanceKMS);
+//
+//
+//                if (distanceKm > distanceKm2) {
+//
+//                    binding.alertpromReg.winRegTxt.setText("₹"+winnerRange);
+//                    binding.alertpromReg.youRegTxt.setText("₹"+creatorRange);
+//                }   else{
+//
+//                    binding.alertpromReg.winRegTxt.setText("₹"+winnerOther);
+//                    binding.alertpromReg.youRegTxt.setText("₹"+creatorOther);
+//                }
+//
+
+
+
+
+
+                binding.checkboxRegular.setVisibility(View.GONE);
             }
+
+
+
+
+
 
             binding.addLocation.setText("Location Enabled");
             binding.addLocation.setTextColor(Color.parseColor("#1E88E5"));
@@ -7513,9 +7851,16 @@ public class FragmentCreateGiveaway extends Fragment implements AdapterView.OnIt
 
 
     public float calculateDistance() {
+
+        SharedPreferences sharedDistance = getContext().getSharedPreferences("distancekm", Context.MODE_PRIVATE);
+        String latitudeKm  = sharedDistance.getString("latitude", "");
+        String longitudeKm  = sharedDistance.getString("longitude", "");
+        double latiKm = Double.parseDouble(latitudeKm);
+        double longKm = Double.parseDouble(longitudeKm);
+
         Location loc1 = new Location("");
-        loc1.setLatitude(10.9943);
-        loc1.setLongitude(76.9629);
+        loc1.setLatitude(latiKm);
+        loc1.setLongitude(longKm);
 
 
         Location loc2 = new Location("");

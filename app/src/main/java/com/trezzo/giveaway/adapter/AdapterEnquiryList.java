@@ -26,11 +26,11 @@ public class AdapterEnquiryList extends RecyclerView.Adapter<AdapterEnquiryList.
     private Context context;
     private int[] androidColors;
     private Random random;
-    private String creatorID,winnerID,userID,statusDone;
+    private String creatorID,winnerID,userID,statusDone,promotersId,promotersName;
     private AdapterEnquiryList.OnItemClickListener onItemClickListener;
 
 
-    public AdapterEnquiryList(Context context, List<RepoGiveawayEnquiry> repoGiveawayEnquiries, String creatorID, String winnerID, String userID, String  statusDone) {
+    public AdapterEnquiryList(Context context, List<RepoGiveawayEnquiry> repoGiveawayEnquiries, String creatorID, String winnerID, String userID, String  statusDone, String promotersId, String promotersName) {
         this.context = context;
         this.repoGiveawayEnquiries = repoGiveawayEnquiries;
         if (context == null) {
@@ -43,6 +43,8 @@ public class AdapterEnquiryList extends RecyclerView.Adapter<AdapterEnquiryList.
         this.winnerID = winnerID;
         this.userID = userID;
         this.statusDone = statusDone;
+        this.promotersId = promotersId;
+        this.promotersName = promotersName;
 
     }
 
@@ -169,7 +171,7 @@ public class AdapterEnquiryList extends RecyclerView.Adapter<AdapterEnquiryList.
                 item.getComment().toLowerCase().contains(
                         "Winner added payment details:".toLowerCase())) {
 
-            if(creatorID.equals(userID) || winnerID.equals(userID) || "147".equals(userID)){
+            if(creatorID.equals(userID) || winnerID.equals(userID) || "147".equals(userID) || promotersId.equals(userID)){
                 holder.binding.enquiryHolder1.setVisibility(View.VISIBLE);
                 holder.binding.confirmHolder.setVisibility(View.GONE);
             }else{
@@ -205,6 +207,13 @@ public class AdapterEnquiryList extends RecyclerView.Adapter<AdapterEnquiryList.
             holder.binding.userStatus.setText("Winner");
             holder.binding.userStatus.setBackgroundTintList(
                     ColorStateList.valueOf(Color.parseColor("#26a69a"))
+            );
+
+        }else if (promotersId != null && promotersId.equals(item.getUserId())) {
+
+            holder.binding.userStatus.setText("Promoter");
+            holder.binding.userStatus.setBackgroundTintList(
+                    ColorStateList.valueOf(Color.parseColor("#623A23"))
             );
 
         } else if ("147".equals(item.getUserId())) {

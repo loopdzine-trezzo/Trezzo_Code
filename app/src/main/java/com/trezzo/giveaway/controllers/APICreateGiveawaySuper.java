@@ -16,9 +16,9 @@ public class APICreateGiveawaySuper {
         void onError(String responseCode);
     }
 
-    public void createGiveawaySuper(String userId, String giveawayName,String endDate, String language, String prizeAmount, String channelType, String channelLink, String winningNumber, String pdfPassword, String pdfFile, String verified,String title, String postLink, String condition,String channelImage, String contestType,String isFirstTime,String resultType,String userLimit,String creatorWinning,String shopImage,String shopImageExt,String latitude, String longitude,String category,String visitorLimit, APICreateGiveawaySpecial.AuthResponseCallback callback) {
+    public void createGiveawaySuper(String userId, String giveawayName,String endDate, String language, String prizeAmount, String channelType, String channelLink, String winningNumber, String pdfPassword, String pdfFile, String verified,String title, String postLink, String condition,String channelImage, String contestType,String isFirstTime,String resultType,String userLimit,String creatorWinning,String shopImage,String shopImageExt,String latitude, String longitude,String category,String visitorLimit,String hintGmail, APICreateGiveawaySpecial.AuthResponseCallback callback) {
 
-        call = APIClient.getInstance().getApi().createGiveawaySuper(userId,giveawayName,endDate,language,prizeAmount,channelType,channelLink,winningNumber,pdfPassword,pdfFile, verified, title, postLink, condition,"",contestType,isFirstTime, resultType, userLimit, creatorWinning,shopImage,shopImageExt,latitude,longitude,category,visitorLimit);
+        call = APIClient.getInstance().getApi().createGiveawaySuper(userId,giveawayName,endDate,language,prizeAmount,channelType,channelLink,winningNumber,pdfPassword,pdfFile, verified, title, postLink, condition,"",contestType,isFirstTime, resultType, userLimit, creatorWinning,shopImage,shopImageExt,latitude,longitude,category,visitorLimit,hintGmail);
         call.enqueue(new Callback<ModelCreateGiveaway>() {
             @Override
             public void onResponse(Call<ModelCreateGiveaway> call, Response<ModelCreateGiveaway> response) {

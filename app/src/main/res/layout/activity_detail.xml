@@ -780,6 +780,386 @@
                 </LinearLayout>
 
 
+            <LinearLayout
+                android:id="@+id/special_promoters"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                android:layout_marginTop="15dp"
+                android:layout_marginBottom="-10dp"
+            android:orientation="vertical">
+
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/userProfile2"
+                    android:visibility="visible"
+                    android:layout_marginLeft="15dp"
+                    android:layout_marginRight="15dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="5dp"
+                    app:cardCornerRadius="10dp"
+                    app:cardElevation="2dp">
+
+
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginTop="10dp"
+                            android:weightSum="2">
+
+
+                            <androidx.cardview.widget.CardView
+                                android:layout_marginLeft="15dp"
+                                android:layout_marginRight="6dp"
+                                android:layout_width="0dp"
+
+                                android:layout_marginBottom="10dp"
+                                android:layout_height="wrap_content"
+                                app:cardCornerRadius="10dp"
+                                app:cardElevation="1dp"
+                                android:layout_weight="1">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:background="#F5FFEB"
+                                    android:layout_gravity="center"
+                                    android:gravity="center">
+
+                                    <RelativeLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:paddingLeft="10dp"
+                                        android:paddingRight="10dp"
+                                        android:paddingBottom="8dp"
+                                        android:paddingTop="8dp"
+                                        android:orientation="vertical">
+
+                                        <LinearLayout
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:orientation="horizontal">
+                                            <RelativeLayout
+                                                android:id="@+id/icon_front_creator"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:fillAfter="false"
+                                                android:layout_alignParentLeft="true"
+                                                android:layout_centerVertical="true"
+                                                android:layout_gravity="center"
+                                                android:fillEnabled="false">
+
+                                                <ImageView
+                                                    android:id="@+id/img_profile_creator"
+                                                    android:layout_width="30dp"
+                                                    android:layout_height="30dp"
+                                                    android:background="@drawable/circle_button"
+                                                    android:backgroundTint="#E4E4E4" />
+
+
+                                                <TextView
+                                                    android:id="@+id/icon_text_creator"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:layout_centerInParent="true"
+                                                    android:maxLength="1"
+                                                    android:fontFamily="@font/trupaybold"
+                                                    android:textAllCaps="true"
+                                                    android:textColor="@android:color/white"
+                                                    android:textSize="16sp" />
+
+                                            </RelativeLayout>
+
+                                            <LinearLayout
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:layout_marginLeft="10dp"
+                                                android:layout_gravity="center"
+                                                android:gravity="center"
+                                                android:layout_centerVertical="true"
+                                                android:orientation="vertical">
+
+                                                <TextView
+                                                    android:id="@+id/user_name_creator"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="Dhamodran"
+                                                    android:lines="1"
+                                                    android:gravity="left"
+                                                    android:layout_gravity="left"
+                                                    android:fontFamily="@font/anksemibold"
+                                                    android:textColor="@color/themeblack"
+                                                    android:textSize="14sp"/>
+
+                                                <TextView
+                                                    android:id="@+id/creatorStatus_creator"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="Creator"
+                                                    android:lineSpacingExtra="-6dp"
+                                                    android:visibility="visible"
+                                                    android:gravity="left"
+                                                    android:layout_gravity="left"
+                                                    android:fontFamily="@font/trupayregular"
+                                                    android:textColor="#898989"
+                                                    android:textSize="12sp"/>
+
+
+                                            </LinearLayout>
+                                        </LinearLayout>
+
+                                    </RelativeLayout>
+                                    <View
+                                        android:layout_width="match_parent"
+                                        android:layout_height="1dp"
+                                        android:layout_marginLeft="10dp"
+                                        android:layout_marginRight="10dp"
+                                        android:layout_marginBottom="5dp"
+                                        android:background="#306DA63E"/>
+
+                                    <TextView
+                                        android:id="@+id/creatorClick"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_gravity="center"
+                                        android:layout_marginBottom="8dp"
+                                        android:text="Creator profile"
+                                        android:textSize="12sp"
+                                        android:layout_centerInParent="true"
+                                        android:textColor="#689F38" />
+                                </LinearLayout>
+
+                            </androidx.cardview.widget.CardView>
+
+
+
+
+
+                            <androidx.cardview.widget.CardView
+                                android:layout_marginLeft="6dp"
+                                android:layout_marginRight="15dp"
+                                android:layout_width="0dp"
+                                android:layout_marginBottom="10dp"
+                                android:layout_height="wrap_content"
+                                app:cardCornerRadius="10dp"
+                                app:cardElevation="1dp"
+                                android:layout_weight="1">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:background="#E6F6FF"
+                                    android:layout_gravity="center"
+                                    android:gravity="center">
+
+
+                                    <RelativeLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:paddingLeft="10dp"
+                                        android:paddingRight="10dp"
+                                        android:paddingBottom="8dp"
+                                        android:paddingTop="8dp"
+                                        android:orientation="vertical">
+
+                                        <LinearLayout
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:orientation="horizontal">
+                                            <RelativeLayout
+                                                android:id="@+id/icon_frontPromoter"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:fillAfter="false"
+                                                android:layout_alignParentLeft="true"
+                                                android:layout_centerVertical="true"
+                                                android:layout_gravity="center"
+                                                android:fillEnabled="false">
+
+                                                <ImageView
+                                                    android:id="@+id/img_profilePromoter"
+                                                    android:layout_width="30dp"
+                                                    android:layout_height="30dp"
+                                                    android:background="@drawable/circle_button"
+                                                    android:backgroundTint="#E4E4E4" />
+
+
+                                                <TextView
+                                                    android:id="@+id/icon_textPromoter"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:layout_centerInParent="true"
+                                                    android:maxLength="1"
+                                                    android:fontFamily="@font/trupaybold"
+                                                    android:textAllCaps="true"
+                                                    android:textColor="@android:color/white"
+                                                    android:textSize="16sp" />
+
+                                            </RelativeLayout>
+
+                                            <LinearLayout
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:layout_marginLeft="10dp"
+                                                android:layout_gravity="center"
+                                                android:gravity="center"
+                                                android:layout_centerVertical="true"
+                                                android:orientation="vertical">
+
+                                                <TextView
+                                                    android:id="@+id/user_namePromoter"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="Mohammed Yasik"
+                                                    android:gravity="left"
+                                                    android:lines="1"
+                                                    android:layout_gravity="left"
+                                                    android:fontFamily="@font/anksemibold"
+                                                    android:textColor="@color/themeblack"
+                                                    android:textSize="14sp"/>
+
+                                                <TextView
+                                                    android:id="@+id/creatorStatusPromoter"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="Creator"
+                                                    android:lineSpacingExtra="-6dp"
+                                                    android:visibility="visible"
+                                                    android:gravity="left"
+                                                    android:layout_gravity="left"
+                                                    android:fontFamily="@font/trupayregular"
+                                                    android:textColor="#898989"
+                                                    android:textSize="12sp"/>
+
+
+                                            </LinearLayout>
+
+
+                                        </LinearLayout>
+
+                                    </RelativeLayout>
+
+                                    <View
+                                        android:layout_width="match_parent"
+                                        android:layout_height="1dp"
+                                        android:layout_marginLeft="10dp"
+                                        android:layout_marginRight="10dp"
+                                        android:layout_marginBottom="5dp"
+                                        android:background="#A2CEE7"/>
+
+                                    <TextView
+                                        android:id="@+id/promoterClick"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_gravity="center"
+                                        android:layout_marginBottom="8dp"
+                                        android:text="Promoter profile"
+                                        android:textSize="12sp"
+                                        android:layout_centerInParent="true"
+                                        android:textColor="#0288D1" />
+
+                                </LinearLayout>
+
+
+                            </androidx.cardview.widget.CardView>
+
+
+                        </LinearLayout>
+
+                        <RelativeLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="35dp"
+                            android:background="@drawable/invite_back6"
+                            android:padding="5dp"
+                            android:layout_marginTop="5dp"
+                            android:layout_marginLeft="15dp"
+                            android:layout_marginRight="15dp"
+                            android:layout_marginBottom="15dp"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:layout_toLeftOf="@+id/btn_refer2"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:layout_alignParentLeft="true"
+                                android:gravity="left|center"
+                                android:orientation="horizontal">
+
+                                <FrameLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginLeft="10dp">
+
+
+                                    <TextView
+                                        android:id="@+id/invitecode2"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="1 Invite"
+                                        android:fontFamily="@font/winzyitalic"
+                                        android:textSize="12sp"
+                                        android:ellipsize="end"
+                                        android:singleLine="true"
+                                        android:layout_gravity="left"
+                                        android:textColor="#FFA000"
+                                        android:lineSpacingExtra="2dp"/>
+
+                                </FrameLayout>
+
+
+                            </LinearLayout>
+
+                            <ProgressBar
+                                android:id="@+id/progress_refer2"
+                                android:layout_width="30dp"
+                                android:layout_height="30dp"
+                                android:layout_gravity="center"
+                                android:visibility="gone"
+                                android:layout_alignParentRight="true"
+                                android:indeterminateTint="#704D43FE"/>
+
+
+
+                            <LinearLayout
+                                android:id="@+id/btn_refer2"
+                                android:layout_width="90dp"
+                                android:visibility="visible"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:background="@drawable/corner_button"
+                                android:layout_alignParentRight="true"
+                                android:backgroundTint="#FFA000"
+                                android:orientation="horizontal"
+                                android:clickable="true"
+                                android:focusable="true">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Share Now"
+                                    android:textSize="12sp"
+                                    android:fontFamily="@font/anksemibold"
+                                    android:textColor="@color/white" />
+
+                            </LinearLayout>
+
+
+                        </RelativeLayout>
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+
+            </LinearLayout>
+
+
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/userProfile"
@@ -899,6 +1279,8 @@
 
 
                     </RelativeLayout>
+
+
 
                     <LinearLayout
                         android:layout_toLeftOf="@+id/invite_icon"
@@ -2944,6 +3326,10 @@
     <include
         android:id="@+id/alertscanqr"
         layout="@layout/alert_scan_qr"/>
+
+    <include
+        android:id="@+id/joinExceed"
+        layout="@layout/alert_deepexceed"/>
 
     <include
         android:id="@+id/alerterror"

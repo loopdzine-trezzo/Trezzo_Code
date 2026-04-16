@@ -154,7 +154,7 @@ public class FragmentHome extends Fragment {
 
     String pageLoader="0";
 
-    String   specialFilterTxt = "0",specialFilterRefresh = "0",specialGiveawayCategory="",specialGiveawayType="1";
+    String   specialFilterTxt = "0",specialFilterRefresh = "0",specialGiveawayCategory="",specialGiveawayType="0";
 
     private ActivityResultLauncher<String> cameraPermissionLauncher;
 
@@ -345,7 +345,7 @@ public class FragmentHome extends Fragment {
         // ********* VIEW PAGER *********
 
         int[] layouts = {
-                R.layout.slider_home_1,
+                //R.layout.slider_home_1,
                 R.layout.slider_home_2
               //  R.layout.slider_home_3
         };
@@ -355,46 +355,46 @@ public class FragmentHome extends Fragment {
 
 
         binding.txtUsername.setText("Hi, "+saveduserName);
-        binding.viewPagerImageSlider.setOffscreenPageLimit(layouts.length);
+      //  binding.viewPagerImageSlider.setOffscreenPageLimit(layouts.length);
          //Calculate the middle position for infinite looping
-        int middlePosition = Integer.MAX_VALUE / 2;
-        int startPosition = middlePosition - (middlePosition % layouts.length);
-        binding.viewPagerImageSlider.setCurrentItem(startPosition, false);
+//        int middlePosition = Integer.MAX_VALUE / 2;
+//        int startPosition = middlePosition - (middlePosition % layouts.length);
+       // binding.viewPagerImageSlider.setCurrentItem(startPosition, false);
 
-        binding.pageIndicatorView.setCount(layouts.length);
+      //  binding.pageIndicatorView.setCount(layouts.length);
 
-        binding.viewPagerImageSlider.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
-            @Override
-            public void onPageSelected(int position) {
-                super.onPageSelected(position);
-                // Update the indicator to show the correct position
-                binding.pageIndicatorView.setSelection(position % layouts.length);
-            }
-        });
+//        binding.viewPagerImageSlider.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+//            @Override
+//            public void onPageSelected(int position) {
+//                super.onPageSelected(position);
+//                // Update the indicator to show the correct position
+//                binding.pageIndicatorView.setSelection(position % layouts.length);
+//            }
+//        });
 
 
-        CompositePageTransformer compositePageTransformer = new CompositePageTransformer();
-        compositePageTransformer.addTransformer(new MarginPageTransformer(25));
-        compositePageTransformer.addTransformer(new ViewPager2.PageTransformer() {
-            @Override
-            public void transformPage(@NonNull View page, float position) {
-                float r = 1 - Math.abs(position);
-                // page.setScaleY(0.85f + r * 0.15f);
-            }
-        });
-        binding.viewPagerImageSlider.setPageTransformer(compositePageTransformer);
-        binding.viewPagerImageSlider.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
-            @Override
-            public void onPageSelected(int position) {
-                super.onPageSelected(position);
-                sliderHandler.removeCallbacks(sliderRunnable);
-               sliderHandler.postDelayed(sliderRunnable, 4000); // slide duration 2 seconds
-            }
-        });
+//        CompositePageTransformer compositePageTransformer = new CompositePageTransformer();
+//        compositePageTransformer.addTransformer(new MarginPageTransformer(25));
+//        compositePageTransformer.addTransformer(new ViewPager2.PageTransformer() {
+//            @Override
+//            public void transformPage(@NonNull View page, float position) {
+//                float r = 1 - Math.abs(position);
+//                // page.setScaleY(0.85f + r * 0.15f);
+//            }
+//        });
+     //   binding.viewPagerImageSlider.setPageTransformer(compositePageTransformer);
+//        binding.viewPagerImageSlider.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+//            @Override
+//            public void onPageSelected(int position) {
+//                super.onPageSelected(position);
+//                sliderHandler.removeCallbacks(sliderRunnable);
+//              // sliderHandler.postDelayed(sliderRunnable, 4000); // slide duration 2 seconds
+//            }
+//        });
 
-        binding.viewPagerImageSlider.setClipToPadding(false);
-        binding.viewPagerImageSlider.setClipChildren(false);
-        binding.viewPagerImageSlider.getChildAt(0).setOverScrollMode(RecyclerView.OVER_SCROLL_NEVER);
+//        binding.viewPagerImageSlider.setClipToPadding(false);
+//        binding.viewPagerImageSlider.setClipChildren(false);
+//        binding.viewPagerImageSlider.getChildAt(0).setOverScrollMode(RecyclerView.OVER_SCROLL_NEVER);
 
         binding.logoClick.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -548,10 +548,13 @@ public class FragmentHome extends Fragment {
         // ********* STATIC LAYOUT *********
 
 
-        callApiGiveAwayCreator("15,16",0);
-        checkSpecialRequest();
+       callApiGiveAwayCreator("15,16",0);
+      checkSpecialRequest();
 
+       // checkPermissionAndProceed("");
+       // specialGiveawayType
         callFollowCount(saveduserID);
+       // locationEnableContent();
 
 
         binding.allFilter.setOnClickListener(new View.OnClickListener() {
@@ -560,6 +563,11 @@ public class FragmentHome extends Fragment {
                 specialFilterTxt = "0";
                 pageLoader ="0";
                 currentPage = 0;
+
+
+                binding.clickHorizontal.post(() -> {
+                    binding.clickHorizontal.smoothScrollBy(-300, 0); // scroll right by 300 pixels
+                });
 
                 binding.locationPermissionTxt.setVisibility(View.GONE);
                 binding.recyclerViewLocation.setVisibility(View.GONE);
@@ -611,6 +619,10 @@ public class FragmentHome extends Fragment {
             @Override
             public void onClick(View v) {
 
+                binding.clickHorizontal.post(() -> {
+                    binding.clickHorizontal.smoothScrollBy(300, 0); // scroll right by 300 pixels
+                });
+
                 pageLoader ="1";
 
                 specialFilterTxt = "1";
@@ -656,6 +668,8 @@ public class FragmentHome extends Fragment {
             @Override
             public void onClick(View v) {
 
+
+
                 pageLoader ="2";
 
                 specialFilterTxt = "1";
@@ -681,7 +695,7 @@ public class FragmentHome extends Fragment {
 
 
                 //HIDE
-                binding.layoutBanner.setVisibility(View.GONE);
+                binding.layoutBanner.setVisibility(View.VISIBLE);
                 binding.recyclerViewPrediction.setVisibility(View.GONE);
                 binding.specialTitle.setVisibility(View.GONE);
                 binding.recyclerViewPredictionType7.setVisibility(View.GONE);
@@ -846,6 +860,10 @@ public class FragmentHome extends Fragment {
             @Override
             public void onClick(View v) {
 
+                binding.giveawaycategory.post(() -> {
+                    binding.giveawaycategory.smoothScrollBy(300, 0); // scroll right by 300 pixels
+                });
+
                 // Change button text color
                 binding.specialAllTxt.setTextColor(Color.parseColor("#00B0FF"));
                 binding.specialAll.setBackgroundResource(R.drawable.card_curve2);
@@ -894,6 +912,10 @@ public class FragmentHome extends Fragment {
         binding.specialElec.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+
+                binding.giveawaycategory.post(() -> {
+                    binding.giveawaycategory.smoothScrollBy(300, 0); // scroll right by 300 pixels
+                });
 
                 // Change button text color
                 binding.specialAllTxt.setTextColor(Color.parseColor("#00B0FF"));
@@ -944,6 +966,10 @@ public class FragmentHome extends Fragment {
             @Override
             public void onClick(View v) {
 
+                binding.giveawaycategory.post(() -> {
+                    binding.giveawaycategory.smoothScrollBy(300, 0); // scroll right by 300 pixels
+                });
+
                 // Change button text color
                 binding.specialAllTxt.setTextColor(Color.parseColor("#00B0FF"));
                 binding.specialAll.setBackgroundResource(R.drawable.card_curve2);
@@ -993,6 +1019,10 @@ public class FragmentHome extends Fragment {
             @Override
             public void onClick(View v) {
 
+                binding.giveawaycategory.post(() -> {
+                    binding.giveawaycategory.smoothScrollBy(300, 0); // scroll right by 300 pixels
+                });
+
                 // Change button text color
                 binding.specialAllTxt.setTextColor(Color.parseColor("#00B0FF"));
                 binding.specialAll.setBackgroundResource(R.drawable.card_curve2);
@@ -1041,6 +1071,10 @@ public class FragmentHome extends Fragment {
         binding.specialHome.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+
+                binding.giveawaycategory.post(() -> {
+                    binding.giveawaycategory.smoothScrollBy(300, 0); // scroll right by 300 pixels
+                });
 
                 // Change button text color
                 binding.specialAllTxt.setTextColor(Color.parseColor("#00B0FF"));
@@ -1092,6 +1126,10 @@ public class FragmentHome extends Fragment {
             @Override
             public void onClick(View v) {
 
+                binding.giveawaycategory.post(() -> {
+                    binding.giveawaycategory.smoothScrollBy(300, 0); // scroll right by 300 pixels
+                });
+
                 // Change button text color
                 binding.specialAllTxt.setTextColor(Color.parseColor("#00B0FF"));
                 binding.specialAll.setBackgroundResource(R.drawable.card_curve2);
@@ -1140,6 +1178,10 @@ public class FragmentHome extends Fragment {
         binding.specialBeauty.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+
+                binding.giveawaycategory.post(() -> {
+                    binding.giveawaycategory.smoothScrollBy(300, 0); // scroll right by 300 pixels
+                });
 
                 // Change button text color
                 binding.specialAllTxt.setTextColor(Color.parseColor("#00B0FF"));
@@ -1190,6 +1232,10 @@ public class FragmentHome extends Fragment {
             @Override
             public void onClick(View v) {
 
+                binding.giveawaycategory.post(() -> {
+                    binding.giveawaycategory.smoothScrollBy(300, 0); // scroll right by 300 pixels
+                });
+
                 // Change button text color
                 binding.specialAllTxt.setTextColor(Color.parseColor("#00B0FF"));
                 binding.specialAll.setBackgroundResource(R.drawable.card_curve2);
@@ -1238,6 +1284,10 @@ public class FragmentHome extends Fragment {
         binding.specialEnter.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+
+                binding.giveawaycategory.post(() -> {
+                    binding.giveawaycategory.smoothScrollBy(300, 0); // scroll right by 300 pixels
+                });
 
                 // Change button text color
                 binding.specialAllTxt.setTextColor(Color.parseColor("#00B0FF"));
@@ -1288,6 +1338,10 @@ public class FragmentHome extends Fragment {
             @Override
             public void onClick(View v) {
 
+                binding.giveawaycategory.post(() -> {
+                    binding.giveawaycategory.smoothScrollBy(300, 0); // scroll right by 300 pixels
+                });
+
                 // Change button text color
                 binding.specialAllTxt.setTextColor(Color.parseColor("#00B0FF"));
                 binding.specialAll.setBackgroundResource(R.drawable.card_curve2);
@@ -1336,6 +1390,10 @@ public class FragmentHome extends Fragment {
         binding.specialFinancial.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+
+                binding.giveawaycategory.post(() -> {
+                    binding.giveawaycategory.smoothScrollBy(300, 0); // scroll right by 300 pixels
+                });
 
                 // Change button text color
                 binding.specialAllTxt.setTextColor(Color.parseColor("#00B0FF"));
@@ -1386,6 +1444,10 @@ public class FragmentHome extends Fragment {
             @Override
             public void onClick(View v) {
 
+                binding.giveawaycategory.post(() -> {
+                    binding.giveawaycategory.smoothScrollBy(300, 0); // scroll right by 300 pixels
+                });
+
                 // Change button text color
                 binding.specialAllTxt.setTextColor(Color.parseColor("#00B0FF"));
                 binding.specialAll.setBackgroundResource(R.drawable.card_curve2);
@@ -1435,6 +1497,10 @@ public class FragmentHome extends Fragment {
             @Override
             public void onClick(View v) {
 
+                binding.giveawaycategory.post(() -> {
+                    binding.giveawaycategory.smoothScrollBy(300, 0); // scroll right by 300 pixels
+                });
+
                 // Change button text color
                 binding.specialAllTxt.setTextColor(Color.parseColor("#00B0FF"));
                 binding.specialAll.setBackgroundResource(R.drawable.card_curve2);
@@ -1483,6 +1549,10 @@ public class FragmentHome extends Fragment {
         binding.specialTravels.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+
+                binding.giveawaycategory.post(() -> {
+                    binding.giveawaycategory.smoothScrollBy(300, 0); // scroll right by 300 pixels
+                });
 
                 // Change button text color
                 binding.specialAllTxt.setTextColor(Color.parseColor("#00B0FF"));
@@ -1852,7 +1922,10 @@ public class FragmentHome extends Fragment {
             public void onError(String errorCode) {
                 if(errorCode.equals("400")){
                     binding.shimmerLayout.setVisibility(View.GONE);
-                    binding.alerterror.nodataError.setVisibility(View.GONE);
+//                    binding.alerterror.nodataError.setVisibility(View.VISIBLE);
+//                    binding.alerterror.nodataTitle.setText("No Giveaway yet!");
+//                    binding.alerterror.nodataContent.setText("No Giveaway Near You, Start Creating Your Giveaway");
+
                 }else{
                     binding.shimmerLayout.setVisibility(View.GONE);
                     if (callback != null) {
@@ -2149,12 +2222,23 @@ public class FragmentHome extends Fragment {
 
             @Override
             public void onError(String errorCode) {
+                binding.alerterror.nodataError.setVisibility(View.VISIBLE);
+                binding.alerterror.nodataTitle.setText("No Giveaway yet!");
+                binding.alerterror.nodataContent.setText("No Giveaway Near You, Start Creating Your Giveaway");
+
                 binding.progressLoading.setVisibility(View.GONE);
                 binding.specialTitle.setVisibility(View.GONE);
                 binding.shimmerLayout.setVisibility(View.GONE);
                 if("404".equals(errorCode)){
+                    binding.alerterror.nodataError.setVisibility(View.VISIBLE);
+                    binding.alerterror.nodataTitle.setText("No Giveaway yet!");
+                    binding.alerterror.nodataContent.setText("No Giveaway Near You, Start Creating Your Giveaway");
+
                     binding.specialTitle.setVisibility(View.GONE);
                 }else{
+                    binding.alerterror.nodataError.setVisibility(View.VISIBLE);
+                    binding.alerterror.nodataTitle.setText("No Giveaway yet!");
+                    binding.alerterror.nodataContent.setText("No Giveaway Near You, Start Creating Your Giveaway");
 
                 }
             }
@@ -2552,7 +2636,7 @@ public class FragmentHome extends Fragment {
     public void onResume() {
         super.onResume();
 
-        sliderHandler.postDelayed(sliderRunnable, 4000);
+      //  sliderHandler.postDelayed(sliderRunnable, 4000);
 
         SharedPreferences sharedinstaTri = getActivity().getSharedPreferences("instaTriggerAlert", Context.MODE_PRIVATE);
         SharedPreferences.Editor editorinstaTri = sharedinstaTri.edit();
@@ -3042,7 +3126,7 @@ public class FragmentHome extends Fragment {
             binding.locationPermissionTxt.setVisibility(View.VISIBLE);
             binding.locationPermissionTxt.setText(msg);
             binding.recyclerViewLocation.setVisibility(View.GONE);
-            binding.progressLoading.setVisibility(View.VISIBLE);
+            binding.progressLoading.setVisibility(View.GONE);
 
 
         }
@@ -3134,6 +3218,8 @@ public class FragmentHome extends Fragment {
                     binding.giveawaycategory.setVisibility(View.GONE);
                     binding.creatorBanner.setVisibility(View.GONE);
 
+                    d.dismiss();
+
                 })
                 .show();
     }
@@ -3152,6 +3238,7 @@ public class FragmentHome extends Fragment {
     }
 
     private void showPermanentlyDeniedDialog() {
+        //checkPermissions();
         new AlertDialog.Builder(getContext())
                 .setTitle("Permission Denied")
                 .setMessage("Enable in: Settings → Apps → [App] → Permissions → Location")
@@ -3159,6 +3246,7 @@ public class FragmentHome extends Fragment {
                 .setNegativeButton("Cancel", (d, w) -> {
                     //btnGetLocation.setEnabled(true);
                     setStatus("Location unavailable.");
+                    d.dismiss();
                 })
                 .show();
     }
@@ -3167,6 +3255,38 @@ public class FragmentHome extends Fragment {
         startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.fromParts("package", getContext().getPackageName(), null))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
+    private void locationEnableContent() {
+
+
+        String fullText = "You need to provide location permission to access this giveaway, Allow Permission";
+
+        SpannableString spannable = new SpannableString(fullText);
+
+        int start = fullText.indexOf("Allow Permission");
+        int end = start + "Allow Permission".length();
+
+        ClickableSpan clickableSpan = new ClickableSpan() {
+            @Override
+            public void onClick(View widget) {
+                // Handle click here
+            }
+
+            @Override
+            public void updateDrawState(TextPaint ds) {
+                super.updateDrawState(ds);
+                ds.setColor(Color.BLUE);
+                ds.setUnderlineText(true);
+            }
+        };
+
+        spannable.setSpan(clickableSpan, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        binding.locationContent.setText(spannable);
+        binding.locationContent.setMovementMethod(LinkMovementMethod.getInstance());
+        binding.locationContent.setHighlightColor(Color.TRANSPARENT);
+
     }
 
 

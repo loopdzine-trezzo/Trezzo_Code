@@ -99,11 +99,6 @@ public class AuthenticationActivity extends AppCompatActivity {
         binding = ActivityAuthenticationBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             Window window = getWindow();
@@ -152,13 +147,13 @@ public class AuthenticationActivity extends AppCompatActivity {
 
                 // Trigger Google Sign-In
 
-                binding.progressLoading.setVisibility(View.VISIBLE);
-                binding.btnGooglesignin.setVisibility(View.GONE);
+//                binding.progressLoading.setVisibility(View.VISIBLE);
+//                binding.btnGooglesignin.setVisibility(View.GONE);
+//
+//                Intent signInIntent = googleSignInClient.getSignInIntent();
+//                signInLauncher.launch(signInIntent);
 
-                Intent signInIntent = googleSignInClient.getSignInIntent();
-                signInLauncher.launch(signInIntent);
-
-         // CallRegisterApi(binding.editEmailId.getText().toString());
+         CallRegisterApi(binding.editEmailId.getText().toString());
 
             }
         });
@@ -325,6 +320,12 @@ public class AuthenticationActivity extends AppCompatActivity {
 //                SharedPreferences.Editor editorQR = prefs.edit();
 //                editorQR.putString("last_click_date", todayDate);
 //                editorQR.apply();
+                String todayDate = getTodayDate();
+                SharedPreferences prefs = getSharedPreferences("MyPrefs", MODE_PRIVATE);
+                SharedPreferences.Editor editorQR = prefs.edit();
+                editorQR.putString("last_click_date", todayDate);
+                editorQR.putInt("count", 10);
+                editorQR.apply();
 
                 Intent intent = new Intent(getApplicationContext(), MainActivity.class);
                 startActivity(intent);

@@ -47,7 +47,7 @@
                             android:layout_gravity="center"
                             android:fontFamily="@font/trupaybold"
                             android:gravity="left"
-                            android:text="Scan &amp; Earn"
+                            android:text="Trezzo Sponsored Giveaways"
                             android:textColor="@color/black"
                             android:textSize="24sp" />
                         <ImageView
@@ -67,6 +67,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="15dp"
+                    android:layout_marginBottom="10dp"
                     android:orientation="horizontal">
 
                     <TextView
@@ -83,7 +84,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Scan any store’s UPI QR code to create or join giveaways. Merchants get free promotion, and both winners and giveaway creator(you) get rewarded with cash."
+                        android:text="
+Create, invite, and complete exciting giveaways with ease. Prizes are distributed by Trezzo, and as a creator, you’re guaranteed to earn rewards."
                         android:gravity="left"
                         android:lineSpacingExtra="1dp"
                         android:fontFamily="@font/trupayregular"
@@ -96,6 +98,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="5dp"
+                    android:visibility="gone"
                     android:orientation="horizontal">
 
                     <TextView
@@ -130,6 +133,7 @@
                         android:layout_height="wrap_content"
                         android:text="Note: No payment required, just scan to join"
                         android:gravity="left"
+                        android:visibility="gone"
                         android:background="#0DDB0319"
                         android:layout_marginTop="10dp"
                         android:layout_marginBottom="10dp"

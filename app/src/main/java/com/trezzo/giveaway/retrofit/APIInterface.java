@@ -8,6 +8,7 @@ import com.trezzo.giveaway.model.ModelCheckUser;
 import com.trezzo.giveaway.model.ModelClaimHistory;
 import com.trezzo.giveaway.model.ModelClaimSend;
 import com.trezzo.giveaway.model.ModelCommonData;
+import com.trezzo.giveaway.model.ModelCommonDistance;
 import com.trezzo.giveaway.model.ModelCreateGiveaway;
 import com.trezzo.giveaway.model.ModelDeductTicket;
 import com.trezzo.giveaway.model.ModelFirebaseData;
@@ -156,6 +157,9 @@ public interface APIInterface {
     @GET("common_data")
     Call<ModelCommonData> commonData();
 
+    @GET("common_distance")
+    Call<ModelCommonDistance> commonDistance();
+
     @GET("firebase")
     Call<ModelFirebaseData> firebaseData();
 
@@ -284,7 +288,8 @@ public interface APIInterface {
             @Field("latitude") String latitude,
             @Field("longitude") String longitude,
             @Field("category") String category,
-            @Field("visitor_limit") String visitor_limit
+            @Field("visitor_limit") String visitor_limit,
+            @Field("hint") String hintGmail
 
     );
 

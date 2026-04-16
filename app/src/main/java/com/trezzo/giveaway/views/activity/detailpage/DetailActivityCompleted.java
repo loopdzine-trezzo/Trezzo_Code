@@ -88,7 +88,7 @@ public class DetailActivityCompleted extends AppCompatActivity{
     Animation slideDown;
     private long downloadId = -1; // Store the download ID for verification
 
-    String ownClick,giveawayWinType,winInviter;
+    String ownClick,giveawayWinType,winInviter,namePromotersId,namePromoters;
 
     private  APIPdfClick apiPdfClick;
 
@@ -117,7 +117,7 @@ public class DetailActivityCompleted extends AppCompatActivity{
     private String isFirstTime,isSelfieImg,isSelfie;
 
     APIProfile apiProfile;
-    String conditionPoint1,conditionPoint2,conditionPoint3,conditionPoint4,conditionPoint5,visitorLimit,visitorJoined;   // "shop" or "shops"
+    String conditionPoint1,conditionPoint2,conditionPoint3,conditionPoint4,conditionPoint5,visitorLimit,visitorJoined,promtersData;   // "shop" or "shops"
 
 
     private final Runnable switchRunnable = new Runnable() {
@@ -254,8 +254,21 @@ public class DetailActivityCompleted extends AppCompatActivity{
         visitorLimit = intent.getStringExtra("visitor_limit");
         visitorJoined = intent.getStringExtra("visitor_joined");
 
+        promtersData = intent.getStringExtra("promoters");
+
+
 
         if("20".equals(giveawayType)){
+
+            String[] parts2 = promtersData.split("@");
+
+            if (parts2.length == 2) {
+                namePromotersId = parts2[0];
+                namePromoters = parts2[1];
+            }
+
+
+
 
             String[] parts = conditions.split("@");
 
@@ -395,6 +408,8 @@ public class DetailActivityCompleted extends AppCompatActivity{
                     intent.putExtra("isSelfie", isSelfie);
                     intent.putExtra("isSelfieImg", isSelfieImg);
                     intent.putExtra("statusDone", statusDone);
+                    intent.putExtra("promoterId", namePromotersId);
+                    intent.putExtra("promoterName", namePromoters);
                     startActivity(intent);
                 }else{
                    // winChecker(giveawayId,saveduserID,0,"0");
@@ -2392,6 +2407,8 @@ public class DetailActivityCompleted extends AppCompatActivity{
                 intent.putExtra("isSelfie", isSelfie);
                 intent.putExtra("isSelfieImg", isSelfieImg);
                 intent.putExtra("statusDone", statusDone);
+                intent.putExtra("promoterId", namePromotersId);
+                intent.putExtra("promoterName", namePromoters);
                 startActivity(intent);
             }
         });
@@ -2410,6 +2427,8 @@ public class DetailActivityCompleted extends AppCompatActivity{
                 intent.putExtra("isSelfie", isSelfie);
                 intent.putExtra("isSelfieImg", isSelfieImg);
                 intent.putExtra("statusDone", statusDone);
+                intent.putExtra("promoterId", namePromotersId);
+                intent.putExtra("promoterName", namePromoters);
                 startActivity(intent);
             }
         });
@@ -2438,6 +2457,8 @@ public class DetailActivityCompleted extends AppCompatActivity{
                     intent.putExtra("isSelfie", isSelfie);
                     intent.putExtra("isSelfieImg", isSelfieImg);
                     intent.putExtra("statusDone", statusDone);
+                    intent.putExtra("promoterId", namePromotersId);
+                    intent.putExtra("promoterName", namePromoters);
                     startActivity(intent);
 
                 }else if(giveawayType.equals("15")) {
@@ -2452,6 +2473,8 @@ public class DetailActivityCompleted extends AppCompatActivity{
                     intent.putExtra("isSelfie", isSelfie);
                     intent.putExtra("isSelfieImg", isSelfieImg);
                     intent.putExtra("statusDone", statusDone);
+                    intent.putExtra("promoterId", namePromotersId);
+                    intent.putExtra("promoterName", namePromoters);
                     startActivity(intent);
                 }else if(giveawayType.equals("18")) {
                     triggerAlert = "1";
@@ -2465,6 +2488,8 @@ public class DetailActivityCompleted extends AppCompatActivity{
                     intent.putExtra("isSelfie", isSelfie);
                     intent.putExtra("isSelfieImg", isSelfieImg);
                     intent.putExtra("statusDone", statusDone);
+                    intent.putExtra("promoterId", namePromotersId);
+                    intent.putExtra("promoterName", namePromoters);
                     startActivity(intent);
                 }else{
 //                    triggerAlert = "1";
@@ -2482,6 +2507,8 @@ public class DetailActivityCompleted extends AppCompatActivity{
                     intent.putExtra("isSelfie", isSelfie);
                     intent.putExtra("isSelfieImg", isSelfieImg);
                     intent.putExtra("statusDone", statusDone);
+                    intent.putExtra("promoterId", namePromotersId);
+                    intent.putExtra("promoterName", namePromoters);
                     startActivity(intent);
 
                 }
@@ -2966,6 +2993,8 @@ public class DetailActivityCompleted extends AppCompatActivity{
                     intent.putExtra("isSelfie", isSelfie);
                     intent.putExtra("isSelfieImg", isSelfieImg);
                     intent.putExtra("statusDone", statusDone);
+                    intent.putExtra("promoterId", namePromotersId);
+                    intent.putExtra("promoterName", namePromoters);
                     startActivity(intent);
                 }else{
                     Toast.makeText(getApplicationContext(),"No Winner",Toast.LENGTH_SHORT).show();

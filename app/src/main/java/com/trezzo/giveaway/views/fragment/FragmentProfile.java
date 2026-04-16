@@ -502,7 +502,7 @@ Toast.makeText(getContext(),"Succ",Toast.LENGTH_SHORT).show();
 
 
             @Override
-            public void onSuccess(String shareValue, String shareThreshold, String actualThreshold, String referralThreshold, String referralCommision, String idreferralCommision, String referalUpi, String firebasetrigger, String updateMinimum, String updateMaximum, String referalupiFirst,String distance) {
+            public void onSuccess(String shareValue, String shareThreshold, String actualThreshold, String referralThreshold, String referralCommision, String idreferralCommision, String referalUpi, String firebasetrigger, String updateMinimum, String updateMaximum, String referalupiFirst,String distance, String latitude, String longitude,String creatorRange,String creatorOther, String winnerRange, String winnerOther) {
 
 
 //                binding.inviteinfo.setText(Html.fromHtml(

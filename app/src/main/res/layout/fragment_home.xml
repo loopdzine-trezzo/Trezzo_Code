@@ -169,11 +169,11 @@
 
 
         <HorizontalScrollView
+            android:id="@+id/clickHorizontal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:layout_marginBottom="15dp"
-            android:layout_marginLeft="20dp"
             android:scrollbars="none">
 
 
@@ -186,8 +186,9 @@
                 android:id="@+id/all_filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginRight="10dp"
+                android:layout_marginLeft="20dp"
                 android:paddingTop="8dp"
-                android:layout_marginRight="15dp"
                 android:paddingBottom="8dp"
                 android:paddingLeft="20dp"
                 android:paddingRight="20dp"
@@ -196,18 +197,22 @@
                     android:id="@+id/all_filter_txt"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Home"
+                    android:text="All"
                     android:gravity="left"
                     android:textSize="14dp"
                     android:fontFamily="@font/anksemibold"
                     android:textColor="@color/white" />
             </LinearLayout>
 
+
+
+
+
             <LinearLayout
                 android:id="@+id/filter1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginRight="15dp"
+                android:layout_marginRight="10dp"
                 android:paddingTop="8dp"
                 android:visibility="gone"
                 android:paddingBottom="8dp"
@@ -233,7 +238,7 @@
                 android:paddingBottom="8dp"
                 android:paddingLeft="10dp"
                 android:paddingRight="10dp"
-                android:layout_marginRight="15dp"
+                android:layout_marginRight="10dp"
                 android:background="@drawable/circle_button_tab2">
                 <TextView
                     android:id="@+id/special_filter_txt"
@@ -246,11 +251,14 @@
                     android:textColor="@color/apptheme" />
             </LinearLayout>
 
+
+
             <LinearLayout
                 android:id="@+id/shop_filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingTop="8dp"
+                android:layout_marginRight="10dp"
                 android:paddingBottom="8dp"
                 android:paddingLeft="10dp"
                 android:paddingRight="10dp"
@@ -265,6 +273,7 @@
                     android:fontFamily="@font/anksemibold"
                     android:textColor="@color/apptheme" />
             </LinearLayout>
+
 
 
         </LinearLayout>
@@ -660,7 +669,7 @@
         <TextView
             android:id="@+id/location_permission_txt"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:text="Location Permission required to display the nearest contest"
             android:layout_above="@+id/layout_gsiginauth"
             android:gravity="center"
@@ -669,14 +678,14 @@
             android:visibility="gone"
             android:layout_marginLeft="30dp"
             android:layout_marginRight="30dp"
-            android:layout_marginTop="50dp"
+            android:layout_marginTop="0dp"
             android:fontFamily="@font/ankatinregular"
             android:textColor="#717171" />
 
         <TextView
             android:id="@+id/location_permission_txt2"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:text="Location Permission required to display the nearest contest"
             android:layout_above="@+id/layout_gsiginauth"
             android:gravity="center"
@@ -685,7 +694,7 @@
             android:visibility="gone"
             android:layout_marginLeft="30dp"
             android:layout_marginRight="30dp"
-            android:layout_marginTop="50dp"
+            android:layout_marginTop="0dp"
             android:fontFamily="@font/ankatinregular"
             android:textColor="#717171" />
 
@@ -702,27 +711,28 @@
                 android:id="@+id/viewPagerImageSlider"
                 android:layout_width="match_parent"
                 android:layout_height="95dp"
-                android:paddingStart="25dp"
-                android:paddingEnd="25dp"
-                android:layout_marginTop="10dp"
+                android:paddingStart="15dp"
+                android:paddingEnd="15dp"
+                android:layout_marginTop="5dp"
+                android:layout_marginBottom="10dp"
                 android:scrollbars="none" />
 
             <com.ft.PageIndicatorView
                 android:id="@+id/pageIndicatorView"
-                android:layout_centerHorizontal="true"
-                android:layout_below="@+id/viewPager_home"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:visibility="visible"
+                android:layout_height="6dp"
+                android:layout_below="@+id/viewPager_home"
+                android:layout_centerHorizontal="true"
                 android:layout_gravity="center"
+                android:layout_marginBottom="25dp"
                 android:paddingTop="8dp"
+                android:visibility="gone"
                 app:piv_animationType="worm"
                 app:piv_count="5"
                 app:piv_dynamicCount="true"
                 app:piv_interactiveAnimation="true"
                 app:piv_padding="5dp"
                 app:piv_radius="2dp"
-                android:layout_marginBottom="25dp"
                 app:piv_selectedColor="@color/black"
                 app:piv_unselectedColor="@color/uncricleinc"
                 app:piv_viewPager="@id/viewPagerImageSlider" />
@@ -782,8 +792,7 @@
             android:layout_height="wrap_content"
             android:visibility="gone"
             android:layout_gravity="center"
-
-            android:layout_marginBottom="15dp"
+            android:layout_marginBottom="10dp"
             android:orientation="horizontal">
             <View
                 android:layout_width="30dp"
@@ -858,6 +867,44 @@
     <include
         android:id="@+id/alertNotify"
         layout="@layout/alert_notification_show"/>
+
+
+
+    <LinearLayout
+        android:id="@+id/locationAlert"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        android:layout_centerInParent="true"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/locationTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Enable Location"
+            android:layout_gravity="center"
+            android:textSize="14dp"
+            android:fontFamily="@font/ankmedium"
+            android:textColor="#898888" />
+
+        <TextView
+            android:id="@+id/locationContent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="50dp"
+            android:layout_marginRight="50dp"
+            android:text="You need to provide location permission to access this giveaway, Allow Permissiom"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:lineSpacingExtra="1dp"
+            android:textSize="14dp"
+            android:fontFamily="@font/ankatinregular"
+            android:textColor="#999898" />
+
+
+    </LinearLayout>
+
 
 
 </RelativeLayout>

@@ -13,51 +13,81 @@
         android:id="@+id/btm_holder"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:visibility="visible"
         tools:context=".MainActivity">
 
-        <FrameLayout
-            android:id="@+id/flFragment"
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/container"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent">
 
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:layout_alignParentBottom="true">
-
-            <!-- Bottom Navigation -->
             <com.google.android.material.bottomnavigation.BottomNavigationView
                 android:id="@+id/bottomNavigationView"
-                android:layout_width="match_parent"
-                android:layout_height="70dp"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:background="@drawable/bottombar_background"
-                app:menu="@menu/bottom_nav_menu"
-                app:labelVisibilityMode="unlabeled"
-                app:itemIconSize="26dp"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="0dp"
+                android:layout_marginEnd="0dp"
+                android:layout_marginBottom="-15dp"
+                app:labelVisibilityMode="labeled"
+                android:background="@color/themeblack2"
+                style="@style/Animation.Design.BottomSheetDialog"
+                app:itemActiveIndicatorStyle="@null"
+                app:itemTextColor="@color/bottom_nav_color_selector"
                 app:itemIconTint="@color/bottom_nav_color_selector"
-                app:itemActiveIndicatorStyle="@null" />
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:menu="@menu/bottom_nav_menu" />
 
-            <!-- Center Floating Button -->
+            <FrameLayout
+                android:id="@+id/flFragment"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintBottom_toTopOf="@id/bottomNavigationView"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="parent"/>
+
             <RelativeLayout
                 android:id="@+id/create_giveaway"
-                android:layout_width="35dp"
-                android:layout_height="35dp"
-                android:layout_gravity="center"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="@drawable/circle_button5"
-                android:elevation="8dp">
+                android:elevation="10dp"
+                android:gravity="center"
+                app:layout_constraintBottom_toTopOf="@id/bottomNavigationView"
+                app:layout_constraintTop_toTopOf="@id/bottomNavigationView"
+                app:layout_constraintStart_toStartOf="@id/bottomNavigationView"
+                app:layout_constraintEnd_toEndOf="@id/bottomNavigationView"
+                android:translationY="33dp">
 
-                <ImageView
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
-                    android:layout_centerInParent="true"
-                    android:src="@drawable/outline_add_24" />
+                <FrameLayout
+                    android:layout_width="25dp"
+                    android:layout_height="25dp">
+                    <ImageView
+                        android:layout_width="25dp"
+                        android:layout_height="25dp"
+                        android:layout_gravity="center"
+                        android:layout_centerInParent="true"
+                        app:tint="#89DB42"
+                        android:layout_marginLeft="1dp"
+                        android:layout_marginTop="1dp"
+                        android:src="@drawable/baseline_add_circle_24" />
+                    <ImageView
+                        android:layout_width="25dp"
+                        android:layout_height="25dp"
+                        android:layout_gravity="center"
+                        android:layout_centerInParent="true"
+                        android:src="@drawable/baseline_add_circle_24"
+                        tools:ignore="UseAppTint" />
+                </FrameLayout>
+
             </RelativeLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
-        </FrameLayout>
+
+
+        <!-- Center Floating Button -->
 
 
 

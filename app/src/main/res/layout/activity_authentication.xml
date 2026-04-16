@@ -82,7 +82,7 @@
                 style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.Dense"
                 app:boxBackgroundColor="#F2F2F7"
                 android:layout_marginTop="30dp"
-                android:visibility="gone"
+                android:visibility="visible"
                 app:hintTextColor="@color/editcolor1"
                 android:textColorHint="@color/editcolor2"
                 android:hint="Enter Email Id">
@@ -94,7 +94,7 @@
                     android:layout_height="55dp"
                     android:inputType="text"
                     android:gravity="left"
-                    android:text="devendrapal2633@gmail.com"
+                    android:text="veersom380@gmail.com"
                     android:textSize="16sp"
                     android:fontFamily="@font/trupaymedium"
                     android:textColor="@color/themeblack2"
